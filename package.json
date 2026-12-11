@@ -1,0 +1,21 @@
+{
+  "name": "minerva-cafe-ordering",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Standalone Minerva Cafe ordering, Razorpay checkout, SQLite order store and admin dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "razorpay": "^2.9.5",
+    "connect-sqlite3": "^0.9.16"
+  }
+}
