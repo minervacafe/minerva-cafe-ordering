@@ -1,60 +1,45 @@
-# Minerva Cafe — Independent Razorpay Test Checkout
+# Minerva Cafe checkout — Render deployment (Razorpay Test Mode)
 
-This is the independent Minerva Cafe website and ordering project, updated with the latest landing-page file and virtual-assistant design. It does not connect to Menuthere. The existing espresso-and-gold landing-page design is preserved, with a cart, pickup/delivery checkout, server-side price validation, Razorpay Standard Checkout, SQLite order storage, and a password-protected order dashboard.
+This package serves the current Minerva Cafe HTML page and backend API from the same Render web service. It supports guest checkout and stores orders in PostgreSQL. The backend validates submitted item names and prices against `menu-catalog.json`; it does not trust the browser's total. Payment is marked paid only after server-side signature validation and a Razorpay API fetch confirms that the payment is captured and matches the expected order amount.
 
-## Security: do this before deployment
-- Never paste API keys into ChatGPT, the landing-page HTML, screenshots, GitHub, or this ZIP.
-- Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` only in your hosting provider's **private environment variables / secrets** settings. Use the Test Mode key ID (normally starts `rzp_test_`) and its matching secret.
-- Keep `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SESSION_SECRET`, and `ADMIN_PASSWORD` server-side only.
-- Do not enable Live Mode. This package is for Test Mode testing only until you deliberately decide otherwise.
-- This ZIP is not deployed. Opening `public/index.html` directly on your phone will not run checkout; run the Node server on a host that supports Node.js 20+, HTTPS, and persistent disk.
+## Before you start
 
-## Required private environment variables
+- GitHub account to hold this project repository.
+- Render account.
+- Razorpay account with Test Mode enabled. Use only the Test Mode Key ID (`rzp_test_...`) and its matching Test Mode Key Secret. Never put the secret in the HTML, GitHub, or a public document.
+- Do not enter Live Mode keys. The backend deliberately rejects a key ID that does not start with `rzp_test_`.
 
-Set these in your host's environment/secrets dashboard (not in `public/`):
+## Deploy on Render
 
-- `NODE_ENV=production`
-- `RAZORPAY_KEY_ID=rzp_test_...` (your actual Test Mode key ID)
-- `RAZORPAY_KEY_SECRET=...` (matching Test Mode secret)
-- `SESSION_SECRET=` a random string at least 32 characters long
-- `ADMIN_PASSWORD=` a unique password at least 14 characters long
-- `RAZORPAY_WEBHOOK_SECRET=` a strong random secret you choose for the webhook
-- `PUBLIC_BASE_URL=https://YOUR-HOSTNAME` (after hosting)
-- `DATA_DIR=` the persistent disk directory provided by your host, if required by that host
+1. Upload the extracted project folder to a new **private GitHub repository**. The project root must contain `server.js`, `package.json`, `menu-catalog.json`, and the `public/` folder.
+2. In Render, create a **PostgreSQL** database. Choose a region close to your web service. Copy its **Internal Database URL** for use by a web service in the same Render region.
+3. Create a **Web Service** in Render connected to that repository. Set:
+   - Runtime: Node
+   - Build command: `npm install`
+   - Start command: `npm start`
+   - Health check path: `/api/health`
+4. In the service's Environment settings, add:
+   - `NODE_ENV` = `production`
+   - `DATABASE_URL` = the Render PostgreSQL Internal Database URL
+   - `RAZORPAY_KEY_ID` = your Test Mode key ID starting with `rzp_test_`
+   - `RAZORPAY_KEY_SECRET` = the matching Test Mode secret
+   Render sets `PORT` automatically.
+5. Deploy and wait until Render reports the service is live.
+6. Open `https://YOUR-SERVICE.onrender.com/api/health`. Expected response resembles `{"ok":true,"database":"connected","paymentMode":"test"}`. If not, check Render logs and environment variables.
+7. Open `https://YOUR-SERVICE.onrender.com/`. This is the website served by the backend. Do not open `index.html` as a local file for payment testing.
+8. Test guest checkout with a small test order using Razorpay's official Test Mode test payment details. Review Razorpay Dashboard in Test Mode; no real money should move.
 
-The `.env.example` file contains placeholders only, not your keys. If testing locally, copy it to `.env` and fill it locally; never include `.env` in an upload or share it. On a hosted deployment, prefer the host's private environment settings.
+## API routes
 
-## Deploy and test
-1. Upload/extract the complete project folder to a Node.js host (not static-only hosting). Keep `public/`, `server.js`, `catalog.json`, `package.json`, and `.env.example` together.
-2. Set the environment variables above in the host dashboard. Do not use Live Mode keys.
-3. Install dependencies with `npm install`; start with `npm start` (Node.js 20+).
-4. Configure the host's persistent disk for the database files. Without persistent storage, order history can be lost on restart/redeploy.
-5. Open `https://YOUR-HOSTNAME/api/health`. It should show `onlinePaymentsConfigured: true` after the Test Mode keys are configured. This endpoint does not reveal the secret.
-6. Open the website, add an item, choose pickup or delivery, and complete a Razorpay **test** payment using Razorpay's supported test flow. Confirm the order appears in `/admin.html` and the payment is marked paid only after server-side verification.
-7. For webhook updates, create a webhook in the Razorpay Test Mode dashboard pointing to `https://YOUR-HOSTNAME/api/razorpay/webhook`, subscribe to `payment.captured`, `payment.failed`, and `order.paid`, and enter the same webhook secret in the host environment variables.
+- `GET /api/health` checks database and reports whether Test Mode configuration is present (does not reveal secrets).
+- `POST /api/checkout` validates customer/order data and menu prices, creates a Razorpay order for online payments, or records an unpaid pickup/delivery order.
+- `POST /api/payment/verify` validates Razorpay's signature, fetches the payment from Razorpay, confirms amount/order/currency and requires `captured` status before marking the order paid.
 
-## Order dashboard
-Open `https://YOUR-HOSTNAME/admin.html` and sign in with `ADMIN_PASSWORD`. It shows saved orders and allows status changes. Keep the password private.
+## Important notes
 
-## Important limitations
-- Test Mode payments are simulated; they do not collect real customer money.
-- This starter does not automatically send SMS/email order notifications.
-- Check the catalogue against your final menu and prices before public launch. The server rejects cart items whose name/price pair is not in `catalog.json`.
-- Do not switch to Live Mode or accept real payments until you have tested the complete flow and reviewed delivery charges, taxes, refunds, privacy information, and backups.
-
-## Integration design
-Razorpay's documented flow is followed: create the payment order on the server, open Standard Checkout in the browser, verify the signature on the server, and check payment status before marking an order paid. Official documentation: https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/build-integration/
-
-
-## Payment options update (11 Dec 2026)
-- Online checkout enables debit card, credit card, and UPI through Razorpay. UPI Collect remains hidden; customers can use supported UPI options including QR when Razorpay presents it.
-- Pickup orders can be marked pay-at-pickup; delivery orders can be marked pay-on-delivery. The checkout tells customers to scan the official Minerva Cafe QR presented by staff/delivery person for those in-person payments.
-- Configure a genuine Minerva Cafe QR in the Razorpay dashboard and have staff/delivery personnel present it at payment time. This HTML does not embed or generate a static QR image.
-- This update has not been tested against live Razorpay credentials. Keep Razorpay in Test Mode until the server is deployed and tested end-to-end.
-
-## Customer accounts and bills
-- Customers can create an account with name, 10-digit phone, email, and password, or sign in through **My Account**.
-- Pickup and pay-on-delivery orders placed while signed in are linked to that account. The customer can view itemized bills, order status, payment status, and amount due under **My Account**.
-- An unpaid bill offers **Pay this bill online (UPI / card)** using the configured Razorpay Standard Checkout. Alternatively, the customer can pay at pickup or delivery using the payment methods offered by café staff/delivery personnel. A bill is marked paid only after server-side Razorpay verification or staff confirm receipt in the password-protected order dashboard using **Confirm payment received (cash/card/UPI)**. Staff must only use this after actually receiving payment.
-- Customer accounts and bills require the Node.js backend and persistent database; this will not work by opening the HTML file alone or on static-only hosting. Existing orders from before account support are not automatically linked to an account.
-- This initial account version uses email + password and does not include SMS/email verification, password reset, or account recovery. Do not launch publicly until those account-security and support workflows are reviewed and configured.
+- Keep `RAZORPAY_KEY_SECRET` private. Never add it to frontend HTML or commit it to GitHub.
+- This package includes guest ordering and payment verification. The existing HTML's customer account/login routes (`/api/customer/...`) are not implemented in this first backend package; guest checkout is the supported flow. Account registration/login requires a separate secure implementation.
+- The generated `menu-catalog.json` is based on menu rows in the supplied HTML. If menu prices change, update the catalog and redeploy.
+- The database stores orders and payment state, but this starter does not include an admin order dashboard, email/SMS notifications, refunds, or automated fulfilment.
+- Render's free web services may sleep when idle and take time to wake.
+- The verify endpoint marks an order paid only when Razorpay reports `captured`. Configure automatic capture in Razorpay Test Mode if available for your account.
