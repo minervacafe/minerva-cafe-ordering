@@ -37,6 +37,22 @@ button{border:0;border-radius:9px;padding:11px 16px;background:var(--brown);colo
 button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 .hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
 #orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.attendance-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.attendance-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.attendance-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.attendance-card-email{font-weight:700;overflow-wrap:anywhere}
+.attendance-status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:.8rem;background:#eee4d9;color:var(--ink);white-space:nowrap}
+.attendance-status.present{background:#e5f2e7;color:#245b30}
+.attendance-status.absent{background:#f8e5e2;color:#8b3027}
+.attendance-status.leave{background:#f3ead9;color:#76521e}
+.attendance-status.half-day{background:#e8e8f7;color:#454579}
+.attendance-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;color:var(--muted);font-size:.9rem}
+.attendance-times strong{display:block;color:var(--ink);font-size:.95rem;margin-top:3px}
+.attendance-table-wrap{overflow-x:auto;margin-top:12px}
+.attendance-table{width:100%;border-collapse:collapse;min-width:520px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.attendance-table th,.attendance-table td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+.attendance-table th{background:#f8f2eb;color:var(--muted);font-size:.85rem}
+.attendance-table tr:last-child td{border-bottom:0}
 .order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}
 .orderTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.orderId{font-weight:700;overflow-wrap:anywhere}
 .pill{display:inline-block;background:#f3e9dc;border-radius:20px;padding:5px 9px;font-size:.8rem;text-transform:capitalize}
@@ -109,7 +125,69 @@ async function api(url,options={}){const r=await fetch(url,{credentials:'same-or
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
 function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');loadStaff()}else{$('#staffPanel').classList.add('hidden')}loadAttendance();loadOrders()}
 function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
-async function loadAttendance(){try{const data=await api('/api/admin/attendance/today');$('#attendancePanel').classList.remove('hidden');$('#attendanceDate').textContent='Current date in India (IST): '+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'long',year:'numeric'});if(data.role==='owner'){ $('#staffAttendanceControls').classList.add('hidden');const root=$('#ownerAttendanceList');root.replaceChildren();if(!data.attendance.length){addText(root,'p','No staff accounts found.');return}for(const person of data.attendance){const state=!person.status?'Not Marked':person.status==='leave'?'On leave':person.status==='absent'?'Absent':'Present';const row=document.createElement('div');row.style.cssText='padding:12px 0;border-top:1px solid var(--line)';addText(row,'strong',person.email+' · '+state);if(person.status==='present')addText(row,'div','Time in: '+localTime(person.time_in)+' · Time out: '+localTime(person.time_out),'meta');root.appendChild(row)}}else{$('#ownerAttendanceList').replaceChildren();$('#staffAttendanceControls').classList.remove('hidden');const r=data.record;const state=$('#attendanceState');if(!r){state.textContent='No attendance or leave recorded for today.';$('#timeInButton').disabled=false;$('#leaveButton').disabled=false;$('#timeOutButton').disabled=true}else if(r.status==='leave'){state.textContent='Leave recorded for today.';$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=true}else{state.textContent='Present · Time in: '+localTime(r.time_in)+(r.time_out?' · Time out: '+localTime(r.time_out):' · Time out not recorded');$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=!!r.time_out}}}catch(e){status.textContent=e.message}}
+function attendanceStatus(person){
+ const value=String(person.status||'').toLowerCase().replaceAll('_','-');
+ if(!value)return {label:'Not Marked',className:''};
+ if(value==='leave')return {label:'On Leave',className:'leave'};
+ if(value==='absent')return {label:'Absent',className:'absent'};
+ if(value==='half-day'||value==='halfday')return {label:'Half-Day',className:'half-day'};
+ if(value==='present')return {label:'Present',className:'present'};
+ return {label:value.replaceAll('-',' ').replace(/\\b\\w/g,c=>c.toUpperCase()),className:''};
+}
+async function loadAttendance(){
+ try{
+  const data=await api('/api/admin/attendance/today');
+  $('#attendancePanel').classList.remove('hidden');
+  $('#attendanceDate').textContent='Current date in India (IST): '+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'long',year:'numeric'});
+  if(data.role==='owner'){
+   $('#staffAttendanceControls').classList.add('hidden');
+   const root=$('#ownerAttendanceList');
+   root.replaceChildren();
+   const people=Array.isArray(data.attendance)?data.attendance:[];
+   if(!people.length){addText(root,'p','No staff accounts found.');return}
+   if(people.length<5){
+    const cards=document.createElement('div');cards.className='attendance-cards';
+    for(const person of people){
+     const card=document.createElement('article');card.className='attendance-card';
+     const top=document.createElement('div');top.className='attendance-card-top';
+     addText(top,'div',person.email,'attendance-card-email');
+     const state=attendanceStatus(person);
+     addText(top,'span',state.label,'attendance-status'+(state.className?' '+state.className:''));
+     card.appendChild(top);
+     const times=document.createElement('div');times.className='attendance-times';
+     const inTime=document.createElement('div');inTime.textContent='Check-in';addText(inTime,'strong',localTime(person.time_in));
+     const outTime=document.createElement('div');outTime.textContent='Check-out';addText(outTime,'strong',localTime(person.time_out));
+     times.append(inTime,outTime);card.appendChild(times);cards.appendChild(card);
+    }
+    root.appendChild(cards);
+   }else{
+    const wrap=document.createElement('div');wrap.className='attendance-table-wrap';
+    const table=document.createElement('table');table.className='attendance-table';
+    const thead=document.createElement('thead');const header=document.createElement('tr');
+    for(const label of ['Staff member','Check-in','Check-out','Status'])addText(header,'th',label);
+    thead.appendChild(header);table.appendChild(thead);
+    const tbody=document.createElement('tbody');
+    for(const person of people){
+     const row=document.createElement('tr');const state=attendanceStatus(person);
+     addText(row,'td',person.email);
+     addText(row,'td',localTime(person.time_in));
+     addText(row,'td',localTime(person.time_out));
+     const statusCell=document.createElement('td');
+     addText(statusCell,'span',state.label,'attendance-status'+(state.className?' '+state.className:''));
+     row.appendChild(statusCell);tbody.appendChild(row);
+    }
+    table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap);
+   }
+  }else{
+   $('#ownerAttendanceList').replaceChildren();
+   $('#staffAttendanceControls').classList.remove('hidden');
+   const r=data.record;const state=$('#attendanceState');
+   if(!r){state.textContent='No attendance or leave recorded for today.';$('#timeInButton').disabled=false;$('#leaveButton').disabled=false;$('#timeOutButton').disabled=true}
+   else if(r.status==='leave'){state.textContent='Leave recorded for today.';$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=true}
+   else{state.textContent='Present · Time in: '+localTime(r.time_in)+(r.time_out?' · Time out: '+localTime(r.time_out):' · Time out not recorded');$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=!!r.time_out}
+  }
+ }catch(e){status.textContent=e.message}
+}
 async function attendanceAction(action){for(const id of ['timeInButton','timeOutButton','leaveButton'])$('#'+id).disabled=true;try{await api('/api/admin/attendance/'+action,{method:'POST',body:'{}'});status.textContent=action==='time-in'?'Time in recorded.':action==='time-out'?'Time out recorded.':'Leave recorded for today.';await loadAttendance()}catch(e){status.textContent=e.message;await loadAttendance()}}
 
 function istToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
