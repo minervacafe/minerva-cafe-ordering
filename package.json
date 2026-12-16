@@ -3,12 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "description": "Minerva Cafe guest checkout API with Razorpay Test Mode and server-side payment verification",
-  "engines": { "node": ">=20" },
-  "scripts": { "start": "node server.js", "check": "node --check server.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "helmet": "^8.0.0",
     "pg": "^8.13.1",
-    "razorpay": "^2.9.5"
+    "razorpay": "^2.9.5",
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "express-session": "^1.18.1"
   }
 }
