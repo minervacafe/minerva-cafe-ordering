@@ -229,7 +229,7 @@ router.get('/attendance/today', async (req, res) => {
 router.post('/attendance/time-in', async (req, res) => {
   if (!req.session.admin || req.session.admin.role !== 'staff') return res.status(req.session.admin ? 403 : 401).json({ error: 'Staff sign-in required.' });
   try {
-    const result = await pool.query(`INSERT INTO admin_attendance(staff_id,work_date,status,time_in) VALUES($1,${indiaWorkDate},'present',NOW()) ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,time_in,time_out`, [req.session.admin.id]);
+    const result = await pool.query(`INSERT INTO admin_attendance(staff_id,work_date,status,time_in) SELECT $1,${indiaWorkDate},'present',NOW() WHERE NOT EXISTS (SELECT 1 FROM admin_leave_request_days WHERE staff_id=$1 AND leave_date=${indiaWorkDate}) ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,time_in,time_out`, [req.session.admin.id]);
     if (!result.rowCount) return res.status(409).json({ error: 'You have already marked attendance or leave for today.' });
     res.status(201).json({ record: result.rows[0] });
   } catch (e) {
