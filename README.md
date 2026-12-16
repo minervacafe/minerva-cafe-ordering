@@ -1,3 +1,7 @@
+Markdown
+## My First Project
+
+I am setting up my GitHub project using my Android phone.
 # Minerva Cafe checkout — Render deployment (Razorpay Test Mode)
 
 This package serves the current Minerva Cafe HTML page and backend API from the same Render web service. It supports guest checkout and stores orders in PostgreSQL. The backend validates submitted item names and prices against `menu-catalog.json`; it does not trust the browser's total. Payment is marked paid only after server-side signature validation and a Razorpay API fetch confirms that the payment is captured and matches the expected order amount.
