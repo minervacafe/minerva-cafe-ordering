@@ -1,0 +1,90 @@
+'use strict';
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const session = require('express-session');
+const PgSession = require('connect-pg-simple')(session);
+const { Pool } = require('pg');
+
+const router = express.Router();
+const databaseUrl = process.env.DATABASE_URL || '';
+const pool = databaseUrl ? new Pool({
+  connectionString: databaseUrl,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined
+}) : null;
+const sessionSecret = process.env.SESSION_SECRET || '';
+const ready = (async () => {
+  if (!pool) throw new Error('DATABASE_URL is required for admin authentication.');
+  if (sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id BIGSERIAL PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('owner','staff')),
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  const ownerEmail = String(process.env.OWNER_ADMIN_EMAIL || '').trim().toLowerCase();
+  const ownerPassword = process.env.OWNER_ADMIN_PASSWORD || '';
+  const owners = await pool.query("SELECT id FROM admin_users WHERE role='owner' LIMIT 1");
+  if (!owners.rowCount && ownerEmail && ownerPassword.length >= 14) {
+    const passwordHash = await bcrypt.hash(ownerPassword, 12);
+    await pool.query(
+      "INSERT INTO admin_users(email,password_hash,role) VALUES($1,$2,'owner') ON CONFLICT(email) DO NOTHING",
+      [ownerEmail, passwordHash]
+    );
+  }
+  await pool.query("CREATE INDEX IF NOT EXISTS admin_users_active_role_idx ON admin_users(active,role)");
+})();
+
+router.use(async (_req, res, next) => {
+  try { await ready; next(); }
+  catch (e) { console.error('admin auth initialization:', e.message); res.status(503).json({ error: 'Admin sign-in is not configured. Check the server environment settings.' }); }
+});
+router.use(session({
+  name: 'minerva_admin',
+  store: new PgSession({ pool, tableName: 'admin_sessions', createTableIfMissing: true }),
+  secret: sessionSecret,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000 }
+}));
+
+router.post('/login', async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    if (!email || !password || email.length > 254 || password.length > 200) return res.status(400).json({ error: 'Enter your email and password.' });
+    const result = await pool.query('SELECT id,email,password_hash,role,active FROM admin_users WHERE email=$1', [email]);
+    const user = result.rows[0];
+    const valid = user && user.active && await bcrypt.compare(password, user.password_hash);
+    if (!valid) return res.status(401).json({ error: 'Email or password is incorrect.' });
+    req.session.regenerate(err => {
+      if (err) return res.status(500).json({ error: 'Could not start a secure session.' });
+      req.session.admin = { id: user.id, email: user.email, role: user.role };
+      req.session.save(saveErr => {
+        if (saveErr) return res.status(500).json({ error: 'Could not save your sign-in session.' });
+        return res.json({ user: { id: user.id, email: user.email, role: user.role } });
+      });
+    });
+  } catch (e) { console.error('admin login:', e.message); res.status(500).json({ error: 'Sign-in failed. Please try again.' }); }
+});
+router.get('/me', (req, res) => {
+  if (!req.session.admin) return res.status(401).json({ error: 'Not signed in.' });
+  res.json({ user: req.session.admin });
+});
+router.post('/logout', (req, res) => {
+  req.session.destroy(err => {
+    if (err) return res.status(500).json({ error: 'Could not sign out.' });
+    res.clearCookie('minerva_admin', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+    res.json({ ok: true });
+  });
+});
+router.use((req, res) => {
+  if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Owner permission required.' });
+  return res.status(404).json({ error: 'This admin feature is not available yet.' });
+});
+module.exports = router;
