@@ -6,40 +6,57 @@
 <meta name="theme-color" content="#4b2d1f">
 <title>Minerva Cafe — Admin</title>
 <style>
-:root{color-scheme:light;--ink:#382417;--muted:#79685c;--cream:#fffaf3;--line:#eadbc9;--brown:#754a2b}
-*{box-sizing:border-box}body{margin:0;background:#f6efe6;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{width:min(100% - 28px,520px);margin:8vh auto;background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,34px);box-shadow:0 12px 40px #38241712}
-h1{font-size:1.55rem;margin:0 0 8px}p{color:var(--muted);line-height:1.5}label{display:block;font-weight:600;margin:18px 0 6px}
-input{display:block;width:100%;padding:13px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px}
-button{width:100%;border:0;border-radius:9px;padding:13px;background:var(--brown);color:white;font:600 1rem inherit;margin-top:18px}
+:root{color-scheme:light;--ink:#382417;--muted:#79685c;--line:#eadbc9;--brown:#754a2b;--cream:#f6efe6}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;padding:16px max(16px,calc((100% - 1050px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:1.35rem;margin:0}main{width:min(100% - 28px,1050px);margin:24px auto}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 28px #3824170c}
+#loginPanel{max-width:520px;margin:8vh auto}h2{font-size:1.2rem;margin:0 0 8px}p{color:var(--muted);line-height:1.5}
+label{display:block;font-weight:600;margin:18px 0 6px}input{display:block;width:100%;padding:13px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--brown);color:white;font:600 1rem system-ui;cursor:pointer}
 button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
-#status{min-height:1.5em;color:var(--muted);overflow-wrap:anywhere}.hidden{display:none}.role{display:inline-block;background:#f3e9dc;border-radius:20px;padding:5px 10px;font-size:.85rem}
+.hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
+#orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}
+.orderTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.orderId{font-weight:700;overflow-wrap:anywhere}
+.pill{display:inline-block;background:#f3e9dc;border-radius:20px;padding:5px 9px;font-size:.8rem;text-transform:capitalize}
+.meta{font-size:.92rem;color:var(--muted);margin:10px 0}.items{padding-left:20px;margin:8px 0}.items li{margin:4px 0}
+.amount{font-size:1.15rem;font-weight:700}.privacy{font-size:.84rem;color:var(--muted)}
+#status{min-height:1.5em;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:520px){header{align-items:flex-start}header button{padding:9px 12px}}
 </style>
 </head>
-<body><main>
-<h1>Minerva Cafe Admin</h1>
-<p>Sign in with your cafe administrator account.</p>
-<section id="loginPanel">
+<body>
+<header><h1>Minerva Cafe Admin</h1><button id="logoutButton" class="secondary hidden" type="button">Sign out</button></header>
+<main>
+<section id="loginPanel" class="panel">
+<h2>Admin sign in</h2><p>Sign in with your cafe administrator account.</p>
 <form id="loginForm">
 <label>Email address<input id="email" type="email" autocomplete="username" required maxlength="254"></label>
-<label>Password<input id="password" type="password" autocomplete="current-password" required minlength="1"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
 <button id="loginButton" type="submit">Sign in</button>
 </form>
 </section>
-<section id="accountPanel" class="hidden">
-<p>Signed in as <strong id="accountEmail"></strong></p>
-<span class="role" id="accountRole"></span>
-<p>Phase 1 authentication is active. Order management, menu tools, reports and staff administration will be added in the next dashboard phases.</p>
-<button class="secondary" id="logoutButton" type="button">Sign out</button>
+<section id="dashboardPanel" class="hidden">
+<div class="toolbar"><div><h2>Orders</h2><p id="welcome" style="margin:5px 0"></p></div><button id="refreshButton" type="button">Refresh orders</button></div>
+<p id="privacyNote" class="privacy"></p>
+<div id="orders"></div>
 </section>
 <p id="status" role="status" aria-live="polite"></p>
 </main>
 <script>
-const $=s=>document.querySelector(s), status=$('#status');
+const $=s=>document.querySelector(s),status=$('#status');
 async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
-function showAccount(user){$('#loginPanel').classList.add('hidden');$('#accountPanel').classList.remove('hidden');$('#accountEmail').textContent=user.email;$('#accountRole').textContent=user.role==='owner'?'Owner':'Staff';}
-async function checkSession(){try{const d=await api('/api/admin/me');showAccount(d.user)}catch(e){$('#loginPanel').classList.remove('hidden');$('#accountPanel').classList.add('hidden')}}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginButton').disabled=true;status.textContent='Signing in…';try{const d=await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#password').value})});showAccount(d.user);status.textContent='You are signed in.';$('#password').value=''}catch(err){status.textContent=err.message}finally{$('#loginButton').disabled=false}});
-$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#accountPanel').classList.add('hidden');$('#loginPanel').classList.remove('hidden');status.textContent='Signed out.'}catch(e){status.textContent=e.message}});
+function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
+function showDashboard(user){$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';loadOrders()}
+function renderOrders(orders){const root=$('#orders');root.replaceChildren();if(!orders.length){addText(root,'p','No orders found yet.');return}
+for(const order of orders){const card=document.createElement('article');card.className='order';const top=document.createElement('div');top.className='orderTop';const id=addText(top,'div',order.orderId,'orderId');const badge=addText(top,'span',order.status,'pill');card.appendChild(top);addText(card,'p',new Date(order.createdAt).toLocaleString(),'meta');addText(card,'div',order.customer?.name||'Customer','');addText(card,'div','Phone: '+(order.customer?.phone||'Not provided'),'meta');if(order.customer?.email)addText(card,'div','Email: '+order.customer.email,'meta');if(order.deliveryAddress)addText(card,'div','Delivery address: '+order.deliveryAddress,'meta');addText(card,'div',(order.orderType||'').toUpperCase()+' · '+(order.paymentMethod||'').replaceAll('_',' '),'meta');const list=document.createElement('ul');list.className='items';for(const item of (Array.isArray(order.items)?order.items:[])){addText(list,'li',String(item.quantity)+' × '+String(item.name))}card.appendChild(list);addText(card,'div',(order.currency||'INR')+' '+(Number(order.amountPaise||0)/100).toFixed(2),'amount');root.appendChild(card)}}
+async function loadOrders(){const button=$('#refreshButton');button.disabled=true;status.textContent='Loading orders…';try{const data=await api('/api/admin/orders?limit=50');renderOrders(data.orders||[]);status.textContent='Showing the latest '+(data.orders||[]).length+' orders.'}catch(e){status.textContent=e.message}finally{button.disabled=false}}
+async function checkSession(){try{const data=await api('/api/admin/me');showDashboard(data.user)}catch{$('#loginPanel').classList.remove('hidden')}}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginButton').disabled=true;status.textContent='Signing in…';try{const data=await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#password').value})});showDashboard(data.user);status.textContent='Signed in.';$('#password').value=''}catch(err){status.textContent=err.message}finally{$('#loginButton').disabled=false}});
+$('#refreshButton').addEventListener('click',loadOrders);
+$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#logoutButton').classList.add('hidden');$('#loginPanel').classList.remove('hidden');status.textContent='Signed out.'}catch(e){status.textContent=e.message}});
 checkSession();
-</script></body></html>
+</script>
+</body>
+</html>
