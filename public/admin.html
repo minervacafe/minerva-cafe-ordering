@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4b2d1f">
+<title>Minerva Cafe — Admin</title>
+<style>
+:root{color-scheme:light;--ink:#382417;--muted:#79685c;--line:#eadbc9;--brown:#754a2b;--cream:#f6efe6}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;padding:16px max(16px,calc((100% - 1050px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:1.35rem;margin:0}main{width:min(100% - 28px,1050px);margin:24px auto}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 28px #3824170c}
+header{
+  justify-content:center;
+  text-align:center;
+  position:relative;
+}
+header h1{
+  width:100%;
+  text-align:center;
+}
+#loginPanel{
+  max-width:460px;
+  margin:8vh auto;
+  text-align:center;
+}
+#loginForm{
+  text-align:left;
+}
+#loginButton{
+  display:block;
+  width:100%;
+  margin-top:22px;
+}wlabel{display:block;font-weight:600;margin:18px 0 6px}input{display:block;width:100%;padding:13px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--brown);color:white;font:600 1rem system-ui;cursor:pointer}
+button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
+.hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
+#orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}
+.orderTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.orderId{font-weight:700;overflow-wrap:anywhere}
+.pill{display:inline-block;background:#f3e9dc;border-radius:20px;padding:5px 9px;font-size:.8rem;text-transform:capitalize}
+.meta{font-size:.92rem;color:var(--muted);margin:10px 0}.items{padding-left:20px;margin:8px 0}.items li{margin:4px 0}
+.amount{font-size:1.15rem;font-weight:700}.privacy{font-size:.84rem;color:var(--muted)}
+#status{min-height:1.5em;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:520px){header{align-items:flex-start}header button{padding:9px 12px}}
+</style>
+</head>
+<body>
+<header><h1>Minerva Cafe Admin</h1><button id="logoutButton" class="secondary hidden" type="button">Sign out</button></header>
+<main>
+<section id="loginPanel" class="panel">
+<h2>Admin sign in</h2><p>Sign in with your cafe administrator account.</p>
+<form id="loginForm">
+<label>Email address<input id="email" type="email" autocomplete="username" required maxlength="254"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+<button id="loginButton" type="submit">Sign in</button>
+</form>
+</section>
+<section id="dashboardPanel" class="hidden">
+<div class="toolbar"><div><h2>Orders</h2><p id="welcome" style="margin:5px 0"></p></div><button id="refreshButton" type="button">Refresh orders</button></div>
+<section id="attendancePanel" class="panel hidden" style="margin:18px 0">
+<h2>Today’s attendance</h2><p id="attendanceDate"></p>
+<div id="staffAttendanceControls" class="hidden">
+<p id="attendanceState">You have not marked attendance or leave today.</p>
+<button id="timeInButton" type="button">Time In</button> <button id="timeOutButton" class="secondary" type="button">Time Out</button> <button id="leaveButton" class="secondary" type="button">Mark Leave</button>
+</div><div id="ownerAttendanceList"></div>
+</section>
+
+<section id="leavePanel" class="panel" style="margin:18px 0">
+<h2>Leave management</h2>
+<div id="staffLeaveForm" class="hidden">
+<p>Request leave in advance. Leave is counted by calendar days, including weekly offs and holidays. Requests longer than 2 consecutive days are flagged for special owner review.</p>
+<form id="leaveRequestForm">
+<label>Start date<input id="leaveStart" type="date" required></label>
+<label>End date<input id="leaveEnd" type="date" required></label>
+<label>Reason (optional)<input id="leaveReason" type="text" maxlength="500"></label>
+<button id="submitLeaveButton" type="submit">Submit leave request</button>
+</form>
+</div>
+<div id="ownerLeaveSettings" class="hidden">
+<h3>Leave and closing-time settings</h3>
+<p>Paid leave allowance resets each calendar month. Unused paid days do not carry forward. Approved days above the allowance are unpaid.</p>
+<form id="settingsForm">
+<label>Cafe closing time<input id="closingTime" type="time" required></label>
+<label>Paid leave days per staff member each month<input id="paidLeaveAllowance" type="number" min="0" max="31" step="1" required></label>
+<button id="saveSettingsButton" type="submit">Save settings</button>
+</form>
+</div>
+<div id="leaveBalances" class="hidden" style="margin-top:18px"></div><h3 style="margin-top:20px">Leave requests</h3>
+<div id="leaveRequestList"></div>
+</section>
+<section id="staffPanel" class="panel hidden" style="margin:18px 0">
+<h2>Staff accounts</h2><p>Create staff logins or deactivate accounts. Staff accounts have view-only order access.</p>
+<form id="staffForm">
+<label>Staff email address<input id="staffEmail" type="email" required maxlength="254" autocomplete="off"></label>
+<label>Temporary password (at least 14 characters)<input id="staffPassword" type="password" required minlength="14" maxlength="200" autocomplete="new-password"></label>
+<button id="createStaffButton" type="submit">Create staff account</button>
+</form><div id="staffList" style="margin-top:18px"></div>
+</section>
+<p id="privacyNote" class="privacy"></p>
+<div id="orders"></div>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),status=$('#status');
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
+function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
+function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');loadStaff()}else{$('#staffPanel').classList.add('hidden')}loadAttendance();loadOrders()}
+function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
+async function loadAttendance(){try{const data=await api('/api/admin/attendance/today');$('#attendancePanel').classList.remove('hidden');$('#attendanceDate').textContent='Current date in India (IST): '+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'long',year:'numeric'});if(data.role==='owner'){ $('#staffAttendanceControls').classList.add('hidden');const root=$('#ownerAttendanceList');root.replaceChildren();if(!data.attendance.length){addText(root,'p','No staff accounts found.');return}for(const person of data.attendance){const state=!person.status?'Not Marked':person.status==='leave'?'On leave':person.status==='absent'?'Absent':'Present';const row=document.createElement('div');row.style.cssText='padding:12px 0;border-top:1px solid var(--line)';addText(row,'strong',person.email+' · '+state);if(person.status==='present')addText(row,'div','Time in: '+localTime(person.time_in)+' · Time out: '+localTime(person.time_out),'meta');root.appendChild(row)}}else{$('#ownerAttendanceList').replaceChildren();$('#staffAttendanceControls').classList.remove('hidden');const r=data.record;const state=$('#attendanceState');if(!r){state.textContent='No attendance or leave recorded for today.';$('#timeInButton').disabled=false;$('#leaveButton').disabled=false;$('#timeOutButton').disabled=true}else if(r.status==='leave'){state.textContent='Leave recorded for today.';$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=true}else{state.textContent='Present · Time in: '+localTime(r.time_in)+(r.time_out?' · Time out: '+localTime(r.time_out):' · Time out not recorded');$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=!!r.time_out}}}catch(e){status.textContent=e.message}}
+async function attendanceAction(action){for(const id of ['timeInButton','timeOutButton','leaveButton'])$('#'+id).disabled=true;try{await api('/api/admin/attendance/'+action,{method:'POST',body:'{}'});status.textContent=action==='time-in'?'Time in recorded.':action==='time-out'?'Time out recorded.':'Leave recorded for today.';await loadAttendance()}catch(e){status.textContent=e.message;await loadAttendance()}}
+
+function istToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+async function loadSettings(){try{const s=await api('/api/admin/settings');$('#closingTime').value=s.closingTime;$('#paidLeaveAllowance').value=String(s.paidLeaveAllowance)}catch(e){status.textContent=e.message}}
+function leaveDate(value){return value?new Date(String(value).slice(0,10)+'T00:00:00Z').toLocaleDateString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}):''}
+async function loadLeaveRequests(){
+ const root=$('#leaveRequestList');root.replaceChildren();
+ try{
+  const data=await api('/api/admin/leave-requests');
+  if(!data.requests.length){addText(root,'p','No leave requests yet.');return}
+  for(const request of data.requests){
+   const row=document.createElement('div');row.style.cssText='padding:13px 0;border-top:1px solid var(--line)';
+   const days=Math.round((Date.parse(String(request.end_date).slice(0,10)+'T00:00:00Z')-Date.parse(String(request.start_date).slice(0,10)+'T00:00:00Z'))/86400000)+1;
+   addText(row,'strong',(data.role==='owner'?request.email+' · ':'')+leaveDate(request.start_date)+(days>1?' – '+leaveDate(request.end_date):''));
+   addText(row,'div','Status: '+request.status+(request.special_review?' · Special review (more than 2 consecutive days)':''),'meta');
+   if(request.reason)addText(row,'div','Reason: '+request.reason,'meta');
+   if(request.status==='approved')addText(row,'div','Paid: '+request.paid_days+' · Unpaid: '+request.unpaid_days,'meta');
+   if(data.role==='owner'&&request.status==='pending'){
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+    const approve=document.createElement('button');approve.type='button';approve.textContent=request.special_review?'Special approval':'Approve';approve.addEventListener('click',()=>reviewLeave(request.id,'approved'));
+    const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Reject';reject.addEventListener('click',()=>reviewLeave(request.id,'rejected'));
+    actions.append(approve,reject);row.appendChild(actions);
+   }
+   root.appendChild(row);
+  }
+ }catch(e){status.textContent=e.message}
+}
+
+async function loadLeaveBalances(){
+ const root=$('#leaveBalances');root.replaceChildren();
+ try{
+  const data=await api('/api/admin/leave-balances');root.classList.remove('hidden');
+  addText(root,'strong','Monthly leave balance · '+data.month);
+  addText(root,'p','Paid allowance: '+data.allowance+' calendar days per staff member. Unused days expire at month-end.','meta');
+  for(const person of data.staff){addText(root,'div',person.email+' — Paid used: '+person.paid_used+' · Remaining: '+person.paid_remaining+' · Unpaid: '+person.unpaid_used,'meta')}
+ }catch(e){status.textContent=e.message}
+}
+async function reviewLeave(id,decision){
+ if(decision==='approved'&&!confirm('Approve this leave request? Paid days will be assigned from the staff member’s remaining monthly allowance; extra days will be unpaid.'))return;
+ try{await api('/api/admin/leave-requests/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision})});status.textContent='Leave request '+decision+'.';await loadLeaveRequests();await loadAttendance();await loadLeaveBalances()}catch(e){status.textContent=e.message}
+}
+$('#leaveRequestForm').addEventListener('submit',async e=>{
+ e.preventDefault();const start=$('#leaveStart').value,end=$('#leaveEnd').value,button=$('#submitLeaveButton');
+ if(start<istToday()){status.textContent='Leave requests cannot start in the past.';return}
+ if(end<start){status.textContent='End date must be on or after the start date.';return}
+ button.disabled=true;
+ try{const result=await api('/api/admin/leave-requests',{method:'POST',body:JSON.stringify({startDate:start,endDate:end,reason:$('#leaveReason').value})});status.textContent=result.message;$('#leaveRequestForm').reset();await loadLeaveRequests()}
+ catch(err){status.textContent=err.message}finally{button.disabled=false}
+});
+$('#settingsForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('#saveSettingsButton');button.disabled=true;
+ try{const result=await api('/api/admin/settings',{method:'PUT',body:JSON.stringify({closingTime:$('#closingTime').value,paidLeaveAllowance:Number($('#paidLeaveAllowance').value)})});status.textContent='Settings saved. Closing time: '+result.closingTime+' · Paid leave allowance: '+result.paidLeaveAllowance+' days per month.'}
+ catch(err){status.textContent=err.message}finally{button.disabled=false}
+});
+async function loadStaff(){const root=$('#staffList');root.replaceChildren();try{const data=await api('/api/admin/staff');for(const person of (data.staff||[])){const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap';addText(row,'span',person.email+(person.active?' · Active':' · Inactive'));const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=person.active?'Deactivate':'Reactivate';button.addEventListener('click',()=>changeStaffStatus(person.id,!person.active));row.appendChild(button);root.appendChild(row)}if(!(data.staff||[]).length)addText(root,'p','No staff accounts yet.')}catch(e){status.textContent=e.message}}
+async function changeStaffStatus(id,active){try{await api('/api/admin/staff/'+encodeURIComponent(id)+'/status',{method:'POST',body:JSON.stringify({active})});status.textContent=active?'Staff account reactivated.':'Staff account deactivated.';loadStaff()}catch(e){status.textContent=e.message}}
+function renderOrders(orders){const root=$('#orders');root.replaceChildren();if(!orders.length){addText(root,'p','No orders found yet.');return}
+for(const order of orders){const card=document.createElement('article');card.className='order';const top=document.createElement('div');top.className='orderTop';const id=addText(top,'div',order.orderId,'orderId');const badge=addText(top,'span',order.status,'pill');card.appendChild(top);addText(card,'p',new Date(order.createdAt).toLocaleString(),'meta');addText(card,'div',order.customer?.name||'Customer','');addText(card,'div','Phone: '+(order.customer?.phone||'Not provided'),'meta');if(order.customer?.email)addText(card,'div','Email: '+order.customer.email,'meta');if(order.deliveryAddress)addText(card,'div','Delivery address: '+order.deliveryAddress,'meta');addText(card,'div',(order.orderType||'').toUpperCase()+' · '+(order.paymentMethod||'').replaceAll('_',' '),'meta');const list=document.createElement('ul');list.className='items';for(const item of (Array.isArray(order.items)?order.items:[])){addText(list,'li',String(item.quantity)+' × '+String(item.name))}card.appendChild(list);addText(card,'div',(order.currency||'INR')+' '+(Number(order.amountPaise||0)/100).toFixed(2),'amount');root.appendChild(card)}}
+async function loadOrders(){const button=$('#refreshButton');button.disabled=true;status.textContent='Loading orders…';try{const data=await api('/api/admin/orders?limit=50');renderOrders(data.orders||[]);status.textContent='Showing the latest '+(data.orders||[]).length+' orders.'}catch(e){status.textContent=e.message}finally{button.disabled=false}}
+async function checkSession(){try{const data=await api('/api/admin/me');showDashboard(data.user)}catch{$('#loginPanel').classList.remove('hidden')}}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginButton').disabled=true;status.textContent='Signing in…';try{const data=await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#password').value})});showDashboard(data.user);status.textContent='Signed in.';$('#password').value=''}catch(err){status.textContent=err.message}finally{$('#loginButton').disabled=false}});
+$('#staffForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#createStaffButton');button.disabled=true;try{await api('/api/admin/staff',{method:'POST',body:JSON.stringify({email:$('#staffEmail').value.trim(),password:$('#staffPassword').value})});$('#staffForm').reset();status.textContent='Staff account created.';loadStaff()}catch(err){status.textContent=err.message}finally{button.disabled=false}});
+$('#timeInButton').addEventListener('click',()=>attendanceAction('time-in'));
+$('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
+$('#leaveButton').addEventListener('click',()=>{if(confirm('Record leave for today? You cannot mark attendance on the same day afterwards.'))attendanceAction('leave')});
+$('#refreshButton').addEventListener('click',loadOrders);
+$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#logoutButton').classList.add('hidden');$('#loginPanel').classList.remove('hidden');status.textContent='Signed out.'}catch(e){status.textContent=e.message}});
+checkSession();
+</script>
+</body>
+</html>
