@@ -365,6 +365,22 @@ router.post('/leave-requests/:id/review', requireOwner, async (req,res) => {
   }catch(e){await client.query('ROLLBACK');if(e.code==='23505')return res.status(409).json({error:'A leave day conflicts with another approved leave record.'});console.error('admin leave review:',e.message);res.status(500).json({error:'Could not review leave request.'});}
   finally{client.release();}
 });
+router.get('/leave-balances', requireOwner, async (_req,res)=>{
+  try{
+    const result=await pool.query(`
+      SELECT u.id AS staff_id,u.email,
+        COALESCE(COUNT(d.leave_date) FILTER (WHERE d.pay_type='paid'),0)::int AS paid_used,
+        COALESCE(COUNT(d.leave_date) FILTER (WHERE d.pay_type='unpaid'),0)::int AS unpaid_used
+      FROM admin_users u
+      LEFT JOIN admin_leave_request_days d ON d.staff_id=u.id
+        AND to_char(d.leave_date,'YYYY-MM')=to_char(NOW() AT TIME ZONE 'Asia/Kolkata','YYYY-MM')
+      WHERE u.role='staff' GROUP BY u.id,u.email ORDER BY u.email
+    `);
+    const setting=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='paid_leave_allowance'");
+    const allowance=Math.max(0,Math.min(31,Number.parseInt(setting.rows[0]?.setting_value||'2',10)||0));
+    res.json({allowance,month:(await pool.query("SELECT to_char(NOW() AT TIME ZONE 'Asia/Kolkata','YYYY-MM') AS month")).rows[0].month,staff:result.rows.map(x=>({...x,paid_remaining:Math.max(0,allowance-x.paid_used)}))});
+  }catch(e){console.error('admin leave balances:',e.message);res.status(500).json({error:'Could not load leave balances.'});}
+});
 router.get('/settings', requireOwner, async (_req,res)=>{
   try{const r=await pool.query('SELECT setting_key,setting_value FROM admin_settings');const values=Object.fromEntries(r.rows.map(x=>[x.setting_key,x.setting_value]));res.json({closingTime:values.closing_time||'20:00',paidLeaveAllowance:Number(values.paid_leave_allowance||2)});}
   catch(e){console.error('admin settings:',e.message);res.status(500).json({error:'Could not load settings.'});}
