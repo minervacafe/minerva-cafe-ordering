@@ -1,0 +1,165 @@
+'use strict';
+const express = require('express');
+const helmet = require('helmet');
+const crypto = require('crypto');
+const path = require('path');
+const fs = require('fs');
+const { Pool } = require('pg');
+const Razorpay = require('razorpay');
+
+const app = express();
+app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+app.use(express.json({ limit: '100kb' }));
+const PORT = Number(process.env.PORT || 10000);
+const KEY_ID = process.env.RAZORPAY_KEY_ID || '';
+const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
+const DATABASE_URL = process.env.DATABASE_URL || '';
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu-catalog.json'), 'utf8'));
+const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL, ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined }) : null;
+let razorpay = null;
+function testModeConfigured() { return KEY_ID.startsWith('rzp_test_') && KEY_SECRET.length >= 8; }
+function getRazorpay() {
+  if (!testModeConfigured()) throw new Error('Razorpay Test Mode is not configured. Add an rzp_test_ key ID and its matching Test Mode secret in Render environment variables.');
+  if (!razorpay) razorpay = new Razorpay({ key_id: KEY_ID, key_secret: KEY_SECRET });
+  return razorpay;
+}
+async function initDb() {
+  if (!pool) throw new Error('DATABASE_URL is missing. Attach a Render PostgreSQL database and set DATABASE_URL.');
+  await pool.query(`CREATE TABLE IF NOT EXISTS cafe_orders (
+    order_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    payment_method TEXT NOT NULL,
+    amount_paise INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'INR',
+    customer JSONB NOT NULL,
+    order_type TEXT NOT NULL,
+    delivery_address TEXT,
+    items JSONB NOT NULL,
+    razorpay_order_id TEXT UNIQUE,
+    razorpay_payment_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    paid_at TIMESTAMPTZ
+  )`);
+}
+let dbInitError = null;
+const ready = initDb().then(() => true).catch((e) => { dbInitError = e; console.error('database initialization failed:', e.message); return false; });
+async function ensureDb() { if (!(await ready)) throw dbInitError || new Error('Database is not ready.'); }
+app.get('/api/health', async (_req, res) => {
+  try { await ensureDb(); await pool.query('SELECT 1'); res.json({ ok: true, database: 'connected', paymentMode: testModeConfigured() ? 'test' : 'not_configured' }); }
+  catch (e) { res.status(503).json({ ok: false, error: e.message }); }
+});
+function cleanText(v, max=500) { return typeof v === 'string' ? v.trim().slice(0,max) : ''; }
+function buildItems(input) {
+  if (!Array.isArray(input) || input.length < 1 || input.length > 100) throw new Error('Your cart is empty or contains too many different items.');
+  const items = input.map((item) => {
+    const name = cleanText(item && item.name, 180);
+    const qty = Number(item && item.quantity);
+    const clientPrice = Number(item && item.price);
+    if (!name || !Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error('One or more cart items have invalid quantities.');
+    const allowedPrices = catalog[name];
+    if (!Array.isArray(allowedPrices) || !allowedPrices.some(p => Math.round(Number(p)*100) === Math.round(clientPrice*100))) {
+      throw new Error(`The price for “${name}” could not be validated against the cafe menu. Refresh the menu and try again.`);
+    }
+    const price = Number(allowedPrices.find(p => Math.round(Number(p)*100) === Math.round(clientPrice*100)));
+    return { name, price, quantity: qty, lineTotal: Math.round(price * 100) * qty };
+  });
+  const amountPaise = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 50000000) throw new Error('Order total is outside the permitted range.');
+  return { items, amountPaise };
+}
+app.post('/api/checkout', async (req, res) => {
+  try {
+    await ensureDb();
+    const body = req.body || {};
+    const customer = { name: cleanText(body.customer && body.customer.name, 120), phone: cleanText(body.customer && body.customer.phone, 30), email: cleanText(body.customer && body.customer.email, 160) };
+    const orderType = body.orderType === 'delivery' ? 'delivery' : body.orderType === 'pickup' ? 'pickup' : '';
+    const paymentMethod = ['razorpay','pickup','cod'].includes(body.paymentMethod) ? body.paymentMethod : '';
+    const address = cleanText(body.address, 1000);
+    if (customer.name.length < 2 || customer.phone.replace(/\D/g,'').length < 8) return res.status(400).json({ error: 'Please enter a valid customer name and phone number.' });
+    if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    if (!orderType || !paymentMethod) return res.status(400).json({ error: 'Choose a valid order type and payment method.' });
+    if (orderType === 'delivery' && address.length < 8) return res.status(400).json({ error: 'Please enter your complete delivery address.' });
+    if (paymentMethod === 'cod' && orderType !== 'delivery') return res.status(400).json({ error: 'Pay on delivery is available only for delivery orders.' });
+    if (paymentMethod === 'pickup' && orderType !== 'pickup') return res.status(400).json({ error: 'Pay at pickup is available only for pickup orders.' });
+    const { items, amountPaise } = buildItems(body.items);
+    const orderId = 'MVC-' + crypto.randomUUID();
+    if (paymentMethod === 'razorpay') {
+      const rp = getRazorpay();
+      const rpOrder = await rp.orders.create({ amount: amountPaise, currency: 'INR', receipt: orderId.slice(0,40), notes: { cafe_order_id: orderId, order_type: orderType } });
+      await pool.query(
+        `INSERT INTO cafe_orders
+        (order_id,status,payment_method,amount_paise,customer,order_type,delivery_address,items,razorpay_order_id)
+        VALUES($1,'payment_pending',$2,$3,$4,$5,$6,$7,$8)`,
+        [
+          orderId,
+          paymentMethod,
+          amountPaise,
+          JSON.stringify(customer),
+          orderType,
+          address || null,
+          JSON.stringify(items),
+          rpOrder.id
+        ]
+      );
+      return res.json({
+        orderId,
+        paymentMethod,
+        keyId: KEY_ID,
+        amount: amountPaise,
+        currency: 'INR',
+        razorpayOrderId: rpOrder.id
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO cafe_orders
+      (order_id,status,payment_method,amount_paise,customer,order_type,delivery_address,items)
+      VALUES($1,'awaiting_payment',$2,$3,$4,$5,$6,$7)`,
+      [
+        orderId,
+        paymentMethod,
+        amountPaise,
+        JSON.stringify(customer),
+        orderType,
+        address || null,
+        JSON.stringify(items)
+      ]
+    );
+    return res.json({ orderId, paymentMethod });
+ }catch (e) {
+    console.error('checkout error:', e.message);
+    return res.status(400).json({ error: e.message || 'Could not create checkout order.' });
+  }
+});
+app.post('/api/payment/verify', async (req, res) => {
+  try {
+    await ensureDb();
+    const { orderId } = req.body || {};
+    const razorpay_order_id = cleanText(req.body && req.body.razorpay_order_id, 100);
+    const razorpay_payment_id = cleanText(req.body && req.body.razorpay_payment_id, 100);
+    const razorpay_signature = cleanText(req.body && req.body.razorpay_signature, 200);
+    if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) return res.status(400).json({ error: 'Missing Razorpay payment verification fields.' });
+    const result = await pool.query('SELECT * FROM cafe_orders WHERE order_id=$1 AND razorpay_order_id=$2', [cleanText(orderId,100),razorpay_order_id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Order was not found.' });
+    const order = result.rows[0];
+    if (order.status === 'paid') return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+    const expected = crypto.createHmac('sha256', KEY_SECRET).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest();
+    let supplied; try { supplied = Buffer.from(razorpay_signature, 'hex'); } catch { supplied = Buffer.alloc(0); }
+    if (!KEY_SECRET || supplied.length !== expected.length || !crypto.timingSafeEqual(expected, supplied)) return res.status(400).json({ error: 'Razorpay signature verification failed. The order has not been marked paid.' });
+    const rp = getRazorpay();
+    const payment = await rp.payments.fetch(razorpay_payment_id);
+    if (payment.order_id !== razorpay_order_id || Number(payment.amount) !== Number(order.amount_paise) || payment.currency !== 'INR') return res.status(400).json({ error: 'Payment details do not match this order. The order has not been marked paid.' });
+    if (payment.status !== 'captured') return res.status(409).json({ error: `Payment status is ${payment.status}, not captured. The order has not been marked paid.` });
+    await pool.query(`UPDATE cafe_orders SET status='paid',razorpay_payment_id=$1,paid_at=NOW() WHERE order_id=$2 AND status='payment_pending'`, [razorpay_payment_id,order.order_id]);
+    return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+  } catch (e) {
+    console.error('payment verification error:', e.message);
+    return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
+  }
+});
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
+app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error: 'Unexpected server error.' }); });
+JavaScript
+app.listen(PORT, '0.0.0.0', () => console.log(`Minerva Cafe checkout listening on ${PORT}`));
