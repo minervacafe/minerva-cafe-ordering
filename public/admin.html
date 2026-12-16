@@ -67,7 +67,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <button id="saveSettingsButton" type="submit">Save settings</button>
 </form>
 </div>
-<h3 style="margin-top:20px">Leave requests</h3>
+<div id="leaveBalances" class="hidden" style="margin-top:18px"></div><h3 style="margin-top:20px">Leave requests</h3>
 <div id="leaveRequestList"></div>
 </section>
 <section id="staffPanel" class="panel hidden" style="margin:18px 0">
@@ -89,7 +89,7 @@ async function api(url,options={}){const r=await fetch(url,{credentials:'same-or
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
 function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');loadStaff()}else{$('#staffPanel').classList.add('hidden')}loadAttendance();loadOrders()}
 function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
-async function loadAttendance(){try{const data=await api('/api/admin/attendance/today');$('#attendancePanel').classList.remove('hidden');$('#attendanceDate').textContent='Current date in India (IST): '+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'long',year:'numeric'});if(data.role==='owner'){ $('#staffAttendanceControls').classList.add('hidden');const root=$('#ownerAttendanceList');root.replaceChildren();if(!data.attendance.length){addText(root,'p','No staff accounts found.');return}for(const person of data.attendance){const state=!person.status?'No entry':person.status==='leave'?'On leave':'Present';const row=document.createElement('div');row.style.cssText='padding:12px 0;border-top:1px solid var(--line)';addText(row,'strong',person.email+' · '+state);if(person.status==='present')addText(row,'div','Time in: '+localTime(person.time_in)+' · Time out: '+localTime(person.time_out),'meta');root.appendChild(row)}}else{$('#ownerAttendanceList').replaceChildren();$('#staffAttendanceControls').classList.remove('hidden');const r=data.record;const state=$('#attendanceState');if(!r){state.textContent='No attendance or leave recorded for today.';$('#timeInButton').disabled=false;$('#leaveButton').disabled=false;$('#timeOutButton').disabled=true}else if(r.status==='leave'){state.textContent='Leave recorded for today.';$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=true}else{state.textContent='Present · Time in: '+localTime(r.time_in)+(r.time_out?' · Time out: '+localTime(r.time_out):' · Time out not recorded');$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=!!r.time_out}}}catch(e){status.textContent=e.message}}
+async function loadAttendance(){try{const data=await api('/api/admin/attendance/today');$('#attendancePanel').classList.remove('hidden');$('#attendanceDate').textContent='Current date in India (IST): '+new Date().toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'long',year:'numeric'});if(data.role==='owner'){ $('#staffAttendanceControls').classList.add('hidden');const root=$('#ownerAttendanceList');root.replaceChildren();if(!data.attendance.length){addText(root,'p','No staff accounts found.');return}for(const person of data.attendance){const state=!person.status?'Not Marked':person.status==='leave'?'On leave':person.status==='absent'?'Absent':'Present';const row=document.createElement('div');row.style.cssText='padding:12px 0;border-top:1px solid var(--line)';addText(row,'strong',person.email+' · '+state);if(person.status==='present')addText(row,'div','Time in: '+localTime(person.time_in)+' · Time out: '+localTime(person.time_out),'meta');root.appendChild(row)}}else{$('#ownerAttendanceList').replaceChildren();$('#staffAttendanceControls').classList.remove('hidden');const r=data.record;const state=$('#attendanceState');if(!r){state.textContent='No attendance or leave recorded for today.';$('#timeInButton').disabled=false;$('#leaveButton').disabled=false;$('#timeOutButton').disabled=true}else if(r.status==='leave'){state.textContent='Leave recorded for today.';$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=true}else{state.textContent='Present · Time in: '+localTime(r.time_in)+(r.time_out?' · Time out: '+localTime(r.time_out):' · Time out not recorded');$('#timeInButton').disabled=true;$('#leaveButton').disabled=true;$('#timeOutButton').disabled=!!r.time_out}}}catch(e){status.textContent=e.message}}
 async function attendanceAction(action){for(const id of ['timeInButton','timeOutButton','leaveButton'])$('#'+id).disabled=true;try{await api('/api/admin/attendance/'+action,{method:'POST',body:'{}'});status.textContent=action==='time-in'?'Time in recorded.':action==='time-out'?'Time out recorded.':'Leave recorded for today.';await loadAttendance()}catch(e){status.textContent=e.message;await loadAttendance()}}
 
 function istToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
@@ -117,9 +117,19 @@ async function loadLeaveRequests(){
   }
  }catch(e){status.textContent=e.message}
 }
+
+async function loadLeaveBalances(){
+ const root=$('#leaveBalances');root.replaceChildren();
+ try{
+  const data=await api('/api/admin/leave-balances');root.classList.remove('hidden');
+  addText(root,'strong','Monthly leave balance · '+data.month);
+  addText(root,'p','Paid allowance: '+data.allowance+' calendar days per staff member. Unused days expire at month-end.','meta');
+  for(const person of data.staff){addText(root,'div',person.email+' — Paid used: '+person.paid_used+' · Remaining: '+person.paid_remaining+' · Unpaid: '+person.unpaid_used,'meta')}
+ }catch(e){status.textContent=e.message}
+}
 async function reviewLeave(id,decision){
  if(decision==='approved'&&!confirm('Approve this leave request? Paid days will be assigned from the staff member’s remaining monthly allowance; extra days will be unpaid.'))return;
- try{await api('/api/admin/leave-requests/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision})});status.textContent='Leave request '+decision+'.';await loadLeaveRequests();await loadAttendance()}catch(e){status.textContent=e.message}
+ try{await api('/api/admin/leave-requests/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision})});status.textContent='Leave request '+decision+'.';await loadLeaveRequests();await loadAttendance();await loadLeaveBalances()}catch(e){status.textContent=e.message}
 }
 $('#leaveRequestForm').addEventListener('submit',async e=>{
  e.preventDefault();const start=$('#leaveStart').value,end=$('#leaveEnd').value,button=$('#submitLeaveButton');
