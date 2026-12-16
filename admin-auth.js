@@ -262,9 +262,11 @@ router.post('/attendance/leave', async (req, res) => {
     const client=await pool.connect();
     try{
       await client.query('BEGIN');
+      await client.query('SELECT pg_advisory_xact_lock($1::bigint)',[req.session.admin.id]);
+      const approvedLeave=await client.query(`SELECT 1 FROM admin_leave_request_days WHERE staff_id=$1 AND leave_date=${indiaWorkDate} LIMIT 1`,[req.session.admin.id]);
+      if(approvedLeave.rowCount){await client.query('ROLLBACK');return res.status(409).json({ error: 'You already have approved leave recorded for today.' });}
       const result = await client.query(`INSERT INTO admin_attendance(staff_id,work_date,status) VALUES($1,${indiaWorkDate},'leave') ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,work_date`, [req.session.admin.id]);
       if (!result.rowCount){await client.query('ROLLBACK');return res.status(409).json({ error: 'You have already recorded attendance or leave for today.' });}
-      await client.query('SELECT pg_advisory_xact_lock($1::bigint)',[req.session.admin.id]);
       const allowanceResult=await client.query("SELECT setting_value FROM admin_settings WHERE setting_key='paid_leave_allowance'");
       const allowance=Math.max(0,Math.min(31,Number.parseInt(allowanceResult.rows[0]?.setting_value||'2',10)||0));
       const usedResult=await client.query("SELECT COUNT(*)::int AS used FROM admin_leave_request_days WHERE staff_id=$1 AND pay_type='paid' AND to_char(leave_date,'YYYY-MM')=to_char(NOW() AT TIME ZONE 'Asia/Kolkata','YYYY-MM')",[req.session.admin.id]);
@@ -286,7 +288,7 @@ function validDateString(value) {
 }
 function eachCalendarDate(start, end) {
   const dates=[]; const d=new Date(start+'T00:00:00Z'); const last=new Date(end+'T00:00:00Z');
-  while(d<=last && dates.length<=366){dates.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1);}
+  while(d<=last && dates.length<366){dates.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1);}
   return dates;
 }
 router.get('/leave-requests', async (req,res) => {
