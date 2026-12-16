@@ -204,9 +204,15 @@ router.get('/attendance/today', async (req, res) => {
   try {
     if (req.session.admin.role === 'owner') {
       const result = await pool.query(`
-        SELECT u.id AS staff_id,u.email,a.status,a.time_in,a.time_out
+        SELECT u.id AS staff_id,u.email,
+          COALESCE(a.status,CASE WHEN d.pay_type IS NOT NULL THEN 'leave'
+            WHEN (NOW() AT TIME ZONE 'Asia/Kolkata')::time >=
+              COALESCE((SELECT setting_value::time FROM admin_settings WHERE setting_key='closing_time'),'20:00'::time)
+            THEN 'absent' ELSE NULL END) AS status,
+          a.time_in,a.time_out,d.pay_type
         FROM admin_users u
         LEFT JOIN admin_attendance a ON a.staff_id=u.id AND a.work_date=${indiaWorkDate}
+        LEFT JOIN admin_leave_request_days d ON d.staff_id=u.id AND d.leave_date=${indiaWorkDate}
         WHERE u.role='staff' ORDER BY u.email
       `);
       return res.json({ role: 'owner', attendance: result.rows });
