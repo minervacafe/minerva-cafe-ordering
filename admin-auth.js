@@ -37,6 +37,20 @@ const ready = (async () => {
     );
   }
   await pool.query("CREATE INDEX IF NOT EXISTS admin_users_active_role_idx ON admin_users(active,role)");
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_attendance (
+      id BIGSERIAL PRIMARY KEY,
+      staff_id BIGINT NOT NULL REFERENCES admin_users(id),
+      work_date DATE NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('present','leave')),
+      time_in TIMESTAMPTZ,
+      time_out TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(staff_id, work_date),
+      CHECK ((status='leave' AND time_in IS NULL AND time_out IS NULL) OR (status='present' AND time_in IS NOT NULL AND (time_out IS NULL OR time_out >= time_in)))
+    )
+  `);
+  await pool.query('CREATE INDEX IF NOT EXISTS admin_attendance_work_date_idx ON admin_attendance(work_date)');
 })();
 
 router.use(async (_req, res, next) => {
@@ -144,6 +158,63 @@ function maskEmail(value) {
   const at = email.indexOf('@');
   return at < 1 ? (email ? 'Hidden' : '') : `${email[0]}***${email.slice(at)}`;
 }
+// Attendance dates are always calculated by the server in India Standard Time.
+const indiaWorkDate = "(NOW() AT TIME ZONE 'Asia/Kolkata')::date";
+router.get('/attendance/today', async (req, res) => {
+  if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  try {
+    if (req.session.admin.role === 'owner') {
+      const result = await pool.query(`
+        SELECT u.id AS staff_id,u.email,a.status,a.time_in,a.time_out
+        FROM admin_users u
+        LEFT JOIN admin_attendance a ON a.staff_id=u.id AND a.work_date=${indiaWorkDate}
+        WHERE u.role='staff' ORDER BY u.email
+      `);
+      return res.json({ role: 'owner', attendance: result.rows });
+    }
+    const result = await pool.query(`SELECT status,time_in,time_out FROM admin_attendance WHERE staff_id=$1 AND work_date=${indiaWorkDate}`, [req.session.admin.id]);
+    return res.json({ role: 'staff', record: result.rows[0] || null });
+  } catch (e) {
+    console.error('admin attendance today:', e.message);
+    res.status(500).json({ error: 'Could not load attendance.' });
+  }
+});
+
+router.post('/attendance/time-in', async (req, res) => {
+  if (!req.session.admin || req.session.admin.role !== 'staff') return res.status(req.session.admin ? 403 : 401).json({ error: 'Staff sign-in required.' });
+  try {
+    const result = await pool.query(`INSERT INTO admin_attendance(staff_id,work_date,status,time_in) VALUES($1,${indiaWorkDate},'present',NOW()) ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,time_in,time_out`, [req.session.admin.id]);
+    if (!result.rowCount) return res.status(409).json({ error: 'You have already marked attendance or leave for today.' });
+    res.status(201).json({ record: result.rows[0] });
+  } catch (e) {
+    console.error('admin attendance time-in:', e.message);
+    res.status(500).json({ error: 'Could not record time in.' });
+  }
+});
+
+router.post('/attendance/time-out', async (req, res) => {
+  if (!req.session.admin || req.session.admin.role !== 'staff') return res.status(req.session.admin ? 403 : 401).json({ error: 'Staff sign-in required.' });
+  try {
+    const result = await pool.query(`UPDATE admin_attendance SET time_out=NOW() WHERE staff_id=$1 AND work_date=${indiaWorkDate} AND status='present' AND time_in IS NOT NULL AND time_out IS NULL RETURNING status,time_in,time_out`, [req.session.admin.id]);
+    if (!result.rowCount) return res.status(409).json({ error: 'Time out is available only after you mark time in, and only once per day.' });
+    res.json({ record: result.rows[0] });
+  } catch (e) {
+    console.error('admin attendance time-out:', e.message);
+    res.status(500).json({ error: 'Could not record time out.' });
+  }
+});
+
+router.post('/attendance/leave', async (req, res) => {
+  if (!req.session.admin || req.session.admin.role !== 'staff') return res.status(req.session.admin ? 403 : 401).json({ error: 'Staff sign-in required.' });
+  try {
+    const result = await pool.query(`INSERT INTO admin_attendance(staff_id,work_date,status) VALUES($1,${indiaWorkDate},'leave') ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status`, [req.session.admin.id]);
+    if (!result.rowCount) return res.status(409).json({ error: 'You have already recorded attendance or leave for today.' });
+    res.status(201).json({ record: result.rows[0] });
+  } catch (e) {
+    console.error('admin attendance leave:', e.message);
+    res.status(500).json({ error: 'Could not record leave.' });
+  }
+});
 router.post('/logout', (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Could not sign out.' });
