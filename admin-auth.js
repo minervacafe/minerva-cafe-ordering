@@ -52,6 +52,24 @@ router.use(session({
   cookie: { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000 }
 }));
 
+router.use(async (req, res, next) => {
+  if (!req.session.admin) return next();
+  try {
+    const result = await pool.query('SELECT id,email,role,active FROM admin_users WHERE id=$1', [req.session.admin.id]);
+    const user = result.rows[0];
+    if (!user || !user.active) {
+      return req.session.destroy(() => {
+        res.clearCookie('minerva_admin', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
+        res.status(401).json({ error: 'Your account is inactive. Please contact the cafe owner.' });
+      });
+    }
+    req.session.admin = { id: user.id, email: user.email, role: user.role };
+    next();
+  } catch (e) {
+    console.error('admin account check:', e.message);
+    res.status(503).json({ error: 'Could not verify your admin account.' });
+  }
+});
 router.post('/login', async (req, res) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase();
@@ -132,6 +150,56 @@ router.post('/logout', (req, res) => {
     res.clearCookie('minerva_admin', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' });
     res.json({ ok: true });
   });
+});
+function requireOwner(req, res, next) {
+  if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Owner permission required.' });
+  next();
+}
+
+router.get('/staff', requireOwner, async (_req, res) => {
+  try {
+    const result = await pool.query("SELECT id,email,active,created_at FROM admin_users WHERE role='staff' ORDER BY created_at DESC");
+    res.json({ staff: result.rows });
+  } catch (e) {
+    console.error('admin staff list:', e.message);
+    res.status(500).json({ error: 'Could not load staff accounts.' });
+  }
+});
+
+router.post('/staff', requireOwner, async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+      return res.status(400).json({ error: 'Enter a valid email address.' });
+    }
+    if (password.length < 14 || password.length > 200) {
+      return res.status(400).json({ error: 'Staff passwords must be at least 14 characters.' });
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
+    const result = await pool.query("INSERT INTO admin_users(email,password_hash,role) VALUES($1,$2,'staff') RETURNING id,email,active,created_at", [email, passwordHash]);
+    res.status(201).json({ staff: result.rows[0] });
+  } catch (e) {
+    if (e.code === '23505') return res.status(409).json({ error: 'An account with that email already exists.' });
+    console.error('admin staff create:', e.message);
+    res.status(500).json({ error: 'Could not create staff account.' });
+  }
+});
+
+router.post('/staff/:id/status', requireOwner, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1 || typeof req.body?.active !== 'boolean') {
+      return res.status(400).json({ error: 'Invalid staff account or status.' });
+    }
+    const result = await pool.query("UPDATE admin_users SET active=$1,updated_at=NOW() WHERE id=$2 AND role='staff' RETURNING id,email,active,created_at", [req.body.active, id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Staff account not found.' });
+    res.json({ staff: result.rows[0] });
+  } catch (e) {
+    console.error('admin staff status:', e.message);
+    res.status(500).json({ error: 'Could not update staff account.' });
+  }
 });
 router.use((req, res) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
