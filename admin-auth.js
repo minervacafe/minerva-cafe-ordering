@@ -51,6 +51,45 @@ const ready = (async () => {
     )
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS admin_attendance_work_date_idx ON admin_attendance(work_date)');
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_settings (
+      setting_key TEXT PRIMARY KEY,
+      setting_value TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    INSERT INTO admin_settings(setting_key,setting_value)
+    VALUES ('closing_time','20:00'),('paid_leave_allowance','2')
+    ON CONFLICT(setting_key) DO NOTHING
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_leave_requests (
+      id BIGSERIAL PRIMARY KEY,
+      staff_id BIGINT NOT NULL REFERENCES admin_users(id),
+      start_date DATE NOT NULL,
+      end_date DATE NOT NULL,
+      reason TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+      special_review BOOLEAN NOT NULL DEFAULT FALSE,
+      reviewed_by BIGINT REFERENCES admin_users(id),
+      reviewed_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK(end_date >= start_date)
+    )
+  `);
+  await pool.query('CREATE INDEX IF NOT EXISTS admin_leave_requests_staff_idx ON admin_leave_requests(staff_id,start_date,end_date)');
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_leave_request_days (
+      request_id BIGINT NOT NULL REFERENCES admin_leave_requests(id) ON DELETE CASCADE,
+      staff_id BIGINT NOT NULL REFERENCES admin_users(id),
+      leave_date DATE NOT NULL,
+      pay_type TEXT NOT NULL CHECK(pay_type IN ('paid','unpaid')),
+      PRIMARY KEY(request_id,leave_date),
+      UNIQUE(staff_id,leave_date)
+    )
+  `);
+
 })();
 
 router.use(async (_req, res, next) => {
@@ -215,6 +254,127 @@ router.post('/attendance/leave', async (req, res) => {
     res.status(500).json({ error: 'Could not record leave.' });
   }
 });
+
+function validDateString(value) {
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const d = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === value;
+}
+function eachCalendarDate(start, end) {
+  const dates=[]; const d=new Date(start+'T00:00:00Z'); const last=new Date(end+'T00:00:00Z');
+  while(d<=last && dates.length<=366){dates.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1);}
+  return dates;
+}
+router.get('/leave-requests', async (req,res) => {
+  if (!req.session.admin) return res.status(401).json({error:'Admin sign-in required.'});
+  try {
+    if(req.session.admin.role==='owner'){
+      const result=await pool.query(`
+        SELECT r.id,r.staff_id,u.email,r.start_date,r.end_date,r.reason,r.status,r.special_review,r.created_at,r.reviewed_at,
+          COUNT(d.leave_date)::int AS approved_days,
+          COUNT(d.leave_date) FILTER (WHERE d.pay_type='paid')::int AS paid_days,
+          COUNT(d.leave_date) FILTER (WHERE d.pay_type='unpaid')::int AS unpaid_days
+        FROM admin_leave_requests r JOIN admin_users u ON u.id=r.staff_id
+        LEFT JOIN admin_leave_request_days d ON d.request_id=r.id
+        GROUP BY r.id,u.email ORDER BY CASE r.status WHEN 'pending' THEN 0 ELSE 1 END,r.created_at DESC
+      `);
+      return res.json({requests:result.rows,role:'owner'});
+    }
+    const result=await pool.query(`
+      SELECT r.id,r.start_date,r.end_date,r.reason,r.status,r.special_review,r.created_at,r.reviewed_at,
+        COUNT(d.leave_date)::int AS approved_days,
+        COUNT(d.leave_date) FILTER (WHERE d.pay_type='paid')::int AS paid_days,
+        COUNT(d.leave_date) FILTER (WHERE d.pay_type='unpaid')::int AS unpaid_days
+      FROM admin_leave_requests r LEFT JOIN admin_leave_request_days d ON d.request_id=r.id
+      WHERE r.staff_id=$1 GROUP BY r.id ORDER BY r.created_at DESC
+    `,[req.session.admin.id]);
+    res.json({requests:result.rows,role:'staff'});
+  } catch(e){console.error('admin leave list:',e.message);res.status(500).json({error:'Could not load leave requests.'});}
+});
+router.post('/leave-requests', async (req,res) => {
+  if(!req.session.admin || req.session.admin.role!=='staff') return res.status(req.session.admin?403:401).json({error:'Staff sign-in required.'});
+  try {
+    const start=String(req.body?.startDate||''), end=String(req.body?.endDate||''), reason=String(req.body?.reason||'').trim();
+    if(!validDateString(start)||!validDateString(end)||end<start) return res.status(400).json({error:'Choose valid start and end dates.'});
+    const dates=eachCalendarDate(start,end);
+    if(!dates.length||dates.length>366) return res.status(400).json({error:'A request can cover at most 366 calendar days.'});
+    const todayResult=await pool.query(`SELECT ${indiaWorkDate}::text AS today`);
+    if(start<todayResult.rows[0].today) return res.status(400).json({error:'Leave requests cannot start in the past.'});
+    if(reason.length>500) return res.status(400).json({error:'Reason must be 500 characters or fewer.'});
+    const client=await pool.connect();
+    try{
+      await client.query('BEGIN');
+      await client.query('SELECT pg_advisory_xact_lock($1::bigint)',[req.session.admin.id]);
+      const overlap=await client.query(`
+        SELECT id FROM admin_leave_requests
+        WHERE staff_id=$1 AND status IN ('pending','approved')
+          AND daterange(start_date,end_date,'[]') && daterange($2::date,$3::date,'[]') LIMIT 1
+      `,[req.session.admin.id,start,end]);
+      if(overlap.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'These dates overlap an existing pending or approved leave request.'});}
+      const created=await client.query(`
+        INSERT INTO admin_leave_requests(staff_id,start_date,end_date,reason,special_review)
+        VALUES($1,$2,$3,$4,$5) RETURNING id,start_date,end_date,status,special_review,created_at
+      `,[req.session.admin.id,start,end,reason,dates.length>2]);
+      await client.query('COMMIT');
+      return res.status(201).json({request:created.rows[0],message:dates.length>2?'Submitted for special owner review because it exceeds 2 consecutive days.':'Leave request submitted for owner approval.'});
+    }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
+  }catch(e){console.error('admin leave request create:',e.message);res.status(500).json({error:'Could not submit leave request.'});}
+});
+router.post('/leave-requests/:id/review', requireOwner, async (req,res) => {
+  const id=Number(req.params.id), decision=req.body?.decision;
+  if(!Number.isSafeInteger(id)||id<1||!['approved','rejected'].includes(decision)) return res.status(400).json({error:'Invalid leave request or decision.'});
+  const client=await pool.connect();
+  try{
+    await client.query('BEGIN');
+    const found=await client.query('SELECT * FROM admin_leave_requests WHERE id=$1 FOR UPDATE',[id]);
+    if(!found.rowCount){await client.query('ROLLBACK');return res.status(404).json({error:'Leave request not found.'});}
+    const request=found.rows[0];
+    if(request.status!=='pending'){await client.query('ROLLBACK');return res.status(409).json({error:'This request has already been reviewed.'});}
+    if(decision==='approved'){
+      await client.query('SELECT pg_advisory_xact_lock($1::bigint)',[request.staff_id]);
+      const dates=eachCalendarDate(String(request.start_date).slice(0,10),String(request.end_date).slice(0,10));
+      const conflict=await client.query(`
+        SELECT 1 FROM admin_leave_request_days WHERE staff_id=$1 AND leave_date BETWEEN $2::date AND $3::date LIMIT 1
+      `,[request.staff_id,request.start_date,request.end_date]);
+      if(conflict.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'Some dates have already been approved as leave for this staff member.'});}
+      const setting=await client.query("SELECT setting_value FROM admin_settings WHERE setting_key='paid_leave_allowance'");
+      const allowance=Math.max(0,Math.min(31,Number.parseInt(setting.rows[0]?.setting_value||'2',10)||0));
+      const byMonth=new Map();
+      for(const date of dates){const month=date.slice(0,7);byMonth.set(month,(byMonth.get(month)||[]).concat(date));}
+      for(const [month,monthDates] of byMonth){
+        const used=await client.query(`
+          SELECT COUNT(*)::int AS used FROM admin_leave_request_days
+          WHERE staff_id=$1 AND pay_type='paid' AND to_char(leave_date,'YYYY-MM')=$2
+        `,[request.staff_id,month]);
+        let remaining=Math.max(0,allowance-used.rows[0].used);
+        for(const date of monthDates){
+          const payType=remaining>0?'paid':'unpaid';if(remaining>0)remaining--;
+          await client.query('INSERT INTO admin_leave_request_days(request_id,staff_id,leave_date,pay_type) VALUES($1,$2,$3,$4)',[id,request.staff_id,date,payType]);
+        }
+      }
+    }
+    await client.query('UPDATE admin_leave_requests SET status=$1,reviewed_by=$2,reviewed_at=NOW() WHERE id=$3',[decision,req.session.admin.id,id]);
+    await client.query('COMMIT');
+    res.json({ok:true,status:decision});
+  }catch(e){await client.query('ROLLBACK');if(e.code==='23505')return res.status(409).json({error:'A leave day conflicts with another approved leave record.'});console.error('admin leave review:',e.message);res.status(500).json({error:'Could not review leave request.'});}
+  finally{client.release();}
+});
+router.get('/settings', requireOwner, async (_req,res)=>{
+  try{const r=await pool.query('SELECT setting_key,setting_value FROM admin_settings');const values=Object.fromEntries(r.rows.map(x=>[x.setting_key,x.setting_value]));res.json({closingTime:values.closing_time||'20:00',paidLeaveAllowance:Number(values.paid_leave_allowance||2)});}
+  catch(e){console.error('admin settings:',e.message);res.status(500).json({error:'Could not load settings.'});}
+});
+router.put('/settings', requireOwner, async (req,res)=>{
+  const closingTime=String(req.body?.closingTime||''), allowance=Number(req.body?.paidLeaveAllowance);
+  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(closingTime)||!Number.isInteger(allowance)||allowance<0||allowance>31) return res.status(400).json({error:'Enter a valid closing time and a paid leave allowance from 0 to 31 days.'});
+  try{
+    await pool.query(`
+      INSERT INTO admin_settings(setting_key,setting_value) VALUES('closing_time',$1),('paid_leave_allowance',$2)
+      ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()
+    `,[closingTime,String(allowance)]);
+    res.json({closingTime,paidLeaveAllowance:allowance});
+  }catch(e){console.error('admin settings update:',e.message);res.status(500).json({error:'Could not save settings.'});}
+});
+
 router.post('/logout', (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Could not sign out.' });
