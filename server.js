@@ -7,6 +7,8 @@ const fs = require('fs');
 const { Pool } = require('pg');
 const Razorpay = require('razorpay');
 
+const adminAuth = require('./admin-auth');
+
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
@@ -158,6 +160,7 @@ app.post('/api/payment/verify', async (req, res) => {
     return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
   }
 });
+app.use('/api/admin', adminAuth);
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error: 'Unexpected server error.' }); });
