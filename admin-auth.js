@@ -80,13 +80,14 @@ const ready = (async () => {
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS admin_leave_requests_staff_idx ON admin_leave_requests(staff_id,start_date,end_date)');
   await pool.query('ALTER TABLE admin_leave_request_days ALTER COLUMN request_id DROP NOT NULL');
+  await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS admin_leave_request_days_request_date_idx ON admin_leave_request_days(request_id,leave_date) WHERE request_id IS NOT NULL');
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admin_leave_request_days (
+      id BIGSERIAL PRIMARY KEY,
       request_id BIGINT REFERENCES admin_leave_requests(id) ON DELETE CASCADE,
       staff_id BIGINT NOT NULL REFERENCES admin_users(id),
       leave_date DATE NOT NULL,
       pay_type TEXT NOT NULL CHECK(pay_type IN ('paid','unpaid')),
-      PRIMARY KEY(request_id,leave_date),
       UNIQUE(staff_id,leave_date)
     )
   `);
