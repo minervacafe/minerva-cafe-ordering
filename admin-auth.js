@@ -79,9 +79,10 @@ const ready = (async () => {
     )
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS admin_leave_requests_staff_idx ON admin_leave_requests(staff_id,start_date,end_date)');
+  await pool.query('ALTER TABLE admin_leave_request_days ALTER COLUMN request_id DROP NOT NULL');
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admin_leave_request_days (
-      request_id BIGINT NOT NULL REFERENCES admin_leave_requests(id) ON DELETE CASCADE,
+      request_id BIGINT REFERENCES admin_leave_requests(id) ON DELETE CASCADE,
       staff_id BIGINT NOT NULL REFERENCES admin_users(id),
       leave_date DATE NOT NULL,
       pay_type TEXT NOT NULL CHECK(pay_type IN ('paid','unpaid')),
@@ -252,9 +253,20 @@ router.post('/attendance/time-out', async (req, res) => {
 router.post('/attendance/leave', async (req, res) => {
   if (!req.session.admin || req.session.admin.role !== 'staff') return res.status(req.session.admin ? 403 : 401).json({ error: 'Staff sign-in required.' });
   try {
-    const result = await pool.query(`INSERT INTO admin_attendance(staff_id,work_date,status) VALUES($1,${indiaWorkDate},'leave') ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status`, [req.session.admin.id]);
-    if (!result.rowCount) return res.status(409).json({ error: 'You have already recorded attendance or leave for today.' });
-    res.status(201).json({ record: result.rows[0] });
+    const client=await pool.connect();
+    try{
+      await client.query('BEGIN');
+      const result = await client.query(`INSERT INTO admin_attendance(staff_id,work_date,status) VALUES($1,${indiaWorkDate},'leave') ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,work_date`, [req.session.admin.id]);
+      if (!result.rowCount){await client.query('ROLLBACK');return res.status(409).json({ error: 'You have already recorded attendance or leave for today.' });}
+      await client.query('SELECT pg_advisory_xact_lock($1::bigint)',[req.session.admin.id]);
+      const allowanceResult=await client.query("SELECT setting_value FROM admin_settings WHERE setting_key='paid_leave_allowance'");
+      const allowance=Math.max(0,Math.min(31,Number.parseInt(allowanceResult.rows[0]?.setting_value||'2',10)||0));
+      const usedResult=await client.query("SELECT COUNT(*)::int AS used FROM admin_leave_request_days WHERE staff_id=$1 AND pay_type='paid' AND to_char(leave_date,'YYYY-MM')=to_char(NOW() AT TIME ZONE 'Asia/Kolkata','YYYY-MM')",[req.session.admin.id]);
+      const payType=usedResult.rows[0].used<allowance?'paid':'unpaid';
+      await client.query(`INSERT INTO admin_leave_request_days(request_id,staff_id,leave_date,pay_type) VALUES(NULL,$1,${indiaWorkDate},$2)`,[req.session.admin.id,payType]);
+      await client.query('COMMIT');
+      res.status(201).json({ record: result.rows[0],payType });
+    }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
   } catch (e) {
     console.error('admin attendance leave:', e.message);
     res.status(500).json({ error: 'Could not record leave.' });
