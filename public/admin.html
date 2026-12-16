@@ -1,1 +1,45 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minerva Cafe — Admin</title><style>body{font-family:Arial,sans-serif;max-width:1000px;margin:24px auto;padding:12px;color:#4c2c1b}input,button,select{padding:10px;margin:6px;border-radius:6px;border:1px solid #cbb69c}button{background:#754a2b;color:white;cursor:pointer}.order{border:1px solid #e5d2b6;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}</style></head><body><h1>Minerva Cafe — Order Dashboard</h1><form id="login"><label>Admin password <input id="password" type="password" required></label><button>Log in</button></form><p id="msg" role="status"></p><div id="orders"></div><script>const msg=document.querySelector('#msg');document.querySelector('#login').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.querySelector('#password').value})});const d=await r.json();if(!r.ok){msg.textContent=d.error;return}msg.textContent='Logged in.';load()});function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}async function load(){const r=await fetch('/api/admin/orders');if(!r.ok){msg.textContent='Please log in.';return}const orders=await r.json();document.querySelector('#orders').innerHTML=orders.map(o=>`<article class="order"><h3>${esc(o.customer_name)} — ${esc(o.order_type)}</h3><p>Order: ${esc(o.id)}<br>Phone: ${esc(o.phone)}<br>Amount: ₹${(o.amount_paise/100).toFixed(2)}<br>Payment: ${esc(o.payment_status)} (${esc(o.payment_method)})<br>Created: ${new Date(o.created_at).toLocaleString()}</p><p>${o.items.map(i=>`${i.quantity} × ${esc(i.name)} — ₹${(i.lineTotalPaise/100).toFixed(2)}`).join('<br>')}</p><label>Status <select id="s-${esc(o.id)}">${['received','preparing','ready','completed','cancelled'].map(s=>`<option ${s===o.order_status?'selected':''}>${s}</option>`).join('')}</select></label><button onclick="updateStatus('${esc(o.id)}')">Update status</button>${o.payment_status!=='paid'?`<button onclick="markPaid('${esc(o.id)}')">Confirm payment received (cash/card/UPI)</button>`:''}</article>`).join('')||'No orders yet.'}async function updateStatus(id){const status=document.querySelector('#s-'+id).value;const r=await fetch('/api/admin/orders/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});const d=await r.json();msg.textContent=r.ok?'Order status updated.':d.error;if(r.ok)load()}async function markPaid(id){if(!confirm('Confirm that payment for this bill has actually been received?'))return;const r=await fetch('/api/admin/orders/'+id+'/payment-status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'paid'})});const d=await r.json();msg.textContent=r.ok?'Payment marked as received.':d.error;if(r.ok)load()}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4b2d1f">
+<title>Minerva Cafe — Admin</title>
+<style>
+:root{color-scheme:light;--ink:#382417;--muted:#79685c;--cream:#fffaf3;--line:#eadbc9;--brown:#754a2b}
+*{box-sizing:border-box}body{margin:0;background:#f6efe6;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(100% - 28px,520px);margin:8vh auto;background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,34px);box-shadow:0 12px 40px #38241712}
+h1{font-size:1.55rem;margin:0 0 8px}p{color:var(--muted);line-height:1.5}label{display:block;font-weight:600;margin:18px 0 6px}
+input{display:block;width:100%;padding:13px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px}
+button{width:100%;border:0;border-radius:9px;padding:13px;background:var(--brown);color:white;font:600 1rem inherit;margin-top:18px}
+button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
+#status{min-height:1.5em;color:var(--muted);overflow-wrap:anywhere}.hidden{display:none}.role{display:inline-block;background:#f3e9dc;border-radius:20px;padding:5px 10px;font-size:.85rem}
+</style>
+</head>
+<body><main>
+<h1>Minerva Cafe Admin</h1>
+<p>Sign in with your cafe administrator account.</p>
+<section id="loginPanel">
+<form id="loginForm">
+<label>Email address<input id="email" type="email" autocomplete="username" required maxlength="254"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required minlength="1"></label>
+<button id="loginButton" type="submit">Sign in</button>
+</form>
+</section>
+<section id="accountPanel" class="hidden">
+<p>Signed in as <strong id="accountEmail"></strong></p>
+<span class="role" id="accountRole"></span>
+<p>Phase 1 authentication is active. Order management, menu tools, reports and staff administration will be added in the next dashboard phases.</p>
+<button class="secondary" id="logoutButton" type="button">Sign out</button>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const $=s=>document.querySelector(s), status=$('#status');
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
+function showAccount(user){$('#loginPanel').classList.add('hidden');$('#accountPanel').classList.remove('hidden');$('#accountEmail').textContent=user.email;$('#accountRole').textContent=user.role==='owner'?'Owner':'Staff';}
+async function checkSession(){try{const d=await api('/api/admin/me');showAccount(d.user)}catch(e){$('#loginPanel').classList.remove('hidden');$('#accountPanel').classList.add('hidden')}}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginButton').disabled=true;status.textContent='Signing in…';try{const d=await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#password').value})});showAccount(d.user);status.textContent='You are signed in.';$('#password').value=''}catch(err){status.textContent=err.message}finally{$('#loginButton').disabled=false}});
+$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#accountPanel').classList.add('hidden');$('#loginPanel').classList.remove('hidden');status.textContent='Signed out.'}catch(e){status.textContent=e.message}});
+checkSession();
+</script></body></html>
