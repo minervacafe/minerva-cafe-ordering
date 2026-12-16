@@ -262,7 +262,7 @@ router.post('/attendance/leave', async (req, res) => {
 });
 
 function validDateString(value) {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const d = new Date(value + 'T00:00:00Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === value;
 }
@@ -371,7 +371,7 @@ router.get('/settings', requireOwner, async (_req,res)=>{
 });
 router.put('/settings', requireOwner, async (req,res)=>{
   const closingTime=String(req.body?.closingTime||''), allowance=Number(req.body?.paidLeaveAllowance);
-  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(closingTime)||!Number.isInteger(allowance)||allowance<0||allowance>31) return res.status(400).json({error:'Enter a valid closing time and a paid leave allowance from 0 to 31 days.'});
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(closingTime)||!Number.isInteger(allowance)||allowance<0||allowance>31) return res.status(400).json({error:'Enter a valid closing time and a paid leave allowance from 0 to 31 days.'});
   try{
     await pool.query(`
       INSERT INTO admin_settings(setting_key,setting_value) VALUES('closing_time',$1),('paid_leave_allowance',$2)
