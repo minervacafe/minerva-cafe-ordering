@@ -160,6 +160,15 @@ app.post('/api/payment/verify', async (req, res) => {
     return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
   }
 });
+app.use('/api/admin', async (_req, res, next) => {
+  try {
+    await ensureDb();
+    next();
+  } catch (e) {
+    console.error('admin database initialization:', e.message);
+    res.status(503).json({ error: 'The database is not ready. Admin features are temporarily unavailable.' });
+  }
+});
 app.use('/api/admin', adminAuth);
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
