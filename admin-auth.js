@@ -75,6 +75,57 @@ router.get('/me', (req, res) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Not signed in.' });
   res.json({ user: req.session.admin });
 });
+
+// Return recent orders. Staff receive masked contact details; the owner receives full details.
+router.get('/orders', async (req, res) => {
+  if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  try {
+    const requestedLimit = Number.parseInt(req.query.limit, 10);
+    const limit = Number.isInteger(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 50;
+    const result = await pool.query(
+      `SELECT order_id,status,payment_method,amount_paise,currency,customer,order_type,
+              delivery_address,items,created_at,paid_at
+       FROM cafe_orders ORDER BY created_at DESC LIMIT $1`,
+      [limit]
+    );
+    const isOwner = req.session.admin.role === 'owner';
+    const orders = result.rows.map(row => {
+      const customer = row.customer && typeof row.customer === 'object' ? row.customer : {};
+      const safeCustomer = isOwner ? customer : {
+        name: customer.name || '',
+        phone: maskPhone(customer.phone),
+        email: maskEmail(customer.email)
+      };
+      return {
+        orderId: row.order_id,
+        status: row.status,
+        paymentMethod: row.payment_method,
+        amountPaise: row.amount_paise,
+        currency: row.currency,
+        customer: safeCustomer,
+        orderType: row.order_type,
+        deliveryAddress: isOwner ? row.delivery_address : (row.delivery_address ? 'Hidden for staff' : ''),
+        items: row.items,
+        createdAt: row.created_at,
+        paidAt: row.paid_at
+      };
+    });
+    res.json({ orders, role: isOwner ? 'owner' : 'staff' });
+  } catch (e) {
+    console.error('admin orders:', e.message);
+    res.status(500).json({ error: 'Could not load orders.' });
+  }
+});
+function maskPhone(value) {
+  const phone = String(value || '');
+  const digits = phone.replace(/\D/g, '');
+  return digits.length < 3 ? 'Hidden' : `${'X'.repeat(Math.min(digits.length - 2, 10))}${digits.slice(-2)}`;
+}
+function maskEmail(value) {
+  const email = String(value || '');
+  const at = email.indexOf('@');
+  return at < 1 ? (email ? 'Hidden' : '') : `${email[0]}***${email.slice(at)}`;
+}
 router.post('/logout', (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Could not sign out.' });
