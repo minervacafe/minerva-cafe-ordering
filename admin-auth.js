@@ -218,8 +218,14 @@ router.get('/attendance/today', async (req, res) => {
       `);
       return res.json({ role: 'owner', attendance: result.rows });
     }
-    const result = await pool.query(`SELECT status,time_in,time_out FROM admin_attendance WHERE staff_id=$1 AND work_date=${indiaWorkDate}`, [req.session.admin.id]);
-    return res.json({ role: 'staff', record: result.rows[0] || null });
+    const result = await pool.query(`
+      SELECT COALESCE(a.status,CASE WHEN d.pay_type IS NOT NULL THEN 'leave' ELSE NULL END) AS status,
+        a.time_in,a.time_out,d.pay_type
+      FROM (SELECT $1::bigint AS staff_id) s
+      LEFT JOIN admin_attendance a ON a.staff_id=s.staff_id AND a.work_date=${indiaWorkDate}
+      LEFT JOIN admin_leave_request_days d ON d.staff_id=s.staff_id AND d.leave_date=${indiaWorkDate}
+    `, [req.session.admin.id]);
+    return res.json({ role: 'staff', record: result.rows[0]?.status ? result.rows[0] : null });
   } catch (e) {
     console.error('admin attendance today:', e.message);
     res.status(500).json({ error: 'Could not load attendance.' });
@@ -326,9 +332,13 @@ router.post('/leave-requests', async (req,res) => {
       const overlap=await client.query(`
         SELECT id FROM admin_leave_requests
         WHERE staff_id=$1 AND status IN ('pending','approved')
-          AND daterange(start_date,end_date,'[]') && daterange($2::date,$3::date,'[]') LIMIT 1
+          AND daterange(start_date,end_date,'[]') && daterange($2::date,$3::date,'[]')
+        UNION ALL
+        SELECT a.id FROM admin_attendance a
+        WHERE a.staff_id=$1 AND a.work_date BETWEEN $2::date AND $3::date
+        LIMIT 1
       `,[req.session.admin.id,start,end]);
-      if(overlap.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'These dates overlap an existing pending or approved leave request.'});}
+      if(overlap.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'These dates overlap an existing leave request or a day with attendance already recorded.'});}
       const created=await client.query(`
         INSERT INTO admin_leave_requests(staff_id,start_date,end_date,reason,special_review)
         VALUES($1,$2,$3,$4,$5) RETURNING id,start_date,end_date,status,special_review,created_at
@@ -352,9 +362,18 @@ router.post('/leave-requests/:id/review', requireOwner, async (req,res) => {
       await client.query('SELECT pg_advisory_xact_lock($1::bigint)',[request.staff_id]);
       const dates=eachCalendarDate(String(request.start_date).slice(0,10),String(request.end_date).slice(0,10));
       const conflict=await client.query(`
-        SELECT 1 FROM admin_leave_request_days WHERE staff_id=$1 AND leave_date BETWEEN $2::date AND $3::date LIMIT 1
+        SELECT 1
+        FROM generate_series($2::date,$3::date,'1 day'::interval) AS requested(day)
+        WHERE EXISTS (
+          SELECT 1 FROM admin_leave_request_days d
+          WHERE d.staff_id=$1 AND d.leave_date=requested.day::date
+        ) OR EXISTS (
+          SELECT 1 FROM admin_attendance a
+          WHERE a.staff_id=$1 AND a.work_date=requested.day::date
+        )
+        LIMIT 1
       `,[request.staff_id,request.start_date,request.end_date]);
-      if(conflict.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'Some dates have already been approved as leave for this staff member.'});}
+      if(conflict.rowCount){await client.query('ROLLBACK');return res.status(409).json({error:'Some dates already have attendance or leave recorded for this staff member.'});}
       const setting=await client.query("SELECT setting_value FROM admin_settings WHERE setting_key='paid_leave_allowance'");
       const allowance=Math.max(0,Math.min(31,Number.parseInt(setting.rows[0]?.setting_value||'2',10)||0));
       const byMonth=new Map();
