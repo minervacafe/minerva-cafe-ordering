@@ -47,3 +47,16 @@ This package serves the current Minerva Cafe HTML page and backend API from the 
 - The database stores orders and payment state, but this starter does not include an admin order dashboard, email/SMS notifications, refunds, or automated fulfilment.
 - Render's free web services may sleep when idle and take time to wake.
 - The verify endpoint marks an order paid only when Razorpay reports `captured`. Configure automatic capture in Razorpay Test Mode if available for your account.
+
+## Admin dashboard — Phase 1
+
+The admin sign-in is served at `/admin` and uses a PostgreSQL-backed session. Admin accounts are stored separately from customer orders in `admin_users`; existing `cafe_orders` records are not migrated, deleted, or rewritten.
+
+Set these environment variables in Render (never commit real values):
+- `SESSION_SECRET`: a random secret of at least 32 characters.
+- `OWNER_ADMIN_EMAIL`: the owner's sign-in email.
+- `OWNER_ADMIN_PASSWORD`: a unique initial password of at least 14 characters.
+
+On the first startup, if no owner account exists and both owner values meet the requirements, the server creates the owner account using bcrypt password hashing. If an owner already exists, these variables do not overwrite that account. Keep the owner password private and change it through a future account-management phase.
+
+Phase 1 provides sign-in, session check, and sign-out. Order management and staff account management are not enabled yet. Do not treat the dashboard as production-ready until the remaining admin routes and security checks are implemented and tested.
