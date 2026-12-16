@@ -234,13 +234,25 @@ router.get('/attendance/today', async (req, res) => {
 
 router.post('/attendance/time-in', async (req, res) => {
   if (!req.session.admin || req.session.admin.role !== 'staff') return res.status(req.session.admin ? 403 : 401).json({ error: 'Staff sign-in required.' });
+  const client = await pool.connect();
   try {
-    const result = await pool.query(`INSERT INTO admin_attendance(staff_id,work_date,status,time_in) SELECT $1,${indiaWorkDate},'present',NOW() WHERE NOT EXISTS (SELECT 1 FROM admin_leave_request_days WHERE staff_id=$1 AND leave_date=${indiaWorkDate}) ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,time_in,time_out`, [req.session.admin.id]);
-    if (!result.rowCount) return res.status(409).json({ error: 'You have already marked attendance or leave for today.' });
+    await client.query('BEGIN');
+    // Use the same per-staff lock as leave submission and approval so those
+    // operations cannot race with a time-in for the same work date.
+    await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [req.session.admin.id]);
+    const result = await client.query(`INSERT INTO admin_attendance(staff_id,work_date,status,time_in) SELECT $1,${indiaWorkDate},'present',NOW() WHERE NOT EXISTS (SELECT 1 FROM admin_leave_request_days WHERE staff_id=$1 AND leave_date=${indiaWorkDate}) ON CONFLICT(staff_id,work_date) DO NOTHING RETURNING status,time_in,time_out`, [req.session.admin.id]);
+    if (!result.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'You have already marked attendance or leave for today.' });
+    }
+    await client.query('COMMIT');
     res.status(201).json({ record: result.rows[0] });
   } catch (e) {
+    await client.query('ROLLBACK');
     console.error('admin attendance time-in:', e.message);
     res.status(500).json({ error: 'Could not record time in.' });
+  } finally {
+    client.release();
   }
 });
 
