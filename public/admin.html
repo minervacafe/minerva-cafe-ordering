@@ -129,7 +129,8 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 
 <section id="menuVisibilityPanel" class="panel hidden" style="margin:18px 0">
 <h2>Menu item availability</h2>
-<p>Choose a category to expand it. Turn a whole category on or off, or control individual items. Changes are saved together and affect new orders only.</p>
+<p>Categories stay collapsed to keep the page short. Open a category to change individual items, or search for an item to jump directly to it. Changes are saved together and affect new orders only.</p>
+<label for="menuVisibilitySearch">Find a menu item<input id="menuVisibilitySearch" type="search" placeholder="Search 563 menu items by name or category" autocomplete="off"></label>
 <div id="menuVisibilityList"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
 <button id="saveMenuVisibilityButton" type="button">Save changes</button>
@@ -398,7 +399,7 @@ async function loadMenuVisibility(){
    details.appendChild(controls);
    const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px';
    for(const item of category.items){
-    const label=document.createElement('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:14px';
+    const label=document.createElement('label');label.dataset.menuSearch=(item.name+' '+(category.label||category.slug)).toLowerCase();label.style.cssText='display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:14px';
     const box=document.createElement('input');box.type='checkbox';box.dataset.menuItem=item.key;box.checked=menuVisibilityDraft.items[item.key]!==false;
     box.addEventListener('change',()=>{menuVisibilityDraft.items[item.key]=box.checked;updateCategoryVisibilityCount(category,details)});
     label.append(box,document.createTextNode(item.name));list.appendChild(label);
@@ -419,6 +420,22 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
 $('#reloadMenuVisibilityButton').addEventListener('click',loadMenuVisibility);
+$('#menuVisibilitySearch').addEventListener('input',()=>{
+ const query=$('#menuVisibilitySearch').value.trim().toLocaleLowerCase();
+ document.querySelectorAll('#menuVisibilityList details').forEach(details=>{
+  let matches=0;
+  details.querySelectorAll('label[data-menu-search]').forEach(label=>{
+   const show=!query||label.dataset.menuSearch.includes(query);
+   label.hidden=!show;
+   if(show)matches++;
+  });
+  const categoryName=details.querySelector('summary strong')?.textContent?.toLocaleLowerCase()||'';
+  const categoryMatch=!!query&&categoryName.includes(query);
+  details.hidden=!!query&&!matches&&!categoryMatch;
+  if(query&&(matches||categoryMatch))details.open=true;
+  if(!query)details.open=false;
+ });
+});
 
 checkSession();
 </script>
