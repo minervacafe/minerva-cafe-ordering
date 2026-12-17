@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Confirmed | Minerva Cafe</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#faf6ef;
+  color:#382719;
+  font-family:Arial,sans-serif;
+}
+.card{
+  background:white;
+  width:100%;
+  max-width:480px;
+  padding:36px 24px;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 5px 25px #00000012;
+}
+.check{
+  font-size:54px;
+  color:#32834c;
+}
+h1{margin:12px 0;color:#754a2b}
+p{line-height:1.6}
+.details{
+  background:#faf6ef;
+  padding:18px;
+  border-radius:10px;
+  margin:24px 0;
+  text-align:left;
+}
+button{
+  background:#754a2b;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:14px 25px;
+  font-size:16px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="check">✓</div>
+  <h1>Thank You!</h1>
+  <h2>Your Order is Confirmed</h2>
+  <p>Your payment was successfully verified.</p>
+
+  <div class="details">
+    <p><strong>Order Number:</strong> <span id="orderId">-</span></p>
+    <p><strong>Payment Status:</strong> Successful</p>
+    <p><strong>Amount Paid:</strong> ₹<span id="amount">-</span></p>
+  </div>
+
+  <p>Thank you for choosing Minerva Cafe!</p>
+  <button onclick="location.href='index.html'">
+    Back to Menu
+  </button>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+document.getElementById('orderId').textContent =
+  params.get('orderId') || 'Unavailable';
+
+const amount = params.get('amount');
+document.getElementById('amount').textContent =
+  amount && /^\d+(\.\d{1,2})?$/.test(amount)
+  ? Number(amount).toFixed(2) : 'Unavailable';
+</script>
+</body>
+</html>
+  
