@@ -5365,6 +5365,29 @@ body{padding-bottom:76px}
 </style>
 
 <script>
+(async function applyLocalMenuImages(){
+ try{
+  const response=await fetch('/api/menu-images',{cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  const normalize=value=>String(value||'').replace(/\\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+  const byName=new Map();
+  for(const file of (Array.isArray(data.images)?data.images:[])){
+   const key=normalize(file.name);
+   if(!key)continue;
+   const list=byName.get(key)||[];
+   list.push(file);byName.set(key,list);
+  }
+  document.querySelectorAll('.item-price-row:not(.icecream-size-header)').forEach(row=>{
+   const label=row.querySelector('span');
+   const key=normalize(label?label.textContent:row.textContent);
+   const matches=byName.get(key)||[];
+   if(matches.length!==1)return;
+   const image=row.querySelector('img.item-thumb');
+   if(image){image.src=matches[0].url;image.dataset.localMenuImage='true';}
+  });
+ }catch(error){console.warn('Local menu photos could not be loaded.',error)}
+})();
 (async function applyMenuVisibility(){
  try{
   const response=await fetch('/api/admin/menu-visibility/public',{cache:'no-store'});
