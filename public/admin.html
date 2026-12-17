@@ -114,6 +114,21 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <button id="createStaffButton" type="submit">Create staff account</button>
 </form><div id="staffList" style="margin-top:18px"></div>
 </section>
+
+<section id="imagePanel" class="panel hidden" style="margin:18px 0">
+<h2>Food image management</h2>
+<p>Upload a food photo into the matching category folder. Images are saved to the TEST GitHub branch and remain available after redeployment.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
+<label>Category<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
+<label>Choose image<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+</div>
+<p class="privacy">Maximum file size: 7.5 MB. Supported formats: JPG, PNG, WEBP and GIF. Use a clear item name for the filename.</p>
+<button id="uploadImageButton" type="button">Upload image</button>
+<button id="refreshImagesButton" type="button" class="secondary">Refresh images</button>
+<div id="imageStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
+<div id="imageGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px"></div>
+</section>
+
 <p id="privacyNote" class="privacy"></p>
 <div id="orders"></div>
 </section>
@@ -123,7 +138,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 const $=s=>document.querySelector(s),status=$('#status');
 async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
-function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');loadStaff()}else{$('#staffPanel').classList.add('hidden')}loadAttendance();loadOrders()}
+function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');$('#imagePanel').classList.remove('hidden');loadStaff();loadImageCategories()}else{$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden')}loadAttendance();loadOrders()}
 function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
 function attendanceStatus(person){
  const value=String(person.status||'').toLowerCase().replaceAll('_','-');
@@ -255,6 +270,42 @@ $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
 $('#leaveButton').addEventListener('click',()=>{if(confirm('Record leave for today? You cannot mark attendance on the same day afterwards.'))attendanceAction('leave')});
 $('#refreshButton').addEventListener('click',loadOrders);
 $('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#logoutButton').classList.add('hidden');$('#loginPanel').classList.remove('hidden');status.textContent='Signed out.'}catch(e){status.textContent=e.message}});
+
+async function loadImageCategories(){
+ const select=$('#imageCategory');select.replaceChildren();
+ try{const data=await api('/api/admin/images/categories');for(const name of data.categories){const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)}if(!data.categories.length){$('#imageStatus').textContent='No image categories found.';return}await loadImageFiles()}
+ catch(e){$('#imageStatus').textContent=e.message}
+}
+async function loadImageFiles(){
+ const category=$('#imageCategory').value,root=$('#imageGallery');root.replaceChildren();if(!category)return;
+ try{const data=await api('/api/admin/images/files?category='+encodeURIComponent(category));if(!data.files.length){addText(root,'p','No images in this category.');return}
+ for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
+ const img=document.createElement('img');img.src=file.url;img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
+ card.appendChild(img);const caption=addText(card,'div',file.name);caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';root.appendChild(card)}
+ $('#imageStatus').textContent=data.files.length+' images in '+category+'.'
+ }catch(e){$('#imageStatus').textContent=e.message}
+}
+$('#imageCategory').addEventListener('change',loadImageFiles);
+$('#refreshImagesButton').addEventListener('click',loadImageCategories);
+$('#uploadImageButton').addEventListener('click',async()=>{
+ const file=$('#imageFile').files[0],category=$('#imageCategory').value,button=$('#uploadImageButton');
+ if(!file){$('#imageStatus').textContent='Choose an image first.';return}
+ if(file.size>7.5*1024*1024){$('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return}
+ const ext={ 'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','image/gif':'.gif' }[file.type];
+ if(!ext){$('#imageStatus').textContent='Choose a JPG, PNG, WEBP or GIF image.';return}
+ const base=file.name.replace(/\.[^.]+$/,'').trim().replace(/[^A-Za-z0-9 _().-]/g,'').replace(/\s+/g,' ').slice(0,90)||'cafe-image';
+ const name=base+ext;
+ button.disabled=true;$('#imageStatus').textContent='Preparing image…';
+ try{
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
+  const contentBase64=dataUrl.split(',')[1]||'';
+  $('#imageStatus').textContent='Uploading to the TEST GitHub branch…';
+  const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name,mime:file.type,contentBase64})});
+  $('#imageStatus').textContent='Uploaded '+result.name+'. Render will redeploy the TEST site automatically.';
+  $('#imageFile').value='';await loadImageFiles();
+ }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
+});
+
 checkSession();
 </script>
 </body>
