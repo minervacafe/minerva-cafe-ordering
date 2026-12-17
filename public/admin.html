@@ -144,6 +144,8 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <p>Choose a category, then tap the existing menu item's image in the gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
+<label>Or add a photo for a menu item that has no image yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact menu item name"></label>
+<p class="privacy">For a new photo, choose the correct image folder above, enter the menu item name exactly as it appears on the menu, and choose a JPG, PNG, WEBP or GIF file. The filename will be created automatically.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
 <img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
@@ -296,6 +298,7 @@ $('#refreshButton').addEventListener('click',loadOrders);
 let selectedImageName='';
 function resetImageManager(){
  selectedImageName='';
+ $('#newImageName').value='';
  $('#imageCategory').replaceChildren(new Option('Choose a menu category',''));
  $('#imageFile').value='';
  $('#selectedImageItem').textContent='No menu item selected. Tap an image below.';
@@ -358,25 +361,29 @@ $('#imageFile').addEventListener('change',()=>{
  reader.readAsDataURL(file);
 });
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
+$('#newImageName').addEventListener('input',()=>{if($('#newImageName').value.trim()){selectedImageName='';$('#selectedImageItem').textContent='New menu item photo: '+$('#newImageName').value.trim();}});
 $('#uploadImageButton').addEventListener('click',async()=>{
- const file=$('#imageFile').files[0],category=$('#imageCategory').value,name=selectedImageName,button=$('#uploadImageButton');
- const targetName=name;
- if(!category){$('#imageStatus').textContent='Choose a menu category first.';return}
- if(!name){$('#imageStatus').textContent='Tap the existing menu item image you want to replace first.';return}
- if(!file){$('#imageStatus').textContent='Choose a replacement image first.';return}
+ const file=$('#imageFile').files[0],category=$('#imageCategory').value,button=$('#uploadImageButton');
+ if(!category){$('#imageStatus').textContent='Choose a menu image folder first.';return}
+ if(!file){$('#imageStatus').textContent='Choose a replacement photo first.';return}
  if(file.size>7.5*1024*1024){$('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return}
- const extensions={ 'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/gif':['.gif'] };
+ const extensions={ 'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','image/gif':'.gif' };
  if(!extensions[file.type]){$('#imageStatus').textContent='Choose a JPG, PNG, WEBP or GIF image.';return}
+ const typedName=$('#newImageName').value.trim();
+ const baseName=typedName.replace(/\.(jpe?g|png|webp|gif)$/i,'').replace(/[\\/\\?%*:|"<>]/g,'-').replace(/[. ]+$/,'').trim();
+ const name=selectedImageName||(baseName?baseName+extensions[file.type]:'');
+ if(!name){$('#imageStatus').textContent='Tap an existing image to replace it, or enter the exact menu item name to add a new photo.';return}
  const selectedExt=name.slice(name.lastIndexOf('.')).toLowerCase();
- if(!extensions[file.type].includes(selectedExt)){$('#imageStatus').textContent='The replacement must be '+selectedExt+' format to preserve the website image address.';return}
- button.disabled=true;$('#imageStatus').textContent='Preparing replacement image…';
+ if(extensions[file.type]!==selectedExt && !(file.type==='image/jpeg'&&selectedExt==='.jpeg')){$('#imageStatus').textContent='The selected photo format must match the existing image format ('+selectedExt+').';return}
+ const targetName=name;
+ button.disabled=true;$('#imageStatus').textContent='Preparing photo…';
  try{
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
   const contentBase64=dataUrl.split(',')[1]||'';
-  $('#imageStatus').textContent='Replacing the photo for '+targetName.replace(/\.[^.]+$/,'')+' in '+category+'. The menu item name will stay unchanged…';
+  $('#imageStatus').textContent='Uploading photo for '+targetName.replace(/\.[^.]+$/,'')+' in '+category+'…';
   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name,mime:file.type,contentBase64})});
-  $('#imageStatus').textContent='Successfully replaced the photo for '+targetName.replace(/\.[^.]+$/,'')+'. The menu item name was not changed. The TEST website will redeploy automatically.';
-  $('#imageFile').value='';await loadImageFiles(targetName);
+  $('#imageStatus').textContent=(result.replaced?'Successfully replaced':'Successfully added')+' the photo for '+targetName.replace(/\.[^.]+$/,'')+'. The TEST website will redeploy automatically.';
+  $('#imageFile').value='';$('#newImageName').value='';await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
 });
 
