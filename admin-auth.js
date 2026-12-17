@@ -1,6 +1,8 @@
 'use strict';
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const { Pool } = require('pg');
@@ -440,6 +442,36 @@ router.put('/settings', requireOwner, async (req,res)=>{
     `,[closingTime,String(allowance)]);
     res.json({closingTime,paidLeaveAllowance:allowance});
   }catch(e){console.error('admin settings update:',e.message);res.status(500).json({error:'Could not save settings.'});}
+});
+
+
+const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu-visibility-catalog.json'), 'utf8'));
+function readMenuVisibility() {
+  return pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'")
+    .then(r => { try { return r.rows[0] ? JSON.parse(r.rows[0].setting_value) : {categories:{},items:{}}; } catch { return {categories:{},items:{}}; } });
+}
+router.get('/menu-visibility/public', async (_req,res) => {
+  try { res.set('Cache-Control','no-store'); res.json(await readMenuVisibility()); }
+  catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability is temporarily unavailable.'}); }
+});
+router.get('/menu-visibility', requireOwner, async (_req,res) => {
+  try { res.json({catalog:menuVisibilityCatalog,visibility:await readMenuVisibility()}); }
+  catch(e) { console.error('admin menu visibility:',e.message); res.status(500).json({error:'Could not load menu visibility.'}); }
+});
+router.put('/menu-visibility', requireOwner, async (req,res) => {
+  const categories=req.body?.categories, items=req.body?.items;
+  const validCategories=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
+  const validItems=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
+  if(!categories||typeof categories!=='object'||Array.isArray(categories)||!items||typeof items!=='object'||Array.isArray(items) ||
+     Object.entries(categories).some(([k,v])=>!validCategories.has(k)||typeof v!=='boolean') ||
+     Object.entries(items).some(([k,v])=>!validItems.has(k)||typeof v!=='boolean')) {
+    return res.status(400).json({error:'The menu visibility settings are invalid. Refresh and try again.'});
+  }
+  try {
+    const value={categories,items};
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value) VALUES('menu_visibility',$1) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(value)]);
+    res.json({ok:true,visibility:value});
+  } catch(e) { console.error('save menu visibility:',e.message); res.status(500).json({error:'Could not save menu visibility.'}); }
 });
 
 router.post('/logout', (req, res) => {
