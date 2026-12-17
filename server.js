@@ -90,7 +90,7 @@ app.post('/api/checkout', async (req, res) => {
       let visibility={categories:{},items:{}};
       try { visibility=JSON.parse(visibilityRow.rows[0].setting_value)||visibility; } catch {}
       const menuStructure=require('./menu-visibility-catalog.json');
-      const normalizeMenuName=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+      const normalizeMenuName=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
       for (const item of items) {
         const keyName=normalizeMenuName(item.name);
         const memberships=menuStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(entry.name)===keyName).map(entry=>({category:category.slug,key:entry.key})));
