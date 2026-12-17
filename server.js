@@ -43,6 +43,7 @@ async function initDb() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     paid_at TIMESTAMPTZ
   )`);
+  await pool.query(`ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS order_status TEXT NOT NULL DEFAULT 'Order received' CHECK (order_status IN ('Order received','Preparing your order','Picking up your order now','Out for delivery','Order delivered'))`);
 }
 let dbInitError = null;
 const ready = initDb().then(() => true).catch((e) => { dbInitError = e; console.error('database initialization failed:', e.message); return false; });
