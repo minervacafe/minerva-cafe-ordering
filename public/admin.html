@@ -311,14 +311,14 @@ async function loadImageFiles(keepSelectedName=''){
   const data=await api('/api/admin/images/files?category='+encodeURIComponent(category));
   if(!data.files.length){menu.add(new Option('No menu items found',''));addText(root,'p','No images in this category.');return}
   menu.add(new Option('Select a menu item',''));
-  for(const file of data.files){const option=document.createElement('option');option.value=file.name;option.textContent=file.name.replace(/\\.[^.]+$/,'');option.dataset.url=file.url;option.dataset.extension=file.name.slice(file.name.lastIndexOf('.')).toLowerCase();menu.appendChild(option)}
+  for(const file of data.files){const option=document.createElement('option');option.value=file.name;option.textContent=file.name.replace(/\.[^.]+$/,'');option.dataset.url=file.url;option.dataset.extension=file.name.slice(file.name.lastIndexOf('.')).toLowerCase();menu.appendChild(option)}
   menu.disabled=false;
   if(keepSelectedName && data.files.some(file=>file.name===keepSelectedName))menu.value=keepSelectedName;
   for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
    const img=document.createElement('img');img.src=file.url;img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
    card.appendChild(img);const caption=addText(card,'div',file.name);caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';
    const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Select this item';choose.style.cssText='width:100%;margin-top:8px';choose.addEventListener('click',()=>{menu.value=file.name;menu.dispatchEvent(new Event('change'));menu.scrollIntoView({behavior:'smooth',block:'center'});});card.appendChild(choose);root.appendChild(card)}
-  $('#imageStatus').textContent=data.files.length+' menu item images in '+category+'. Select the item you want to replace.';
+  $('#imageStatus').textContent=keepSelectedName?'Photo updated for '+keepSelectedName.replace(/\.[^.]+$/,'')+'. That same menu item remains selected.':data.files.length+' menu item images in '+category+'. Select the item you want to replace.';
  }catch(e){menu.add(new Option('Could not load menu items',''));$('#imageStatus').textContent=e.message}
 }
 $('#imageCategory').addEventListener('change',loadImageFiles);
@@ -343,9 +343,9 @@ $('#uploadImageButton').addEventListener('click',async()=>{
  try{
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
   const contentBase64=dataUrl.split(',')[1]||'';
-  $('#imageStatus').textContent='Replacing the photo for '+targetName.replace(/\\.[^.]+$/,'')+' in '+category+'. The menu item name will stay unchanged…';
+  $('#imageStatus').textContent='Replacing the photo for '+targetName.replace(/\.[^.]+$/,'')+' in '+category+'. The menu item name will stay unchanged…';
   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name,mime:file.type,contentBase64})});
-  $('#imageStatus').textContent='Successfully replaced the photo for '+targetName.replace(/\\.[^.]+$/,'')+'. The menu item name was not changed. The TEST website will redeploy automatically.';
+  $('#imageStatus').textContent='Successfully replaced the photo for '+targetName.replace(/\.[^.]+$/,'')+'. The menu item name was not changed. The TEST website will redeploy automatically.';
   $('#imageFile').value='';await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
 });
