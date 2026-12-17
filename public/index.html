@@ -5363,6 +5363,26 @@ body{padding-bottom:76px}
 #icecreamsMenu .item-price-row:not(.icecream-size-header) span:nth-child(2),#icecreamsMenu .item-price-row:not(.icecream-size-header) span:nth-child(3){margin:0!important;padding:0!important}
 @media(max-width:650px){#minerva-assistant-launch{right:12px!important;bottom:88px!important;width:50px!important;height:50px!important}#minerva-assistant{right:10px!important;bottom:146px!important;max-height:calc(100dvh - 166px)!important}#minerva-assistant-launch::before{right:55px!important;bottom:6px!important;font-size:11px!important}#minerva-assistant-launch::after{right:49px!important;bottom:16px!important}.visit h2.online-order-slogan{font-size:27px!important}}
 </style>
+
+<script>
+(async function applyMenuVisibility(){
+ try{
+  const response=await fetch('/api/admin/menu-visibility/public',{cache:'no-store'});
+  if(!response.ok)return;
+  const settings=await response.json(),categories=settings.categories||{},items=settings.items||{};
+  const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+  document.querySelectorAll('.category-item[data-category]').forEach(button=>{
+   const slug=button.dataset.category,menu=document.getElementById(button.getAttribute('aria-controls'));
+   if(categories[slug]===false){button.hidden=true;if(menu)menu.hidden=true;return;}
+   if(menu)menu.querySelectorAll('.item-price-row:not(.icecream-size-header)').forEach(row=>{
+    const label=row.querySelector('span');const key=slug+'|'+normalize(label?label.textContent:row.textContent);
+    if(items[key]===false)row.hidden=true;
+   });
+  });
+ }catch(error){console.warn('Menu availability could not be refreshed.',error)}
+})();
+</script>
+
 </body>
 </html>
 
