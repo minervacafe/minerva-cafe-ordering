@@ -499,6 +499,82 @@ router.post('/staff/:id/status', requireOwner, async (req, res) => {
     res.status(500).json({ error: 'Could not update staff account.' });
   }
 });
+
+
+// Owner-only image management. Uploads are committed to the TEST GitHub branch,
+// so they survive Render restarts and redeployments. The token stays server-side.
+const IMAGE_ROOT = 'public/images/All pictures';
+function githubConfig() {
+  const token = process.env.GITHUB_TOKEN || '';
+  const repo = process.env.GITHUB_REPO || 'minervacafe/minerva-cafe-ordering';
+  const branch = process.env.GITHUB_BRANCH || 'admin-dashboard-phase-1';
+  if (!token || token.length < 20) throw new Error('Image uploads are not configured. Add a GitHub fine-grained token with Contents read/write permission as GITHUB_TOKEN in the TEST Render service.');
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error('GITHUB_REPO is invalid.');
+  return { token, repo, branch };
+}
+async function githubContents(pathname) {
+  const cfg = githubConfig();
+  const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + pathname.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(cfg.branch);
+  const response = await fetch(url, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || 'GitHub image folder could not be read.');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+router.get('/images/categories', requireOwner, async (_req, res) => {
+  try {
+    const entries = await githubContents(IMAGE_ROOT);
+    res.json({ categories: entries.filter(x => x.type === 'dir').map(x => x.name).sort((a,b) => a.localeCompare(b)) });
+  } catch (e) {
+    console.error('image categories:', e.message);
+    res.status(e.status || 503).json({ error: e.message });
+  }
+});
+router.get('/images/files', requireOwner, async (req, res) => {
+  try {
+    const category = String(req.query.category || '');
+    const categories = await githubContents(IMAGE_ROOT);
+    if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
+    const entries = await githubContents(IMAGE_ROOT + '/' + category);
+    res.json({ files: entries.filter(x => x.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name)).map(x => ({ name: x.name, url: x.download_url, size: x.size })).sort((a,b) => a.name.localeCompare(b.name)) });
+  } catch (e) {
+    console.error('image files:', e.message);
+    res.status(e.status || 503).json({ error: e.message });
+  }
+});
+router.post('/images/upload', requireOwner, async (req, res) => {
+  try {
+    const category = String(req.body?.category || '');
+    const name = String(req.body?.name || '').trim();
+    const mime = String(req.body?.mime || '').toLowerCase();
+    const content = String(req.body?.contentBase64 || '');
+    const extensions = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
+    if (!/^[A-Za-z0-9 _().-]{1,100}$/.test(name) || !extensions[mime] || !name.toLowerCase().endsWith(extensions[mime])) {
+      return res.status(400).json({ error: 'Use a simple filename with the matching .jpg, .png, .webp or .gif extension.' });
+    }
+    if (!content || content.length > 10 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) return res.status(400).json({ error: 'Image is empty or exceeds the 7.5 MB upload limit.' });
+    const categories = await githubContents(IMAGE_ROOT);
+    if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
+    const cfg = githubConfig();
+    const filePath = IMAGE_ROOT + '/' + category + '/' + name;
+    const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Add cafe image: ' + category + '/' + name, content, branch: cfg.branch })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: response.status === 422 ? 'A file with that name may already exist. Rename the image and try again.' : (data.message || 'GitHub could not save the image.') });
+    res.status(201).json({ ok: true, name, category, url: data.content?.html_url || '' });
+  } catch (e) {
+    console.error('image upload:', e.message);
+    res.status(e.status || 503).json({ error: e.message || 'Image upload failed.' });
+  }
+});
+
 router.use((req, res) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
   if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Owner permission required.' });
