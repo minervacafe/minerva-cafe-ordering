@@ -561,14 +561,25 @@ router.post('/images/upload', requireOwner, async (req, res) => {
     const cfg = githubConfig();
     const filePath = IMAGE_ROOT + '/' + category + '/' + name;
     const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
+    const existingResponse = await fetch(url, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+    let existingSha = '';
+    if (existingResponse.ok) {
+      const existing = await existingResponse.json().catch(() => ({}));
+      existingSha = existing.sha || '';
+    } else if (existingResponse.status !== 404) {
+      const existingError = await existingResponse.json().catch(() => ({}));
+      return res.status(existingResponse.status).json({ error: existingError.message || 'Could not check the existing image.' });
+    }
+    const payload = { message: (existingSha ? 'Replace' : 'Add') + ' cafe image: ' + category + '/' + name, content, branch: cfg.branch };
+    if (existingSha) payload.sha = existingSha;
     const response = await fetch(url, {
       method: 'PUT',
       headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Add cafe image: ' + category + '/' + name, content, branch: cfg.branch })
+      body: JSON.stringify(payload)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) return res.status(response.status).json({ error: response.status === 422 ? 'A file with that name may already exist. Rename the image and try again.' : (data.message || 'GitHub could not save the image.') });
-    res.status(201).json({ ok: true, name, category, url: data.content?.html_url || '' });
+    if (!response.ok) return res.status(response.status).json({ error: data.message || 'GitHub could not save the image.' });
+    res.status(existingSha ? 200 : 201).json({ ok: true, replaced: !!existingSha, name, category, url: data.content?.html_url || '' });
   } catch (e) {
     console.error('image upload:', e.message);
     res.status(e.status || 503).json({ error: e.message || 'Image upload failed.' });
