@@ -559,7 +559,7 @@ router.post('/images/upload', requireOwner, async (req, res) => {
     const categories = await githubContents(IMAGE_ROOT);
     if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
     const entries = await githubContents(IMAGE_ROOT + '/' + category);
-    const target = entries.find(x => x.type === 'file' && x.name === name && /\\.(jpe?g|png|webp|gif)$/i.test(x.name));
+    const target = entries.find(x => x.type === 'file' && x.name === name && /\.(jpe?g|png|webp|gif)$/i.test(x.name));
     if (!target) return res.status(404).json({ error: 'That menu item image was not found. Refresh the menu item list and try again.' });
     const targetExt = name.slice(name.lastIndexOf('.')).toLowerCase();
     if (!extensions[mime].includes(targetExt)) return res.status(400).json({ error: 'Choose an image in the same format as the existing menu item image (' + targetExt + ').' });
