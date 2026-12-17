@@ -85,6 +85,20 @@ app.post('/api/checkout', async (req, res) => {
     if (paymentMethod === 'cod' && orderType !== 'delivery') return res.status(400).json({ error: 'Pay on delivery is available only for delivery orders.' });
     if (paymentMethod === 'pickup' && orderType !== 'pickup') return res.status(400).json({ error: 'Pay at pickup is available only for pickup orders.' });
     const { items, amountPaise } = buildItems(body.items);
+    const visibilityRow = await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    if (visibilityRow.rowCount) {
+      let visibility={categories:{},items:{}};
+      try { visibility=JSON.parse(visibilityRow.rows[0].setting_value)||visibility; } catch {}
+      const menuStructure=require('./menu-visibility-catalog.json');
+      const normalizeMenuName=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+      for (const item of items) {
+        const keyName=normalizeMenuName(item.name);
+        const memberships=menuStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(entry.name)===keyName).map(entry=>({category:category.slug,key:entry.key})));
+        if (memberships.length && !memberships.some(entry=>visibility.categories[entry.category]!==false && visibility.items[entry.key]!==false)) {
+          throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
+        }
+      }
+    }
     const orderId = 'MVC-' + crypto.randomUUID();
     if (paymentMethod === 'razorpay') {
       const rp = getRazorpay();
