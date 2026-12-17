@@ -370,9 +370,10 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 let menuVisibilityDraft=null,menuVisibilityCatalog=null;
 function updateCategoryVisibilityCount(category,details){
  const enabled=details.querySelectorAll('input[data-menu-item]:checked').length,total=details.querySelectorAll('input[data-menu-item]').length;
- const count=details.querySelector('.menu-vis-count');if(count)count.textContent=enabled+' of '+total+' items visible';
  const categoryBox=details.querySelector('input[data-menu-category]');
- if(categoryBox){categoryBox.checked=enabled===total;categoryBox.indeterminate=enabled>0&&enabled<total;}
+ const categoryOn=categoryBox?categoryBox.checked:true;
+ const count=details.querySelector('.menu-vis-count');if(count)count.textContent=(categoryOn?enabled:0)+' of '+total+' visible';
+ if(categoryBox)categoryBox.indeterminate=false;
 }
 async function loadMenuVisibility(){
  const root=$('#menuVisibilityList');root.replaceChildren();$('#menuVisibilityStatus').textContent='Loading menu items…';
@@ -403,7 +404,7 @@ async function loadMenuVisibility(){
     label.append(box,document.createTextNode(item.name));list.appendChild(label);
    }
    details.appendChild(list);
-   catBox.addEventListener('change',()=>{menuVisibilityDraft.categories[category.slug]=catBox.checked;details.querySelectorAll('input[data-menu-item]').forEach(box=>{box.checked=catBox.checked;menuVisibilityDraft.items[box.dataset.menuItem]=catBox.checked});catBox.indeterminate=false;updateCategoryVisibilityCount(category,details)});
+   catBox.addEventListener('change',()=>{menuVisibilityDraft.categories[category.slug]=catBox.checked;updateCategoryVisibilityCount(category,details)});
    details.addEventListener('toggle',()=>updateCategoryVisibilityCount(category,details));
    root.appendChild(details);updateCategoryVisibilityCount(category,details);
   }
