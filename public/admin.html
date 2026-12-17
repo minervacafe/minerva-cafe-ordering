@@ -327,7 +327,7 @@ async function loadImageFiles(keepSelectedName=''){
   const data=await api('/api/admin/images/files?category='+encodeURIComponent(category));
   if(!data.files.length){addText(root,'p','No images in this category.');return}
   for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
-   const img=document.createElement('img');img.src=file.url;img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
+   const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
    card.appendChild(img);const caption=addText(card,'div',file.name.replace(/\.[^.]+$/,''));caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';
    const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Choose this item to replace its photo';choose.style.cssText='width:100%;margin-top:8px';
    if(file.name===keepSelectedName){selectedImageName=file.name;choose.textContent='Selected — photo will be replaced';choose.style.background='#e5f2e7';}
