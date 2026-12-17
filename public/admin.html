@@ -383,7 +383,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 
 let menuVisibilityDraft=null,menuVisibilityCatalog=null;
 function updateCategoryVisibilityCount(category,details){
- const enabled=details.querySelectorAll('input[data-menu-item]:checked').length,total=details.querySelectorAll('input[data-menu-item]').length;
+ const itemButtons=[...details.querySelectorAll('button[data-menu-item]')];const enabled=itemButtons.filter(button=>button.getAttribute('aria-pressed')==='true').length,total=itemButtons.length;
  const categoryBox=details.querySelector('input[data-menu-category]');
  const categoryOn=categoryBox?categoryBox.checked:true;
  const count=details.querySelector('.menu-vis-count');if(count)count.textContent=(categoryOn?enabled:0)+' of '+total+' visible';
@@ -406,15 +406,15 @@ async function loadMenuVisibility(){
    catLabel.append(catBox,document.createTextNode('Show entire category'));controls.appendChild(catLabel);
    for(const [caption,value] of [['Show all items',true],['Hide all items',false]]){
     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=caption;button.style.cssText='padding:6px 10px;font-size:12px';
-    button.addEventListener('click',()=>{details.querySelectorAll('input[data-menu-item]').forEach(box=>{box.checked=value;menuVisibilityDraft.items[box.dataset.menuItem]=value});catBox.checked=value;catBox.indeterminate=false;menuVisibilityDraft.categories[category.slug]=value;updateCategoryVisibilityCount(category,details)});
+    button.addEventListener('click',()=>{details.querySelectorAll('button[data-menu-item]').forEach(button=>{button.setAttribute('aria-pressed',String(value));button.textContent=value?'Visible':'Hidden';menuVisibilityDraft.items[button.dataset.menuItem]=value});catBox.checked=value;catBox.indeterminate=false;menuVisibilityDraft.categories[category.slug]=value;updateCategoryVisibilityCount(category,details)});
     controls.appendChild(button);
    }
    details.appendChild(controls);
    const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px';
    for(const item of category.items){
     const label=document.createElement('label');label.dataset.menuSearch=(item.name+' '+(category.label||category.slug)).toLowerCase();label.style.cssText='display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:14px';
-    const box=document.createElement('input');box.type='checkbox';box.dataset.menuItem=item.key;box.checked=menuVisibilityDraft.items[item.key]!==false;
-    box.addEventListener('change',()=>{menuVisibilityDraft.items[item.key]=box.checked;updateCategoryVisibilityCount(category,details)});
+    const box=document.createElement('button');box.type='button';box.dataset.menuItem=item.key;const visible=menuVisibilityDraft.items[item.key]!==false;box.setAttribute('aria-pressed',String(visible));box.textContent=visible?'Visible':'Hidden';box.style.cssText='flex:0 0 auto;min-width:64px;padding:4px 8px;border-radius:999px;font-size:11px;line-height:1.2;background:'+(visible?'#e5f2e7':'#eee4d9')+';color:'+(visible?'#245b30':'#6b5545');box.setAttribute('aria-label',(visible?'Hide ':'Show ')+item.name);
+    box.addEventListener('click',()=>{const next=box.getAttribute('aria-pressed')!=='true';box.setAttribute('aria-pressed',String(next));box.textContent=next?'Visible':'Hidden';box.style.background=next?'#e5f2e7':'#eee4d9';box.style.color=next?'#245b30':'#6b5545';box.setAttribute('aria-label',(next?'Hide ':'Show ')+item.name);menuVisibilityDraft.items[item.key]=next;updateCategoryVisibilityCount(category,details)});
     label.append(box,document.createTextNode(item.name));list.appendChild(label);
    }
    details.appendChild(list);
