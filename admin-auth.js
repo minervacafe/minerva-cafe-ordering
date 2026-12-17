@@ -571,7 +571,7 @@ router.get('/images/files', requireOwner, async (req, res) => {
     const categories = await githubContents(IMAGE_ROOT);
     if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
     const entries = await githubContents(IMAGE_ROOT + '/' + category);
-    res.json({ files: entries.filter(x => x.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name)).map(x => ({ name: x.name, url: x.download_url, size: x.size })).sort((a,b) => a.name.localeCompare(b.name)) });
+    res.json({ files: entries.filter(x => x.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name)).map(x => ({ name: x.name, url: x.download_url, size: x.size, sha: x.sha })).sort((a,b) => a.name.localeCompare(b.name)) });
   } catch (e) {
     console.error('image files:', e.message);
     res.status(e.status || 503).json({ error: e.message });
