@@ -548,38 +548,33 @@ router.get('/images/files', requireOwner, async (req, res) => {
 router.post('/images/upload', requireOwner, async (req, res) => {
   try {
     const category = String(req.body?.category || '');
-    const name = String(req.body?.name || '').trim();
+    const name = String(req.body?.name || '');
     const mime = String(req.body?.mime || '').toLowerCase();
     const content = String(req.body?.contentBase64 || '');
-    const extensions = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
-    if (!/^[A-Za-z0-9 _().-]{1,100}$/.test(name) || !extensions[mime] || !name.toLowerCase().endsWith(extensions[mime])) {
-      return res.status(400).json({ error: 'Use a simple filename with the matching .jpg, .png, .webp or .gif extension.' });
+    const extensions = { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'], 'image/gif': ['.gif'] };
+    if (!name || name.length > 180 || name.includes('/') || name.includes('\\') || !extensions[mime]) {
+      return res.status(400).json({ error: 'Choose a valid menu item and a JPG, PNG, WEBP or GIF image.' });
     }
     if (!content || content.length > 10 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) return res.status(400).json({ error: 'Image is empty or exceeds the 7.5 MB upload limit.' });
     const categories = await githubContents(IMAGE_ROOT);
     if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
+    const entries = await githubContents(IMAGE_ROOT + '/' + category);
+    const target = entries.find(x => x.type === 'file' && x.name === name && /\\.(jpe?g|png|webp|gif)$/i.test(x.name));
+    if (!target) return res.status(404).json({ error: 'That menu item image was not found. Refresh the menu item list and try again.' });
+    const targetExt = name.slice(name.lastIndexOf('.')).toLowerCase();
+    if (!extensions[mime].includes(targetExt)) return res.status(400).json({ error: 'Choose an image in the same format as the existing menu item image (' + targetExt + ').' });
     const cfg = githubConfig();
     const filePath = IMAGE_ROOT + '/' + category + '/' + name;
     const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
-    const existingResponse = await fetch(url, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
-    let existingSha = '';
-    if (existingResponse.ok) {
-      const existing = await existingResponse.json().catch(() => ({}));
-      existingSha = existing.sha || '';
-    } else if (existingResponse.status !== 404) {
-      const existingError = await existingResponse.json().catch(() => ({}));
-      return res.status(existingResponse.status).json({ error: existingError.message || 'Could not check the existing image.' });
-    }
-    const payload = { message: (existingSha ? 'Replace' : 'Add') + ' cafe image: ' + category + '/' + name, content, branch: cfg.branch };
-    if (existingSha) payload.sha = existingSha;
+    const payload = { message: 'Update cafe menu image: ' + category + '/' + name, content, branch: cfg.branch, sha: target.sha };
     const response = await fetch(url, {
       method: 'PUT',
       headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) return res.status(response.status).json({ error: data.message || 'GitHub could not save the image.' });
-    res.status(existingSha ? 200 : 201).json({ ok: true, replaced: !!existingSha, name, category, url: data.content?.html_url || '' });
+    if (!response.ok) return res.status(response.status).json({ error: data.message || 'GitHub could not update the menu item image.' });
+    res.json({ ok: true, replaced: true, name, category, url: data.content?.html_url || '' });
   } catch (e) {
     console.error('image upload:', e.message);
     res.status(e.status || 503).json({ error: e.message || 'Image upload failed.' });
