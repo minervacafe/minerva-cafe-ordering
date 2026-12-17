@@ -5370,7 +5370,7 @@ body{padding-bottom:76px}
   const response=await fetch('/api/admin/menu-visibility/public',{cache:'no-store'});
   if(!response.ok)return;
   const settings=await response.json(),categories=settings.categories||{},items=settings.items||{};
-  const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+  const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   document.querySelectorAll('.category-item[data-category]').forEach(button=>{
    const slug=button.dataset.category,menu=document.getElementById(button.getAttribute('aria-controls'));
    if(categories[slug]===false){button.hidden=true;if(menu)menu.hidden=true;return;}
