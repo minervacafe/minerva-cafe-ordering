@@ -592,13 +592,12 @@ router.post('/images/upload', requireOwner, async (req, res) => {
     if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
     const entries = await githubContents(IMAGE_ROOT + '/' + category);
     const target = entries.find(x => x.type === 'file' && x.name === name && /\.(jpe?g|png|webp|gif)$/i.test(x.name));
-    if (!target) return res.status(404).json({ error: 'That menu item image was not found. Refresh the menu item list and try again.' });
     const targetExt = name.slice(name.lastIndexOf('.')).toLowerCase();
-    if (!extensions[mime].includes(targetExt)) return res.status(400).json({ error: 'Choose an image in the same format as the existing menu item image (' + targetExt + ').' });
+    if (!extensions[mime].includes(targetExt)) return res.status(400).json({ error: 'Choose an image format that matches the filename extension (' + targetExt + ').' });
     const cfg = githubConfig();
     const filePath = IMAGE_ROOT + '/' + category + '/' + name;
     const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
-    const payload = { message: 'Update cafe menu image: ' + category + '/' + name, content, branch: cfg.branch, sha: target.sha };
+    const payload = { message: (target ? 'Update' : 'Add') + ' cafe menu image: ' + category + '/' + name, content, branch: cfg.branch, ...(target ? { sha: target.sha } : {}) };
     const response = await fetch(url, {
       method: 'PUT',
       headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
@@ -606,7 +605,7 @@ router.post('/images/upload', requireOwner, async (req, res) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) return res.status(response.status).json({ error: data.message || 'GitHub could not update the menu item image.' });
-    res.json({ ok: true, replaced: true, name, category, url: data.content?.html_url || '' });
+    res.json({ ok: true, replaced: Boolean(target), name, category, url: data.content?.html_url || '' });
   } catch (e) {
     console.error('image upload:', e.message);
     res.status(e.status || 503).json({ error: e.message || 'Image upload failed.' });
