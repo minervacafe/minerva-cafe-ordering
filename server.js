@@ -12,7 +12,7 @@ const adminAuth = require('./admin-auth');
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '12mb' }));
 const PORT = Number(process.env.PORT || 10000);
 const KEY_ID = process.env.RAZORPAY_KEY_ID || '';
 const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
