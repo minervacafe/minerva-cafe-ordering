@@ -185,7 +185,40 @@ app.use('/api/admin', async (_req, res, next) => {
   }
 });
 app.use('/api/admin', adminAuth);
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+app.get('/api/menu-images', (_req, res) => {
+  try {
+    const imageRoot = path.join(__dirname, 'public', 'images', 'All pictures');
+    const allowed = /\\.(jpe?g|png|webp|gif)$/i;
+    const images = [];
+    for (const category of fs.readdirSync(imageRoot, { withFileTypes: true })) {
+      if (!category.isDirectory()) continue;
+      const folder = path.join(imageRoot, category.name);
+      for (const file of fs.readdirSync(folder, { withFileTypes: true })) {
+        if (!file.isFile() || !allowed.test(file.name)) continue;
+        images.push({
+          name: file.name,
+          category: category.name,
+          url: '/images/All%20pictures/' + encodeURIComponent(category.name) + '/' + encodeURIComponent(file.name)
+        });
+      }
+    }
+    res.set('Cache-Control', 'no-store');
+    res.json({ images });
+  } catch (e) {
+    console.error('menu image manifest:', e.message);
+    res.status(503).json({ error: 'Menu images are temporarily unavailable.' });
+  }
+});
+app.use(express.static(path.join(__dirname, 'public'), {
+  extensions: ['html'],
+  setHeaders(res, filePath) {
+    if (/\\.(jpe?g|png|webp|gif|svg)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
+}));
 app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
 app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error: 'Unexpected server error.' }); });
 app.listen(PORT, '0.0.0.0', () => console.log(`Minerva Cafe checkout listening on ${PORT}`));
