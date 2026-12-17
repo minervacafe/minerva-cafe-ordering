@@ -188,7 +188,7 @@ app.use('/api/admin', adminAuth);
 app.get('/api/menu-images', (_req, res) => {
   try {
     const imageRoot = path.join(__dirname, 'public', 'images', 'All pictures');
-    const allowed = /\\.(jpe?g|png|webp|gif)$/i;
+    const allowed = /\.(jpe?g|png|webp|gif)$/i;
     const images = [];
     for (const category of fs.readdirSync(imageRoot, { withFileTypes: true })) {
       if (!category.isDirectory()) continue;
@@ -212,7 +212,7 @@ app.get('/api/menu-images', (_req, res) => {
 app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'],
   setHeaders(res, filePath) {
-    if (/\\.(jpe?g|png|webp|gif|svg)$/i.test(filePath)) {
+    if (/\.(jpe?g|png|webp|gif|svg)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
