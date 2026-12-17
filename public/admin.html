@@ -146,6 +146,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
+<img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
 <button id="uploadImageButton" type="button">Upload image</button>
 <button id="refreshImagesButton" type="button" class="secondary">Refresh images</button>
 <div id="imageStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
@@ -344,7 +345,19 @@ async function loadImageFiles(keepSelectedName=''){
 }
 $('#imageCategory').addEventListener('change',loadImageFiles);
 $('#refreshImagesButton').addEventListener('click',loadImageCategories);
-$('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
+function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
+$('#imageFile').addEventListener('change',()=>{
+ const file=$('#imageFile').files[0],preview=$('#replacementImagePreview');
+ clearReplacementPreview();
+ if(!file)return;
+ if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){ $('#imageStatus').textContent='Choose a JPG, PNG, WEBP or GIF image.';return; }
+ if(file.size>7.5*1024*1024){ $('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return; }
+ const reader=new FileReader();
+ reader.onload=()=>{preview.src=String(reader.result);preview.hidden=false;preview.style.display='block';$('#imageStatus').textContent='Preview the selected photo below before uploading.';};
+ reader.onerror=()=>{$('#imageStatus').textContent='Could not preview the selected image.';};
+ reader.readAsDataURL(file);
+});
+$('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
  const file=$('#imageFile').files[0],category=$('#imageCategory').value,name=selectedImageName,button=$('#uploadImageButton');
  const targetName=name;
