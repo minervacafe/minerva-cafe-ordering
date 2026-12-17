@@ -2,7 +2,7 @@
   "categories": [
     {
       "slug": "breakfast",
-      "label": "",
+      "label": "All Day Breakfast",
       "items": [
         {
           "name": "Thatte Idli",
@@ -64,11 +64,12 @@
           "name": "Onion pesatattu",
           "key": "breakfast|onion pesatattu"
         }
-      ]
+      ],
+      "menu": "breakfastMenu"
     },
     {
       "slug": "mocktails",
-      "label": "",
+      "label": "Mocktails",
       "items": [
         {
           "name": "Fresh lime soda",
@@ -118,11 +119,12 @@
           "name": "Chilli guava",
           "key": "mocktails|chilli guava"
         }
-      ]
+      ],
+      "menu": "mocktailsMenu"
     },
     {
       "slug": "milkshakes",
-      "label": "",
+      "label": "Milkshakes",
       "items": [
         {
           "name": "Strawberry milkshake",
@@ -148,11 +150,12 @@
           "name": "Ferrero Rocher Milkshake",
           "key": "milkshakes|ferrero rocher milkshake"
         }
-      ]
+      ],
+      "menu": "milkshakesMenu"
     },
     {
       "slug": "starters",
-      "label": "",
+      "label": "Starters",
       "items": [
         {
           "name": "Sabudana vada (2 pcs)",
@@ -210,11 +213,12 @@
           "name": "Jalapeno cheese poppers",
           "key": "starters|jalapeno cheese poppers"
         }
-      ]
+      ],
+      "menu": "startersMenu"
     },
     {
       "slug": "soups",
-      "label": "",
+      "label": "Soups",
       "items": [
         {
           "name": "Veg Manchow Soup",
@@ -264,11 +268,12 @@
           "name": "Veg Cantonese Soup",
           "key": "soups|veg cantonese soup"
         }
-      ]
+      ],
+      "menu": "soupsMenu"
     },
     {
       "slug": "chinese",
-      "label": "",
+      "label": "Starters - Chinese(lunch and dinner)",
       "items": [
         {
           "name": "Crispy Vegetable",
@@ -402,11 +407,12 @@
           "name": "Veg Schezwan Noodles/Fried Rice",
           "key": "chinese|veg schezwan noodles fried rice"
         }
-      ]
+      ],
+      "menu": "chineseMenu"
     },
     {
       "slug": "indian-main-course",
-      "label": "",
+      "label": "Indian main course(lunch and dinner)",
       "items": [
         {
           "name": "Dal Fry",
@@ -696,11 +702,12 @@
           "name": "Gulab jamun with icecream",
           "key": "indian-main-course|gulab jamun with icecream"
         }
-      ]
+      ],
+      "menu": "indian-main-courseMenu"
     },
     {
       "slug": "pastas",
-      "label": "",
+      "label": "Pastas",
       "items": [
         {
           "name": "Veg Penne Pasta",
@@ -722,11 +729,12 @@
           "name": "Spaghetti Aglio e Olio with Vegetables",
           "key": "pastas|spaghetti aglio e olio with vegetables"
         }
-      ]
+      ],
+      "menu": "pastasMenu"
     },
     {
       "slug": "desserts",
-      "label": "",
+      "label": "Desserts",
       "items": [
         {
           "name": "Apricot fusion",
@@ -784,11 +792,12 @@
           "name": "Banana bread",
           "key": "desserts|banana bread"
         }
-      ]
+      ],
+      "menu": "dessertsMenu"
     },
     {
       "slug": "pastries",
-      "label": "",
+      "label": "Pastries",
       "items": [
         {
           "name": "Pineapple",
@@ -822,11 +831,12 @@
           "name": "Death by chocolate",
           "key": "pastries|death by chocolate"
         }
-      ]
+      ],
+      "menu": "pastriesMenu"
     },
     {
       "slug": "cakes",
-      "label": "",
+      "label": "Cakes",
       "items": [
         {
           "name": "Pineapple",
@@ -960,11 +970,12 @@
           "name": "Oreo",
           "key": "cakes|oreo"
         }
-      ]
+      ],
+      "menu": "cakesMenu"
     },
     {
       "slug": "teas",
-      "label": "",
+      "label": "Teas",
       "items": [
         {
           "name": "Minerva Tea",
@@ -1038,11 +1049,12 @@
           "name": "Large Kettle with Tea (serves 7)",
           "key": "teas|large kettle with tea serves 7"
         }
-      ]
+      ],
+      "menu": "teasMenu"
     },
     {
       "slug": "coffees",
-      "label": "",
+      "label": "Coffees",
       "items": [
         {
           "name": "Minerva Cafe Special Coffee",
@@ -1084,11 +1096,12 @@
           "name": "Brownie Mocha",
           "key": "coffees|brownie mocha"
         }
-      ]
+      ],
+      "menu": "coffeesMenu"
     },
     {
       "slug": "iced coffees",
-      "label": "",
+      "label": "Iced coffees",
       "items": [
         {
           "name": "Iced Ameticano",
@@ -1114,11 +1127,12 @@
           "name": "Vegan Iced Latte",
           "key": "iced coffees|vegan iced latte"
         }
-      ]
+      ],
+      "menu": "icedCoffeesMenu"
     },
     {
       "slug": "dark passion coffee",
-      "label": "",
+      "label": "Dark (Passion) Coffee",
       "items": [
         {
           "name": "Espresso Double Shot",
@@ -1132,11 +1146,12 @@
           "name": "Irish Coffee",
           "key": "dark passion coffee|irish coffee"
         }
-      ]
+      ],
+      "menu": "darkPassionCoffeeMenu"
     },
     {
       "slug": "iced teas and cold coffees",
-      "label": "",
+      "label": "Iced Teas and Cold Coffees",
       "items": [
         {
           "name": "Iced Lemon Tea",
@@ -1158,11 +1173,12 @@
           "name": "Classic Cold Coffee",
           "key": "iced teas and cold coffees|classic cold coffee"
         }
-      ]
+      ],
+      "menu": "icedTeasColdCoffeesMenu"
     },
     {
       "slug": "espresso based infusion",
-      "label": "",
+      "label": "Espresso Based Infusion",
       "items": [
         {
           "name": "Guava Coffee",
@@ -1176,11 +1192,12 @@
           "name": "Espresso Sunrise",
           "key": "espresso based infusion|espresso sunrise"
         }
-      ]
+      ],
+      "menu": "espressoInfusionMenu"
     },
     {
       "slug": "frappes",
-      "label": "",
+      "label": "Frappes",
       "items": [
         {
           "name": "Roast Special Frappe",
@@ -1198,11 +1215,12 @@
           "name": "Coffee Rocher Frappe",
           "key": "frappes|coffee rocher frappe"
         }
-      ]
+      ],
+      "menu": "frappesMenu"
     },
     {
       "slug": "icecream blend cold coffees",
-      "label": "",
+      "label": "Icecream Blend Cold Coffees",
       "items": [
         {
           "name": "Icecream Blend Coffee",
@@ -1236,11 +1254,12 @@
           "name": "Oreo Blend Coffee",
           "key": "icecream blend cold coffees|oreo blend coffee"
         }
-      ]
+      ],
+      "menu": "icecreamBlendColdCoffeesMenu"
     },
     {
       "slug": "frappuccino",
-      "label": "",
+      "label": "Frappuccinos",
       "items": [
         {
           "name": "Choco kunafa frappuccino",
@@ -1310,11 +1329,12 @@
           "name": "Kitkat frappuccino",
           "key": "frappuccino|kitkat frappuccino"
         }
-      ]
+      ],
+      "menu": "frappuccinoMenu"
     },
     {
       "slug": "tea accompaniments",
-      "label": "",
+      "label": "Tea Accompaniments",
       "items": [
         {
           "name": "Salt Biscuits (1 pc)",
@@ -1376,11 +1396,12 @@
           "name": "Melting moments (1pc)",
           "key": "tea accompaniments|melting moments 1pc"
         }
-      ]
+      ],
+      "menu": "teaAccompanimentsMenu"
     },
     {
       "slug": "cold sandwiches",
-      "label": "",
+      "label": "Cold Sandwiches",
       "items": [
         {
           "name": "Masala Kulcha Sandwich",
@@ -1402,11 +1423,12 @@
           "name": "Biscoff toffee creame",
           "key": "cold sandwiches|biscoff toffee creame"
         }
-      ]
+      ],
+      "menu": "sandwichesMenu"
     },
     {
       "slug": "grilled sandwiches",
-      "label": "",
+      "label": "Grilled Sandwiches",
       "items": [
         {
           "name": "Corn and Cheese Sandwich",
@@ -1428,11 +1450,12 @@
           "name": "Club Sandwich",
           "key": "grilled sandwiches|club sandwich"
         }
-      ]
+      ],
+      "menu": "grilledSandwichesMenu"
     },
     {
       "slug": "croissants",
-      "label": "",
+      "label": "Croissants",
       "items": [
         {
           "name": "Caprese italiano croissant",
@@ -1458,11 +1481,12 @@
           "name": "Pista baklava croissant",
           "key": "croissants|pista baklava croissant"
         }
-      ]
+      ],
+      "menu": "croissantsMenu"
     },
     {
       "slug": "juices",
-      "label": "",
+      "label": "Juices",
       "items": [
         {
           "name": "Pineapple",
@@ -1484,11 +1508,12 @@
           "name": "ABC",
           "key": "juices|abc"
         }
-      ]
+      ],
+      "menu": "juicesMenu"
     },
     {
       "slug": "snacks",
-      "label": "",
+      "label": "Snacks",
       "items": [
         {
           "name": "Vegetable puff",
@@ -1522,11 +1547,12 @@
           "name": "Paneer roll",
           "key": "snacks|paneer roll"
         }
-      ]
+      ],
+      "menu": "snacksMenu"
     },
     {
       "slug": "salads",
-      "label": "",
+      "label": "Salads",
       "items": [
         {
           "name": "Caesar salad",
@@ -1544,11 +1570,12 @@
           "name": "Pumpkin quinoa avoocado salad",
           "key": "salads|pumpkin quinoa avoocado salad"
         }
-      ]
+      ],
+      "menu": "saladsMenu"
     },
     {
       "slug": "pizzas",
-      "label": "",
+      "label": "Pizzas",
       "items": [
         {
           "name": "Overloaded veggies pizza",
@@ -1710,11 +1737,12 @@
           "name": "Double cheese Margherita",
           "key": "pizzas|double cheese margherita"
         }
-      ]
+      ],
+      "menu": "pizzasMenu"
     },
     {
       "slug": "breads",
-      "label": "",
+      "label": "Breads",
       "items": [
         {
           "name": "Whole wheat bread",
@@ -1768,11 +1796,12 @@
           "name": "Double ka meeta bread",
           "key": "breads|double ka meeta bread"
         }
-      ]
+      ],
+      "menu": "breadsMenu"
     },
     {
       "slug": "ice creams",
-      "label": "",
+      "label": "Icecream",
       "items": [
         {
           "name": "Icecream",
@@ -1982,11 +2011,12 @@
           "name": "Matka malai kulfi (Pack of 2)",
           "key": "ice creams|matka malai kulfi pack of 2"
         }
-      ]
+      ],
+      "menu": "icecreamsMenu"
     },
     {
       "slug": "chocolates",
-      "label": "",
+      "label": "Chocolates",
       "items": [
         {
           "name": "Ferrero rocher",
@@ -2036,11 +2066,12 @@
           "name": "Lindt truffle luxury selection",
           "key": "chocolates|lindt truffle luxury selection"
         }
-      ]
+      ],
+      "menu": "chocolatesMenu"
     },
     {
       "slug": "burgers",
-      "label": "",
+      "label": "Burgers",
       "items": [
         {
           "name": "Plain burger",
@@ -2062,11 +2093,12 @@
           "name": "Double cheese burger",
           "key": "burgers|double cheese burger"
         }
-      ]
+      ],
+      "menu": "burgersMenu"
     },
     {
       "slug": "noodles",
-      "label": "",
+      "label": "Noodles",
       "items": [
         {
           "name": "Veg noodles",
@@ -2088,11 +2120,12 @@
           "name": "Chilli garlic noodles",
           "key": "noodles|chilli garlic noodles"
         }
-      ]
+      ],
+      "menu": "noodlesMenu"
     },
     {
       "slug": "biscuits",
-      "label": "",
+      "label": "Biscuits",
       "items": [
         {
           "name": "Chai biscuits (400 gms)",
@@ -2370,11 +2403,12 @@
           "name": "Premium fruit rusk (500 gms)",
           "key": "biscuits|premium fruit rusk 500 gms"
         }
-      ]
+      ],
+      "menu": "biscuitsMenu"
     },
     {
       "slug": "muffins",
-      "label": "",
+      "label": "Muffins",
       "items": [
         {
           "name": "Vanilla",
@@ -2448,11 +2482,12 @@
           "name": "Banana nut",
           "key": "muffins|banana nut"
         }
-      ]
+      ],
+      "menu": "muffinsMenu"
     },
     {
       "slug": "special gift boxes",
-      "label": "",
+      "label": "Special Gift Boxes",
       "items": [
         {
           "name": "Minerva special (inclusive of taxes)",
@@ -2466,7 +2501,8 @@
           "name": "Delight (inclusive of taxes)",
           "key": "special gift boxes|delight inclusive of taxes"
         }
-      ]
+      ],
+      "menu": "specialgiftboxesMenu"
     }
   ]
 }
