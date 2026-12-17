@@ -155,7 +155,7 @@ router.get('/orders', async (req, res) => {
     const requestedLimit = Number.parseInt(req.query.limit, 10);
     const limit = Number.isInteger(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 50;
     const result = await pool.query(
-      `SELECT order_id,status,payment_method,amount_paise,currency,customer,order_type,
+      `SELECT order_id,status,order_status,payment_method,amount_paise,currency,customer,order_type,
               delivery_address,items,created_at,paid_at
        FROM cafe_orders ORDER BY created_at DESC LIMIT $1`,
       [limit]
@@ -171,6 +171,7 @@ router.get('/orders', async (req, res) => {
       return {
         orderId: row.order_id,
         status: row.status,
+        orderStatus: row.order_status || 'Order received',
         paymentMethod: row.payment_method,
         amountPaise: row.amount_paise,
         currency: row.currency,
@@ -186,6 +187,26 @@ router.get('/orders', async (req, res) => {
   } catch (e) {
     console.error('admin orders:', e.message);
     res.status(500).json({ error: 'Could not load orders.' });
+  }
+});
+const ORDER_FULFILMENT_STATUSES = ["Order received","Preparing your order","Picking up your order now","Out for delivery","Order delivered"];
+router.post('/orders/:orderId/status', async (req, res) => {
+  if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Only the cafe owner can update order status.' });
+  const orderId = String(req.params.orderId || '').trim().slice(0, 100);
+  const orderStatus = String(req.body?.orderStatus || '').trim();
+  if (!orderId) return res.status(400).json({ error: 'Order number is required.' });
+  if (!ORDER_FULFILMENT_STATUSES.includes(orderStatus)) return res.status(400).json({ error: 'Choose a valid order status.' });
+  try {
+    const result = await pool.query(
+      'UPDATE cafe_orders SET order_status=$1 WHERE order_id=$2 RETURNING order_id,order_status',
+      [orderStatus, orderId]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Order not found.' });
+    return res.json({ orderId: result.rows[0].order_id, orderStatus: result.rows[0].order_status });
+  } catch (e) {
+    console.error('admin order status update:', e.message);
+    return res.status(500).json({ error: 'Could not update order status.' });
   }
 });
 function maskPhone(value) {
