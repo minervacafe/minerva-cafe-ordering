@@ -129,9 +129,19 @@ app.post('/api/checkout', async (req, res) => {
       ]
     );
     return res.json({ orderId, paymentMethod });
- }catch (e) {
-    console.error('checkout error:', e.message);
-    return res.status(400).json({ error: e.message || 'Could not create checkout order.' });
+ } catch (e) {
+    const message = e && typeof e.message === 'string' ? e.message : (typeof e === 'string' ? e : 'Could not create checkout order.');
+    const razorpayError = e && typeof e === 'object' ? e.error : null;
+    console.error('checkout error details:', {
+      name: e && e.name,
+      message,
+      statusCode: e && (e.statusCode || e.status),
+      code: e && e.code,
+      description: razorpayError && razorpayError.description,
+      reason: razorpayError && razorpayError.reason,
+      field: razorpayError && razorpayError.field
+    });
+    return res.status(400).json({ error: message || 'Could not create checkout order.' });
   }
 });
 app.post('/api/payment/verify', async (req, res) => {
