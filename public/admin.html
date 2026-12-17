@@ -121,7 +121,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
 <label>Category<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <label>Menu item<select id="imageMenuItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px" disabled><option value="">Select a category first</option></select></label>
-<label>Choose replacement image<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<label>Choose replacement image<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 </div>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
 <button id="uploadImageButton" type="button">Upload image</button>
@@ -288,7 +288,8 @@ async function loadImageFiles(){
   menu.disabled=false;
   for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
    const img=document.createElement('img');img.src=file.url;img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
-   card.appendChild(img);const caption=addText(card,'div',file.name);caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';root.appendChild(card)}
+   card.appendChild(img);const caption=addText(card,'div',file.name);caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';
+   const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Select this item';choose.style.cssText='width:100%;margin-top:8px';choose.addEventListener('click',()=>{menu.value=file.name;menu.dispatchEvent(new Event('change'));menu.scrollIntoView({behavior:'smooth',block:'center'});});card.appendChild(choose);root.appendChild(card)}
   $('#imageStatus').textContent=data.files.length+' menu item images in '+category+'. Select the item you want to replace.';
  }catch(e){menu.add(new Option('Could not load menu items',''));$('#imageStatus').textContent=e.message}
 }
@@ -299,6 +300,7 @@ $('#imageMenuItem').addEventListener('change',()=>{
  $('#imageStatus').textContent='Selected menu item: '+option.textContent+'. Choose its replacement image below.';
 });
 $('#refreshImagesButton').addEventListener('click',loadImageCategories);
+$('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
  const file=$('#imageFile').files[0],category=$('#imageCategory').value,name=$('#imageMenuItem').value,button=$('#uploadImageButton');
  if(!name){$('#imageStatus').textContent='Select a menu item first.';return}
