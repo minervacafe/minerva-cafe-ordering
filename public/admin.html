@@ -20,6 +20,18 @@ header h1{
   width:100%;
   text-align:center;
 }
+#logoutButton{
+  position:absolute;
+  right:max(16px,calc((100% - 1050px)/2));
+  top:50%;
+  transform:translateY(-50%);
+  white-space:nowrap;
+}
+@media(max-width:520px){
+  header{padding-left:12px;padding-right:12px;min-height:66px;}
+  header h1{font-size:1.1rem;padding:0 82px;}
+  #logoutButton{right:12px;padding:8px 10px;font-size:.85rem;}
+}
 #loginPanel{
   max-width:460px;
   margin:8vh auto;
@@ -68,7 +80,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <section id="loginPanel" class="panel">
 <h2>Admin sign in</h2><p>Sign in with your cafe administrator account.</p>
 <form id="loginForm">
-<label>Email address<input id="email" type="email" autocomplete="username" required maxlength="254"></label>
+<label>Email address<input id="email" name="admin-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="254"></label>
 <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
 <button id="loginButton" type="submit">Sign in</button>
 </form>
@@ -120,8 +132,8 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <p>Select the category and menu item. Then choose the replacement photo. The selected menu item image is updated automatically; you do not need to rename the photo or know its filename.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
-<label>Menu item<select id="imageMenuItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px" disabled><option value="">Select a category first</option></select></label>
-<label>Choose replacement image<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
+<label>Menu item to update<select id="imageMenuItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px" disabled><option value="">Select a category first</option></select></label>
+<label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 </div>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
 <button id="uploadImageButton" type="button">Upload image</button>
@@ -276,7 +288,7 @@ function resetImageManager(){
  $('#imageMenuItem').disabled=true;$('#imageFile').value='';
  $('#imageGallery').replaceChildren();$('#imageStatus').textContent='';
 }
-$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#logoutButton').classList.add('hidden');$('#loginForm').reset();resetImageManager();$('#loginPanel').classList.remove('hidden');status.textContent='Signed out. Sign-in fields have been cleared.'}catch(e){status.textContent=e.message}});
+$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#logoutButton').classList.add('hidden');$('#loginForm').reset();$('#email').value='';$('#password').value='';resetImageManager();$('#loginPanel').classList.remove('hidden');status.textContent='Signed out. Sign-in fields have been cleared.'}catch(e){status.textContent=e.message}});
 
 async function loadImageCategories(){
  const select=$('#imageCategory'),previous=select.value;select.replaceChildren();
@@ -292,7 +304,7 @@ async function loadImageCategories(){
   if(select.value)await loadImageFiles();
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-async function loadImageFiles(){
+async function loadImageFiles(keepSelectedName=''){
  const category=$('#imageCategory').value,menu=$('#imageMenuItem'),root=$('#imageGallery');root.replaceChildren();menu.replaceChildren();menu.disabled=true;
  if(!category){menu.add(new Option('Choose a category first',''));$('#imageStatus').textContent='Choose a category first.';return}
  try{
@@ -301,6 +313,7 @@ async function loadImageFiles(){
   menu.add(new Option('Select a menu item',''));
   for(const file of data.files){const option=document.createElement('option');option.value=file.name;option.textContent=file.name.replace(/\\.[^.]+$/,'');option.dataset.url=file.url;option.dataset.extension=file.name.slice(file.name.lastIndexOf('.')).toLowerCase();menu.appendChild(option)}
   menu.disabled=false;
+  if(keepSelectedName && data.files.some(file=>file.name===keepSelectedName))menu.value=keepSelectedName;
   for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
    const img=document.createElement('img');img.src=file.url;img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
    card.appendChild(img);const caption=addText(card,'div',file.name);caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';
@@ -318,6 +331,7 @@ $('#refreshImagesButton').addEventListener('click',loadImageCategories);
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
  const file=$('#imageFile').files[0],category=$('#imageCategory').value,name=$('#imageMenuItem').value,button=$('#uploadImageButton');
+ const targetName=name;
  if(!name){$('#imageStatus').textContent='Select a menu item first.';return}
  if(!file){$('#imageStatus').textContent='Choose a replacement image first.';return}
  if(file.size>7.5*1024*1024){$('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return}
@@ -329,10 +343,10 @@ $('#uploadImageButton').addEventListener('click',async()=>{
  try{
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
   const contentBase64=dataUrl.split(',')[1]||'';
-  $('#imageStatus').textContent='Updating '+$('#imageMenuItem').selectedOptions[0].textContent+' in '+category+'…';
+  $('#imageStatus').textContent='Replacing the photo for '+targetName.replace(/\\.[^.]+$/,'')+' in '+category+'. The menu item name will stay unchanged…';
   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name,mime:file.type,contentBase64})});
-  $('#imageStatus').textContent='Successfully updated '+result.name+'. The TEST website will redeploy automatically.';
-  $('#imageFile').value='';await loadImageFiles();
+  $('#imageStatus').textContent='Successfully replaced the photo for '+targetName.replace(/\\.[^.]+$/,'')+'. The menu item name was not changed. The TEST website will redeploy automatically.';
+  $('#imageFile').value='';await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
 });
 
