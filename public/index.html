@@ -5068,8 +5068,8 @@ function searchMenuByItemOrCategory(){
     const showCategory=!category.hidden && (!normalizedQuery || categoryMatch || itemMatch);
     category.style.display=category.hidden?'none':(showCategory?'':'none');
     if(showCategory)visible++;
-    if(normalizedQuery && categoryMatch && menu && !firstCategoryMatch)firstCategoryMatch={category,menu};
-    if(normalizedQuery && !categoryMatch && itemMatch && menu && !firstItemMatch)firstItemMatch={category,menu};
+    if(normalizedQuery && !category.hidden && categoryMatch && menu && !firstCategoryMatch)firstCategoryMatch={category,menu};
+    if(normalizedQuery && !category.hidden && !categoryMatch && itemMatch && menu && !firstItemMatch)firstItemMatch={category,menu};
   });
   categoryEmpty.style.display=visible?'none':'block';
   if(normalizedQuery){
