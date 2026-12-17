@@ -5370,7 +5370,7 @@ body{padding-bottom:76px}
   const response=await fetch('/api/menu-images',{cache:'no-store'});
   if(!response.ok)return;
   const data=await response.json();
-  const normalize=value=>String(value||'').replace(/\\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+  const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   const byName=new Map();
   for(const file of (Array.isArray(data.images)?data.images:[])){
    const key=normalize(file.name);
