@@ -5416,25 +5416,7 @@ body{padding-bottom:76px}
  }catch(error){console.warn('Menu settings could not be refreshed.',error)}
 })();</script>
 
-<script>
-(async function applyMenuItemDescriptions(){
- try{
-  const response=await fetch('/api/menu-item-descriptions/public',{cache:'no-store'});
-  if(!response.ok)return;
-  const data=await response.json(),descriptions=data.descriptions||{};
-  const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-  document.querySelectorAll('.category-item[data-category]').forEach(button=>{
-   const slug=button.dataset.category,menu=document.getElementById(button.getAttribute('aria-controls'));
-   if(!menu)return;
-   menu.querySelectorAll('.item-price-row:not(.icecream-size-header):not(.cake-size-header)').forEach(row=>{
-    const label=row.querySelector('span');const key=slug+'|'+normalize(label?label.textContent:row.textContent);
-    const description=String(descriptions[key]||'').trim();if(!description)return;
-    const p=document.createElement('p');p.className='item-description';p.textContent=description;row.appendChild(p);
-   });
-  });
- }catch(error){console.warn('Menu item descriptions could not be loaded.',error)}
-})();
-</script>
+
 </body>
 </html>
 
