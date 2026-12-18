@@ -582,7 +582,8 @@ function githubConfig() {
   const repo = process.env.GITHUB_REPO || 'minervacafe/minerva-cafe-ordering';
   const branch = process.env.GITHUB_BRANCH || 'admin-dashboard-phase-1';
   if (!token || token.length < 20) throw new Error('Image uploads are not configured. Add a GitHub fine-grained token with Contents read/write permission as GITHUB_TOKEN in the TEST Render service.');
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error('GITHUB_REPO is invalid.');
+  if (repo !== 'minervacafe/minerva-cafe-ordering') throw new Error('Image management is restricted to the Minerva Cafe TEST repository.');
+  if (branch !== 'admin-dashboard-phase-1') throw new Error('Image management is restricted to the admin-dashboard-phase-1 TEST branch.');
   return { token, repo, branch };
 }
 async function githubContents(pathname) {
@@ -597,6 +598,25 @@ async function githubContents(pathname) {
   }
   return data;
 }
+router.get('/github-connection', requireOwner, async (_req, res) => {
+  try {
+    const cfg = githubConfig();
+    const entries = await githubContents(IMAGE_ROOT);
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      repository: cfg.repo,
+      branch: cfg.branch,
+      checked: IMAGE_ROOT,
+      entries: Array.isArray(entries) ? entries.length : 0,
+      message: 'GitHub accepted the token for a read-only repository contents request.'
+    });
+  } catch (e) {
+    console.error('GitHub read-only connection check:', e.message);
+    const status = e.status === 401 || e.status === 403 ? 502 : (e.status || 503);
+    res.status(status).json({ ok: false, error: e.status === 401 ? 'GitHub rejected the token.' : e.status === 403 ? 'GitHub denied read access.' : e.message || 'GitHub read-only check failed.' });
+  }
+});
 router.get('/images/categories', requireOwner, async (_req, res) => {
   try {
     const entries = await githubContents(IMAGE_ROOT);
