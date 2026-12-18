@@ -503,7 +503,15 @@ async function loadMenuVisibility(){
     const label=document.createElement('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:0';
     const box=document.createElement('input');box.type='checkbox';box.dataset.menuItem=item.key;box.checked=menuVisibilityDraft.items[item.key]!==false;box.style.cssText='width:18px;height:18px;flex:0 0 18px;margin:1px 0 0';
     box.setAttribute('aria-label',(box.checked?'Show ':'Hide ')+item.name);
-    box.addEventListener('change',()=>{menuVisibilityDraft.items[item.key]=box.checked;box.setAttribute('aria-label',(box.checked?'Hide ':'Show ')+item.name);updateCategoryVisibilityCount(category,details)});
+    box.addEventListener('change',()=>{
+     const visible=box.checked;menuVisibilityDraft.items[item.key]=visible;
+     document.querySelectorAll('#menuVisibilityList input[data-menu-item]').forEach(peer=>{
+      if(peer.dataset.menuItem===item.key){peer.checked=visible;peer.setAttribute('aria-label',(visible?'Hide ':'Show ')+item.name);}
+     });
+     document.querySelectorAll('#menuVisibilityList details').forEach(group=>{
+      if(group.querySelector('input[data-menu-item="'+CSS.escape(item.key)+'"]'))updateCategoryVisibilityCount(null,group);
+     });
+    });
     label.append(box,document.createTextNode(currentName));wrap.appendChild(label);
     const nameLabel=document.createElement('label');nameLabel.style.cssText='display:block;margin:7px 0 0 26px;font-size:11px;color:var(--muted)';nameLabel.textContent='Item name';
     const nameInput=document.createElement('input');nameInput.type='text';nameInput.maxLength=180;nameInput.value=currentName;nameInput.dataset.menuName=item.key;nameInput.style.cssText='display:block;width:100%;padding:7px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:3px';
