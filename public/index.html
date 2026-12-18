@@ -5414,7 +5414,7 @@ body{padding-bottom:76px}
     row.hidden=items[key]===false;row.querySelectorAll('.item-description').forEach(p=>p.remove());
     const description=String(descriptions[key]||'').trim();if(description){const p=document.createElement('p');p.className='item-description';p.textContent=description;p.style.cssText='grid-column:1/-1;margin:3px 0 5px;color:#796b60;font-size:12px;line-height:1.4;font-weight:400';row.appendChild(p)}
    });
-   if(button.hidden)menu.hidden=true;
+   if(button.hidden){menu.hidden=true;menu.classList.remove('is-open');}else{menu.hidden=false;}
   });
   if(typeof searchMenuByItemOrCategory==='function')searchMenuByItemOrCategory();
  }catch(error){console.warn('Menu settings could not be refreshed.',error)}
