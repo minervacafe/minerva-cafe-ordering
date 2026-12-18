@@ -185,6 +185,108 @@ app.use('/api/admin', async (_req, res, next) => {
   }
 });
 app.use('/api/admin', adminAuth);
+
+function requireOwner(req,res) {
+  if (!req.session || !req.session.admin) { res.status(401).json({error:'Admin sign-in required.'}); return false; }
+  if (req.session.admin.role !== 'owner') { res.status(403).json({error:'Owner access required.'}); return false; }
+  return true;
+}
+const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
+const menuImageRoot = path.join(__dirname,'public','images','All pictures');
+const imageMimeExtensions = {'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/gif':['.gif']};
+function safeImageCategory(value) {
+  const category=String(value||'');
+  if (!category || category==='.' || category==='..' || category.includes('/') || category.includes('\\') || !fs.existsSync(path.join(menuImageRoot,category)) || !fs.statSync(path.join(menuImageRoot,category)).isDirectory()) return null;
+  return category;
+}
+app.get('/api/admin/menu-visibility', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let visibility={categories:{},items:{}};
+    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{}}; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({catalog:menuVisibilityCatalog,visibility});
+  } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
+});
+app.put('/api/admin/menu-visibility', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const input=req.body||{};
+    if(!input.categories||typeof input.categories!=='object'||Array.isArray(input.categories)||!input.items||typeof input.items!=='object'||Array.isArray(input.items)) return res.status(400).json({error:'Invalid menu availability data.'});
+    const categoryKeys=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
+    const itemKeys=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
+    const categories={},items={};
+    for(const [key,value] of Object.entries(input.categories)) {
+      if(!categoryKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu category setting.'});
+      categories[key]=value;
+    }
+    for(const [key,value] of Object.entries(input.items)) {
+      if(!itemKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu item setting.'});
+      items[key]=value;
+    }
+    const visibility={categories,items};
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
+    res.json({saved:true,visibility});
+  } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
+});
+app.get('/api/admin/images/categories', (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const categories=fs.readdirSync(menuImageRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort((a,b)=>a.localeCompare(b));
+    res.set('Cache-Control','no-store'); res.json({categories});
+  } catch(e) { console.error('image categories:',e.message); res.status(503).json({error:'Menu image folders are unavailable.'}); }
+});
+app.get('/api/admin/images/files', (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const category=safeImageCategory(req.query.category);
+    if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
+    const folder=path.join(menuImageRoot,category);
+    const files=fs.readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>{
+      const fullPath=path.join(folder,entry.name);
+      return {name:entry.name,url:'/images/All%20pictures/'+encodeURIComponent(category)+'/'+encodeURIComponent(entry.name),sha:String(fs.statSync(fullPath).mtimeMs)};
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    res.set('Cache-Control','no-store'); res.json({files});
+  } catch(e) { console.error('image files:',e.message); res.status(503).json({error:'Could not load menu images.'}); }
+});
+app.post('/api/admin/images/upload', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const targetBranch=process.env.GITHUB_BRANCH||'admin-dashboard-phase-1';
+  if(!token) return res.status(503).json({error:'Image uploads need a GitHub token. Add GITHUB_TOKEN to the TEST website environment settings.'});
+  if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'Image uploads are restricted to the Minerva Cafe test repository.'});
+  try {
+    const category=safeImageCategory(req.body&&req.body.category);
+    const name=String(req.body&&req.body.name||'');
+    const mime=String(req.body&&req.body.mime||'');
+    const contentBase64=String(req.body&&req.body.contentBase64||'');
+    const allowedExtensions=imageMimeExtensions[mime];
+    if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
+    if(!name||name.length>180||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!allowedExtensions||!allowedExtensions.includes(path.extname(name).toLowerCase())) return res.status(400).json({error:'Invalid image filename or format.'});
+    if(!/^[A-Za-z0-9+/]+={0,2}$/.test(contentBase64)) return res.status(400).json({error:'The uploaded image data is invalid.'});
+    const bytes=Buffer.from(contentBase64,'base64');
+    if(!bytes.length||bytes.length>7.5*1024*1024) return res.status(400).json({error:'Image must be 7.5 MB or smaller.'});
+    const relativePath='public/images/All pictures/'+category+'/'+name;
+    const encodedPath=relativePath.split('/').map(encodeURIComponent).join('/');
+    const apiUrl='https://api.github.com/repos/'+repository+'/contents/'+encodedPath;
+    const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+    const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
+    let existingSha=null;
+    if(existing.ok) { const current=await existing.json(); existingSha=current.sha; }
+    else if(existing.status!==404) { const detail=await existing.text(); throw new Error('GitHub could not check the image file ('+existing.status+'). '+detail.slice(0,180)); }
+    const payload={message:(existingSha?'Replace':'Add')+' cafe menu image: '+name,content:bytes.toString('base64'),branch:targetBranch};
+    if(existingSha) payload.sha=existingSha;
+    const response=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.message||('GitHub image upload failed ('+response.status+').'));
+    res.json({success:true,replaced:!!existingSha,commit:result.commit&&result.commit.sha});
+  } catch(e) {
+    console.error('image upload:',e.message);
+    res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
+  }
+});
 app.get('/api/menu-images', (_req, res) => {
   try {
     const imageRoot = path.join(__dirname, 'public', 'images', 'All pictures');
