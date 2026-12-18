@@ -202,7 +202,7 @@ app.get('/api/menu-visibility/public', async (_req,res) => {
       categories:object(saved.categories),
       items:object(saved.items),
       names:object(saved.names),
-      descriptions:{...object(saved.descriptions),...object(separateDescriptions)}
+      descriptions:{...object(separateDescriptions),...object(saved.descriptions)}
     };
     res.set('Cache-Control','no-store, max-age=0, must-revalidate');
     res.json(visibility);
@@ -245,9 +245,20 @@ function safeImageCategory(value) {
 app.get('/api/admin/menu-visibility', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let visibility={categories:{},items:{},descriptions:{},names:{}};
-    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{},descriptions:parsed.descriptions||{},names:parsed.names||{}}; } catch {} }
+    const [row,descriptionRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'")
+    ]);
+    let saved={},legacyDescriptions={};
+    if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    if(descriptionRow.rowCount) { try { legacyDescriptions=JSON.parse(descriptionRow.rows[0].setting_value)||{}; } catch {} }
+    const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    const visibility={
+      categories:object(saved.categories),
+      items:object(saved.items),
+      descriptions:{...object(legacyDescriptions),...object(saved.descriptions)},
+      names:object(saved.names)
+    };
     res.set('Cache-Control','no-store');
     res.json({catalog:menuVisibilityCatalog,visibility});
   } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
