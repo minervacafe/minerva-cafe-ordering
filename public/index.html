@@ -5391,7 +5391,7 @@ body{padding-bottom:76px}
 })();
 (async function applyMenuVisibility(){
  try{
-  const response=await fetch('/api/admin/menu-visibility/public',{cache:'no-store'});
+  const response=await fetch('/api/menu-visibility/public',{cache:'no-store'});
   if(!response.ok)return;
   const settings=await response.json(),categories=settings.categories||{},items=settings.items||{};
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
@@ -5414,7 +5414,7 @@ body{padding-bottom:76px}
 <script>
 (async function applyMenuItemDescriptions(){
  try{
-  const response=await fetch('/api/admin/menu-item-descriptions/public',{cache:'no-store'});
+  const response=await fetch('/api/menu-item-descriptions/public',{cache:'no-store'});
   if(!response.ok)return;
   const data=await response.json(),descriptions=data.descriptions||{};
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
