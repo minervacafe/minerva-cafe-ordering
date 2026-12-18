@@ -94,9 +94,15 @@ app.post('/api/checkout', async (req, res) => {
     if (paymentMethod === 'cod' && orderType !== 'delivery') return res.status(400).json({ error: 'Pay on delivery is available only for delivery orders.' });
     if (paymentMethod === 'pickup' && orderType !== 'pickup') return res.status(400).json({ error: 'Pay at pickup is available only for pickup orders.' });
     const visibilityRow = await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let visibility={categories:{},items:{},names:{}};
-    if (visibilityRow.rowCount) { try { visibility=JSON.parse(visibilityRow.rows[0].setting_value)||visibility; } catch {} }
-    const names=visibility.names||{};
+    const asObject = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    let savedVisibility = {};
+    if (visibilityRow.rowCount) { try { savedVisibility=JSON.parse(visibilityRow.rows[0].setting_value)||{}; } catch {} }
+    const visibility = {
+      categories: asObject(savedVisibility.categories),
+      items: asObject(savedVisibility.items),
+      names: asObject(savedVisibility.names)
+    };
+    const names=visibility.names;
     const { items, amountPaise } = buildItems(body.items,names);
     for (const item of items) {
       const sizeMatch=item.name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
@@ -184,11 +190,20 @@ app.post('/api/payment/verify', async (req, res) => {
 });
 app.get('/api/menu-visibility/public', async (_req,res) => {
   try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let saved={};
+    const [row,descriptionRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'")
+    ]);
+    let saved={},separateDescriptions={};
     if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    if(descriptionRow.rowCount) { try { separateDescriptions=JSON.parse(descriptionRow.rows[0].setting_value)||{}; } catch {} }
     const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
-    const visibility={categories:object(saved.categories),items:object(saved.items),names:object(saved.names),descriptions:object(saved.descriptions)};
+    const visibility={
+      categories:object(saved.categories),
+      items:object(saved.items),
+      names:object(saved.names),
+      descriptions:{...object(saved.descriptions),...object(separateDescriptions)}
+    };
     res.set('Cache-Control','no-store, max-age=0, must-revalidate');
     res.json(visibility);
   } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }

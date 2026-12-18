@@ -446,9 +446,21 @@ router.put('/settings', requireOwner, async (req,res)=>{
 
 
 const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu-visibility-catalog.json'), 'utf8'));
-function readMenuVisibility() {
-  return pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'")
-    .then(r => { try { return r.rows[0] ? JSON.parse(r.rows[0].setting_value) : {categories:{},items:{}}; } catch { return {categories:{},items:{}}; } });
+const menuVisibilityObject = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+async function readMenuVisibility() {
+  const [row,descriptionRow] = await Promise.all([
+    pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'"),
+    pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'")
+  ]);
+  let saved={},separateDescriptions={};
+  if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+  if(descriptionRow.rowCount) { try { separateDescriptions=JSON.parse(descriptionRow.rows[0].setting_value)||{}; } catch {} }
+  return {
+    categories:menuVisibilityObject(saved.categories),
+    items:menuVisibilityObject(saved.items),
+    names:menuVisibilityObject(saved.names),
+    descriptions:{...menuVisibilityObject(saved.descriptions),...menuVisibilityObject(separateDescriptions)}
+  };
 }
 router.get('/menu-visibility/public', async (_req,res) => {
   try { res.set('Cache-Control','no-store'); res.json(await readMenuVisibility()); }
@@ -456,30 +468,45 @@ router.get('/menu-visibility/public', async (_req,res) => {
 });
 router.get('/menu-visibility', requireOwner, async (_req,res) => {
   try {
-    const visibility=await readMenuVisibility();
-    const descriptionsResult=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'");
-    let descriptions={}; try { descriptions=descriptionsResult.rows[0]?JSON.parse(descriptionsResult.rows[0].setting_value):{}; } catch {}
     res.set('Cache-Control','no-store');
-    res.json({catalog:menuVisibilityCatalog,visibility:{...visibility,descriptions}});
+    res.json({catalog:menuVisibilityCatalog,visibility:await readMenuVisibility()});
   } catch(e) { console.error('admin menu visibility:',e.message); res.status(500).json({error:'Could not load menu visibility.'}); }
 });
 router.put('/menu-visibility', requireOwner, async (req,res) => {
-  const categories=req.body?.categories, items=req.body?.items, descriptions=req.body?.descriptions||{};
+  const categories=req.body?.categories, items=req.body?.items;
+  const descriptions=req.body?.descriptions||{}, names=req.body?.names||{};
   const validCategories=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
   const validItems=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
-  if(!categories||typeof categories!=='object'||Array.isArray(categories)||!items||typeof items!=='object'||Array.isArray(items)||!descriptions||typeof descriptions!=='object'||Array.isArray(descriptions) ||
-     Object.entries(categories).some(([k,v])=>!validCategories.has(k)||typeof v!=='boolean') ||
-     Object.entries(items).some(([k,v])=>!validItems.has(k)||typeof v!=='boolean') ||
-     Object.entries(descriptions).some(([k,v])=>!validItems.has(k)||typeof v!=='string'||v.length>500)) {
-    return res.status(400).json({error:'The menu settings or item descriptions are invalid. Refresh and try again.'});
+  if(!categories||typeof categories!=='object'||Array.isArray(categories)||
+     !items||typeof items!=='object'||Array.isArray(items)||
+     !descriptions||typeof descriptions!=='object'||Array.isArray(descriptions)||
+     !names||typeof names!=='object'||Array.isArray(names)||
+     Object.entries(categories).some(([k,v])=>!validCategories.has(k)||typeof v!=='boolean')||
+     Object.entries(items).some(([k,v])=>!validItems.has(k)||typeof v!=='boolean')||
+     Object.entries(descriptions).some(([k,v])=>!validItems.has(k)||typeof v!=='string'||v.length>500)||
+     Object.entries(names).some(([k,v])=>!validItems.has(k)||typeof v!=='string'||v.trim().length>180)) {
+    return res.status(400).json({error:'The menu settings, item names or descriptions are invalid. Refresh and try again.'});
   }
   try {
-    const value={categories,items};
+    const cleanNames={};
+    for(const [key,value] of Object.entries(names)) {
+      const original=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(item=>item.key===key)?.name;
+      const clean=value.trim();
+      if(clean&&clean!==original)cleanNames[key]=clean;
+    }
+    const cleanDescriptions={};
+    for(const [key,value] of Object.entries(descriptions)) {
+      const clean=value.trim();
+      if(clean)cleanDescriptions[key]=clean;
+    }
+    const value={categories,items,names:cleanNames};
     await pool.query("INSERT INTO admin_settings(setting_key,setting_value) VALUES('menu_visibility',$1) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(value)]);
-    await pool.query("INSERT INTO admin_settings(setting_key,setting_value) VALUES('menu_item_descriptions',$1) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(descriptions)]);
-    res.json({ok:true,visibility:{...value,descriptions}});
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value) VALUES('menu_item_descriptions',$1) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(cleanDescriptions)]);
+    res.set('Cache-Control','no-store');
+    res.json({ok:true,visibility:{...value,descriptions:cleanDescriptions}});
   } catch(e) { console.error('save menu visibility:',e.message); res.status(500).json({error:'Could not save menu settings and descriptions.'}); }
 });
+
 router.get('/menu-item-descriptions/public', async (_req,res) => {
   try {
     const result=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'");
