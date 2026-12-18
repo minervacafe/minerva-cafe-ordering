@@ -414,7 +414,7 @@ async function checkGithubConnection(){
  indicator.style.borderColor='var(--line)';
  try{
   const data=await api('/api/admin/github-connection');
-  indicator.textContent='Connected to GitHub · '+data.repository+' · branch '+data.branch+'. Read-only access verified.';
+  indicator.textContent='Connected to GitHub · '+data.repository+' · branch '+data.branch+'. Read access verified; upload permission has not been tested.';
   indicator.style.borderColor='#4c9b67';
  }catch(error){
   indicator.textContent='GitHub connection issue: '+error.message+' Image uploads are not verified.';
