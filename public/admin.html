@@ -459,7 +459,7 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
  const button=$('#saveMenuVisibilityButton');if(!menuVisibilityDraft)return;button.disabled=true;$('#menuVisibilityStatus').textContent='Saving menu availability…';
  try{
   const data=await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(menuVisibilityDraft)});
-  menuVisibilityDraft=data.visibility;$('#menuVisibilityStatus').textContent='Menu availability saved. New customer visits and new orders will use these settings.';
+  menuVisibilityDraft=data.visibility;$('#menuVisibilityStatus').textContent='Menu settings saved. Refresh the image gallery to see the latest names and descriptions.';if($('#imageCategory').value){const keep=selectedImageName;await loadImageFiles(keep);}
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
 $('#reloadMenuVisibilityButton').textContent='Cancel';
