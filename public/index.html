@@ -5381,14 +5381,26 @@ body{padding-bottom:76px}
   const settings=settingsResponse.ok?await settingsResponse.json():{};
   const names=settings.names&&typeof settings.names==='object'?settings.names:{};
   const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-  const pastaImageAliases={
- 'penne pasta':'veg penne pasta',
- 'mac and cheese pasta':'mac n cheese plain',
- 'paneer mac and cheese pasta':'mac n cheese paneer fillet',
- 'creamy spinach pasta':'creamy spinach pasta',
- 'spaghetti aglio e olio with vegetables pasta':'spaghetti aglio e olio with vegetables'
-};
-  const imageNameMatches=(menuName,fileName)=>{const menuKey=normalize(menuName),fileKey=normalize(fileName);return menuKey===fileKey||pastaImageAliases[fileKey]===menuKey};
+  const imageNameAliases={
+   'caramel machiato':'caramel macchiato',
+   'hot and sour soup':'hot sour soup',
+   'spinach soup or palak shorbha':'spinach soup or palak shorba',
+   'corn cheese balls':'corn and cheese balls',
+   'watermelon chatpata':'water melon chatpata',
+   'oramge chatpata':'orange chatpata',
+   'caffe shakaletto':'shakatetto',
+   'iced americano':'iced ameticano',
+   'creamy iced latte':'iced latte',
+   'creamy vegan iced latte':'vegan iced latte',
+   'penne pasta':'veg penne pasta',
+   'mac and cheese pasta':'mac n cheese plain',
+   'paneer mac and cheese pasta':'mac n cheese paneer fillet',
+   'spaghetti aglio e olio with vegetables pasta':'spaghetti aglio e olio with vegetables',
+   'litchi gateaux cake':'litchi cake',
+   'siniapple cake':'siniaapple',
+   'chocolate milkshakes':'chocolate milkshake',
+   'black forest pastry':'blackforest'
+  };
   const categoryByMenu=new Map([...document.querySelectorAll('.category-item[data-category]')].map(button=>[button.getAttribute('aria-controls'),button.dataset.category]));
   document.querySelectorAll('.item-price-row:not(.icecream-size-header)').forEach(row=>{
    const label=row.querySelector('span:first-child'),menu=row.closest('.item-menu');
@@ -5397,14 +5409,43 @@ body{padding-bottom:76px}
    const original=row.dataset.menuOriginalName||label.textContent.replace(/\s+/g,' ').trim();
    const key=slug+'|'+normalize(original);
    const display=String(names[key]||original).trim();
-   const possibleNames=new Set([normalize(original),normalize(display)]);
-   const matches=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)&&[...possibleNames].some(name=>imageNameMatches(name,file.name)));
-   if(matches.length!==1)return;
+   const possibleNames=[original,display];
    const image=row.querySelector('img.item-thumb');
-   if(image){image.src=matches[0].url;image.dataset.localMenuImage='true';}
+   const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
+    let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
+    fileKey=imageNameAliases[fileKey]||fileKey;
+    let score=0;
+    for(const menuName of possibleNames){
+     const menuKey=normalize(menuName).replace(/\s+\d+\s+pcs$/,'');
+     if(!menuKey)continue;
+     if(menuKey===fileKey)score=Math.max(score,10000+menuKey.length);
+     else if(fileKey.startsWith(menuKey+' '))score=Math.max(score,5000+menuKey.length);
+     else if(menuKey.startsWith(fileKey+' '))score=Math.max(score,3000+fileKey.length);
+    }
+    return {file,score};
+   }).filter(candidate=>candidate.score>0);
+   if(!candidates.length||!image)return;
+   const bestScore=Math.max(...candidates.map(candidate=>candidate.score));
+   const best=candidates.filter(candidate=>candidate.score===bestScore).map(candidate=>candidate.file);
+   let chosen=null;
+   const currentSource=image.getAttribute('src')||image.src||'';
+   chosen=best.find(file=>currentSource.includes(file.name)||currentSource.includes(encodeURIComponent(file.name)))||null;
+   if(!chosen){
+    chosen=best.find(file=>possibleNames.some(menuName=>file.name.replace(/\.[^.]+$/,'')===String(menuName).trim()))||null;
+   }
+   if(!chosen){
+    const extensionRank=name=>({'.jpg':0,'.jpeg':1,'.png':2,'.webp':3,'.gif':4})[name.slice(name.lastIndexOf('.')).toLowerCase()]??5;
+    best.sort((a,b)=>{
+     const aNumber=/\s*\d+\.(jpe?g|png|webp|gif)$/i.test(a.name)?1:0;
+     const bNumber=/\s*\d+\.(jpe?g|png|webp|gif)$/i.test(b.name)?1:0;
+     return aNumber-bNumber||extensionRank(a.name)-extensionRank(b.name)||a.name.localeCompare(b.name);
+    });
+    chosen=best[0];
+   }
+   if(chosen){image.src=chosen.url;image.dataset.localMenuImage='true';}
   });
  }catch(error){console.warn('Local menu photos could not be loaded.',error)}
-})();
+})();;
 (async function applyMenuSettings(){
  try{
   const response=await fetch('/api/menu-visibility/public',{cache:'no-store'});if(!response.ok)return;
