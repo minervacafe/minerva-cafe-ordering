@@ -175,6 +175,24 @@ app.post('/api/payment/verify', async (req, res) => {
     return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
   }
 });
+app.get('/api/menu-visibility/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let visibility={categories:{},items:{}};
+    if(row.rowCount) { try { visibility=JSON.parse(row.rows[0].setting_value)||visibility; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({categories:visibility.categories||{},items:visibility.items||{}});
+  } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
+});
+app.get('/api/menu-item-descriptions/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let descriptions={};
+    if(row.rowCount) { try { descriptions=JSON.parse(row.rows[0].setting_value).descriptions||{}; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({descriptions});
+  } catch(e) { console.error('public menu descriptions:',e.message); res.status(503).json({error:'Menu descriptions unavailable.'}); }
+});
 app.use('/api/admin', async (_req, res, next) => {
   try {
     await ensureDb();
@@ -236,24 +254,6 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
     await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
     res.json({saved:true,visibility});
   } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
-});
-app.get('/api/admin/menu-visibility/public', async (_req,res) => {
-  try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let visibility={categories:{},items:{}};
-    if(row.rowCount) { try { visibility=JSON.parse(row.rows[0].setting_value)||visibility; } catch {} }
-    res.set('Cache-Control','no-store');
-    res.json({categories:visibility.categories||{},items:visibility.items||{}});
-  } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
-});
-app.get('/api/admin/menu-item-descriptions/public', async (_req,res) => {
-  try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let descriptions={};
-    if(row.rowCount) { try { descriptions=JSON.parse(row.rows[0].setting_value).descriptions||{}; } catch {} }
-    res.set('Cache-Control','no-store');
-    res.json({descriptions});
-  } catch(e) { console.error('public menu descriptions:',e.message); res.status(503).json({error:'Menu descriptions unavailable.'}); }
 });
 app.get('/api/admin/images/categories', (req,res) => {
   if(!requireOwner(req,res)) return;
