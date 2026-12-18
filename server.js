@@ -250,6 +250,30 @@ app.get('/api/admin/images/files', (req,res) => {
     res.set('Cache-Control','no-store'); res.json({files});
   } catch(e) { console.error('image files:',e.message); res.status(503).json({error:'Could not load menu images.'}); }
 });
+app.get('/api/admin/github-connection', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const targetBranch=process.env.GITHUB_BRANCH||'admin-dashboard-phase-1';
+  if(!token) return res.status(503).json({ok:false,error:'GITHUB_TOKEN is not configured.'});
+  if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({ok:false,error:'Repository is not the approved TEST repository.'});
+  try {
+    const response=await fetch('https://api.github.com/repos/'+repository+'/contents/public/images/All%20pictures?ref='+encodeURIComponent(targetBranch),{
+      method:'GET',
+      headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
+    });
+    if(!response.ok) {
+      const status=response.status;
+      return res.status(502).json({ok:false,error:status===401?'GitHub rejected the token.':status===403?'GitHub denied read access.':status===404?'Repository, branch, or image folder was not found or is not accessible.':'GitHub read-only check failed (HTTP '+status+').' });
+    }
+    const data=await response.json();
+    res.set('Cache-Control','no-store');
+    res.json({ok:true,repository,branch:targetBranch,checked:'public/images/All pictures',entries:Array.isArray(data)?data.length:0,message:'GitHub accepted the token for a read-only repository contents request.'});
+  } catch(e) {
+    console.error('GitHub read-only connection check:',e.message);
+    res.status(502).json({ok:false,error:'Could not reach GitHub for the read-only connection check.'});
+  }
+});
 app.post('/api/admin/images/upload', async (req,res) => {
   if(!requireOwner(req,res)) return;
   const token=process.env.GITHUB_TOKEN||'';
