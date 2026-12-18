@@ -336,14 +336,17 @@ async function loadImageFiles(keepSelectedName=''){
  try{
   const data=await api('/api/admin/images/files?category='+encodeURIComponent(category));
   if(!data.files.length){addText(root,'p','No images in this category.');return}
-  for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
+  if(!menuVisibilityCatalog)await loadMenuVisibility();
+  const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+  const galleryCategory=menuVisibilityCatalog.categories.find(c=>normalize(c.label)===normalize(category)||normalize(c.slug)===normalize(category));
+  for(const file of data.files){const item=galleryCategory?.items.find(entry=>normalize(entry.name)===normalize(file.name));const displayName=item?(menuVisibilityDraft.names[item.key]||item.name):file.name.replace(/\.[^.]+$/,'');const description=item?(menuVisibilityDraft.descriptions[item.key]||''):'';const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
    const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Select '+file.name.replace(/\\.[^.]+$/,'')+' for photo replacement';img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8;cursor:pointer';
-   card.appendChild(img);const caption=addText(card,'div',file.name.replace(/\.[^.]+$/,''));caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';
+   card.appendChild(img);const caption=addText(card,'div',displayName);caption.style.cssText='font-size:12px;font-weight:700;overflow-wrap:anywhere;margin-top:6px';if(description){const desc=addText(card,'p',description);desc.style.cssText='font-size:11px;line-height:1.35;color:var(--muted);margin:5px 0 0'};
    const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Choose this item to replace its photo';choose.style.cssText='width:100%;margin-top:8px';
    if(file.name===keepSelectedName){selectedImageName=file.name;choose.textContent='Selected — photo will be replaced';choose.style.background='#e5f2e7';}
    const selectThisImage=()=>{
     selectedImageName=file.name;$('#newImageName').value='';
-    $('#selectedImageItem').textContent='Selected menu item: '+file.name.replace(/\.[^.]+$/,'');
+    $('#selectedImageItem').textContent='Selected menu item: '+displayName;
     root.querySelectorAll('button').forEach(b=>{b.textContent='Choose this item to replace its photo';b.style.background='';});
     choose.textContent='Selected — photo will be replaced';choose.style.background='#e5f2e7';
     $('#imageStatus').textContent='Choose a replacement photo from your phone, then tap Upload image.';
@@ -408,7 +411,7 @@ async function loadMenuVisibility(){
  const root=$('#menuVisibilityList');root.replaceChildren();$('#menuVisibilityStatus').textContent='Loading menu items…';
  try{
   const data=await api('/api/admin/menu-visibility');menuVisibilityCatalog=data.catalog;
-  menuVisibilityDraft={categories:{...(data.visibility.categories||{})},items:{...(data.visibility.items||{})},descriptions:{...(data.visibility.descriptions||{})}};
+  menuVisibilityDraft={categories:{...(data.visibility.categories||{})},items:{...(data.visibility.items||{})},descriptions:{...(data.visibility.descriptions||{})},names:{...(data.visibility.names||{})}};
   for(const category of data.catalog.categories){
    const details=document.createElement('details');details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';
    const summary=document.createElement('summary');summary.style.cssText='display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none';
@@ -427,16 +430,21 @@ async function loadMenuVisibility(){
    details.appendChild(controls);
    const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px';
    for(const item of category.items){
-    const wrap=document.createElement('div');wrap.dataset.menuSearch=(item.name+' '+(category.label||category.slug)).toLowerCase();wrap.style.cssText='min-width:0;padding:5px 2px;font-size:14px';
+    const currentName=menuVisibilityDraft.names[item.key]||item.name;const wrap=document.createElement('div');wrap.dataset.menuSearch=(currentName+' '+item.name+' '+(category.label||category.slug)).toLowerCase();wrap.style.cssText='min-width:0;padding:7px 6px;font-size:14px;border-bottom:1px solid var(--line)';
     const label=document.createElement('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:0';
     const box=document.createElement('input');box.type='checkbox';box.dataset.menuItem=item.key;box.checked=menuVisibilityDraft.items[item.key]!==false;box.style.cssText='width:18px;height:18px;flex:0 0 18px;margin:1px 0 0';
     box.setAttribute('aria-label',(box.checked?'Show ':'Hide ')+item.name);
     box.addEventListener('change',()=>{menuVisibilityDraft.items[item.key]=box.checked;box.setAttribute('aria-label',(box.checked?'Hide ':'Show ')+item.name);updateCategoryVisibilityCount(category,details)});
-    label.append(box,document.createTextNode(item.name));wrap.appendChild(label);
-    const descriptionDetails=document.createElement('details');descriptionDetails.style.cssText='margin:5px 0 0 26px';
-    const descriptionSummary=document.createElement('summary');descriptionSummary.textContent='Add / edit description';descriptionSummary.style.cssText='font-size:12px;color:var(--muted);cursor:pointer';
-    const description=document.createElement('textarea');description.maxLength=500;description.rows=2;description.placeholder='Optional item details (shown on the website only when entered)';description.value=menuVisibilityDraft.descriptions[item.key]||'';description.dataset.menuDescription=item.key;description.style.cssText='width:100%;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
-    description.addEventListener('input',()=>{const value=description.value.trim();if(value)menuVisibilityDraft.descriptions[item.key]=value;else delete menuVisibilityDraft.descriptions[item.key]});
+    label.append(box,document.createTextNode(currentName));wrap.appendChild(label);
+    const nameLabel=document.createElement('label');nameLabel.style.cssText='display:block;margin:7px 0 0 26px;font-size:11px;color:var(--muted)';nameLabel.textContent='Item name';
+    const nameInput=document.createElement('input');nameInput.type='text';nameInput.maxLength=180;nameInput.value=currentName;nameInput.dataset.menuName=item.key;nameInput.style.cssText='display:block;width:100%;padding:7px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:3px';
+    nameInput.addEventListener('input',()=>{const value=nameInput.value.trim();if(value&&value!==item.name)menuVisibilityDraft.names[item.key]=value;else delete menuVisibilityDraft.names[item.key];wrap.dataset.menuSearch=(nameInput.value+' '+item.name+' '+(category.label||category.slug)).toLowerCase()});nameLabel.appendChild(nameInput);wrap.appendChild(nameLabel);
+    const savedDescription=menuVisibilityDraft.descriptions[item.key]||'';
+    const descriptionPreview=document.createElement('p');descriptionPreview.dataset.descriptionPreview=item.key;descriptionPreview.textContent=savedDescription?'Current description: '+savedDescription:'No description saved yet.';descriptionPreview.style.cssText='margin:5px 0 0 26px;font-size:12px;line-height:1.4;color:var(--muted)';wrap.appendChild(descriptionPreview);
+    const descriptionDetails=document.createElement('details');descriptionDetails.style.cssText='margin:5px 0 0 26px';descriptionDetails.open=!!savedDescription;
+    const descriptionSummary=document.createElement('summary');descriptionSummary.textContent=savedDescription?'Update description':'Add description';descriptionSummary.style.cssText='font-size:12px;color:var(--muted);cursor:pointer';
+    const description=document.createElement('textarea');description.maxLength=500;description.rows=2;description.placeholder='Optional details shown in the gallery and on the website';description.value=savedDescription;description.dataset.menuDescription=item.key;description.style.cssText='width:100%;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
+    description.addEventListener('input',()=>{const value=description.value.trim();if(value)menuVisibilityDraft.descriptions[item.key]=value;else delete menuVisibilityDraft.descriptions[item.key];descriptionPreview.textContent=value?'Current description: '+value:'No description saved yet.';descriptionSummary.textContent=value?'Update description':'Add description'});
     descriptionDetails.append(descriptionSummary,description);wrap.appendChild(descriptionDetails);list.appendChild(wrap);
    }
    details.appendChild(list);
@@ -460,7 +468,7 @@ $('#reloadMenuVisibilityButton').addEventListener('click',async()=>{
  try{
   const data=await api('/api/admin/menu-visibility');
   const saved=data.visibility||{};
-  menuVisibilityDraft={categories:{...(saved.categories||{})},items:{...(saved.items||{})},descriptions:{...(saved.descriptions||{})}};
+  menuVisibilityDraft={categories:{...(saved.categories||{})},items:{...(saved.items||{})},descriptions:{...(saved.descriptions||{})},names:{...(saved.names||{})}};
   document.querySelectorAll('#menuVisibilityList input[data-menu-category]').forEach(box=>{
    box.checked=menuVisibilityDraft.categories[box.dataset.menuCategory]!==false;
    const details=box.closest('details');if(details)updateCategoryVisibilityCount(null,details);
@@ -471,8 +479,10 @@ $('#reloadMenuVisibilityButton').addEventListener('click',async()=>{
    box.setAttribute('aria-label',(box.checked?'Hide ':'Show ')+name);
    const details=box.closest('details');if(details)updateCategoryVisibilityCount(null,details);
   });
+  document.querySelectorAll('#menuVisibilityList input[data-menu-name]').forEach(field=>{field.value=menuVisibilityDraft.names[field.dataset.menuName]||menuVisibilityCatalog.categories.flatMap(c=>c.items).find(x=>x.key===field.dataset.menuName)?.name||''});
   document.querySelectorAll('#menuVisibilityList textarea[data-menu-description]').forEach(field=>{
    field.value=menuVisibilityDraft.descriptions[field.dataset.menuDescription]||'';
+   const preview=document.querySelector('[data-description-preview="'+CSS.escape(field.dataset.menuDescription)+'"]');if(preview)preview.textContent=field.value?'Current description: '+field.value:'No description saved yet.';
   });
   $('#menuVisibilityStatus').textContent='Unsaved changes discarded. Saved settings restored.';
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}
