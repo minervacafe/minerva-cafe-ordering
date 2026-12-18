@@ -398,15 +398,27 @@ $('#uploadImageButton').addEventListener('click',async()=>{
  const name=selectedImageName||(existingMatches[0]?.dataset.imageName)||(baseName?baseName+extensions[file.type]:'');
  if(!name){$('#imageStatus').textContent='Tap an existing image to replace it, or enter the exact menu item name to add a new photo.';return}
  const selectedExt=name.slice(name.lastIndexOf('.')).toLowerCase();
- if(extensions[file.type]!==selectedExt && !(file.type==='image/jpeg'&&selectedExt==='.jpeg')){$('#imageStatus').textContent='The selected photo format must match the existing image format ('+selectedExt+').';return}
+ const targetMime={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif'}[selectedExt];
+ if(!targetMime){$('#imageStatus').textContent='The existing image format is not supported for replacement.';return}
+ const needsConversion=extensions[file.type]!==selectedExt && !(file.type==='image/jpeg'&&selectedExt==='.jpeg');
+ if(needsConversion && !((file.type==='image/jpeg'&&selectedExt==='.png')||(file.type==='image/png'&&(selectedExt==='.jpg'||selectedExt==='.jpeg')))){$('#imageStatus').textContent='For this replacement, choose the same format as the existing image, or use JPG and PNG interchangeably.';return}
  const targetName=name;
  button.disabled=true;$('#imageStatus').textContent='Preparing photo…';
  try{
-  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
+  let uploadBlob=file;
+  if(needsConversion){
+   const bitmap=await createImageBitmap(file);
+   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+   const context=canvas.getContext('2d');if(!context)throw new Error('Could not prepare the replacement photo.');
+   context.drawImage(bitmap,0,0);bitmap.close();
+   uploadBlob=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not convert the photo to the existing image format.')),targetMime));
+  }
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(uploadBlob)});
   const contentBase64=dataUrl.split(',')[1]||'';
+  if(!contentBase64)throw new Error('The selected photo could not be prepared.');
   $('#imageStatus').textContent='Uploading photo for '+targetName.replace(/\.[^.]+$/,'')+' in '+category+'…';
-  const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name,mime:file.type,contentBase64})});
-  $('#imageStatus').textContent=(result.replaced?'Successfully replaced':'Successfully added')+' the photo for '+targetName.replace(/\.[^.]+$/,'')+'. The TEST website will redeploy automatically.';
+  const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name,mime:targetMime,contentBase64})});
+  $('#imageStatus').textContent=(result.replaced?'Successfully replaced':'Successfully added')+' the photo for '+targetName.replace(/\.[^.]+$/,'')+'. The TEST website has been updated.';
   $('#imageFile').value='';$('#newImageName').value='';await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
 });
