@@ -5542,6 +5542,16 @@ body{padding-bottom:76px}
  window.addEventListener('pagehide',()=>timers.forEach(window.clearInterval),{once:true});
 })();
 </script>
+<style id="menu-hidden-state-specificity-fix">
+/* Hidden menu rows must remain hidden even when layout-specific selectors use display:grid/flex !important. */
+html body .item-price-row[hidden],
+html body .category-item[hidden],
+html body #icecreamsMenu .item-price-row[hidden],
+html body #breakfastMenu .item-price-row[hidden],
+html body #indian-main-courseMenu .item-price-row[hidden] {
+  display: none !important;
+}
+</style>
 </body>
 </html>
 
