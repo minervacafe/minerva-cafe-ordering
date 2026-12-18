@@ -147,6 +147,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 
 <section id="imagePanel" class="panel hidden" style="margin:18px 0">
 <h2>Food image management</h2>
+<p id="githubConnectionStatus" role="status" aria-live="polite" style="margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px">Checking GitHub connection to the TEST branch…</p>
 <p>Choose a category, then select an existing menu item in the image gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <label>Add a photo for an existing menu item that does not have a photo yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact existing menu item name"></label>
@@ -170,7 +171,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 const $=s=>document.querySelector(s),status=$('#status');
 async function api(url,options={}){const r=await fetch(url,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
-function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');$('#imagePanel').classList.remove('hidden');$('#menuVisibilityPanel').classList.remove('hidden');loadStaff();loadImageCategories();loadMenuVisibility()}else{$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#menuVisibilityPanel').classList.add('hidden')}loadAttendance();loadOrders()}
+function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');$('#imagePanel').classList.remove('hidden');$('#menuVisibilityPanel').classList.remove('hidden');loadStaff();loadImageCategories();checkGithubConnection();loadMenuVisibility()}else{$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#menuVisibilityPanel').classList.add('hidden')}loadAttendance();loadOrders()}
 function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
 function attendanceStatus(person){
  const value=String(person.status||'').toLowerCase().replaceAll('_','-');
@@ -406,7 +407,21 @@ async function loadImageFiles(keepSelectedName=''){
 }
 $('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#newImageName').value='';$('#selectedImageItem').textContent='No menu item selected. Choose an item from the '+selectedImageCategory+' gallery, or use Add photo for item without a photo.';loadImageFiles();});
 $('#addNewImageButton').addEventListener('click',()=>{selectedImageName='';$('#newImageName').value='';$('#selectedImageItem').textContent='Add a photo for a menu item that does not have one yet.';$('#imageGallery').querySelectorAll('button').forEach(button=>{button.textContent='Choose this item to replace its photo';button.style.background=''});$('#imageStatus').textContent='Enter the exact menu item name, choose a photo, then tap Upload image. If a matching image already exists, it will be replaced instead of duplicated.';$('#newImageName').focus();});
-$('#refreshImagesButton').addEventListener('click',loadImageCategories);
+async function checkGithubConnection(){
+ const indicator=$('#githubConnectionStatus');
+ if(!indicator)return;
+ indicator.textContent='Checking GitHub connection to TEST…';
+ indicator.style.borderColor='var(--line)';
+ try{
+  const data=await api('/api/admin/github-connection');
+  indicator.textContent='Connected to GitHub · '+data.repository+' · branch '+data.branch+'. Read-only access verified.';
+  indicator.style.borderColor='#4c9b67';
+ }catch(error){
+  indicator.textContent='GitHub connection issue: '+error.message+' Image uploads are not verified.';
+  indicator.style.borderColor='#c58b43';
+ }
+}
+$('#refreshImagesButton').addEventListener('click',()=>{loadImageCategories();checkGithubConnection()});
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
  const file=$('#imageFile').files[0],preview=$('#replacementImagePreview');
