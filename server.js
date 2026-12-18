@@ -185,10 +185,12 @@ app.post('/api/payment/verify', async (req, res) => {
 app.get('/api/menu-visibility/public', async (_req,res) => {
   try {
     const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let visibility={categories:{},items:{}};
-    if(row.rowCount) { try { visibility=JSON.parse(row.rows[0].setting_value)||visibility; } catch {} }
-    res.set('Cache-Control','no-store');
-    res.json({categories:visibility.categories||{},items:visibility.items||{},names:visibility.names||{},descriptions:visibility.descriptions||{}});
+    let saved={};
+    if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    const visibility={categories:object(saved.categories),items:object(saved.items),names:object(saved.names),descriptions:object(saved.descriptions)};
+    res.set('Cache-Control','no-store, max-age=0, must-revalidate');
+    res.json(visibility);
   } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
 });
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
