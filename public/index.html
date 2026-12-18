@@ -5381,6 +5381,14 @@ body{padding-bottom:76px}
   const settings=settingsResponse.ok?await settingsResponse.json():{};
   const names=settings.names&&typeof settings.names==='object'?settings.names:{};
   const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+  const pastaImageAliases={
+ 'penne pasta':'veg penne pasta',
+ 'mac and cheese pasta':'mac n cheese plain',
+ 'paneer mac and cheese pasta':'mac n cheese paneer fillet',
+ 'creamy spinach pasta':'creamy spinach pasta',
+ 'spaghetti aglio e olio with vegetables pasta':'spaghetti aglio e olio with vegetables'
+};
+  const imageNameMatches=(menuName,fileName)=>{const menuKey=normalize(menuName),fileKey=normalize(fileName);return menuKey===fileKey||pastaImageAliases[fileKey]===menuKey};
   const categoryByMenu=new Map([...document.querySelectorAll('.category-item[data-category]')].map(button=>[button.getAttribute('aria-controls'),button.dataset.category]));
   document.querySelectorAll('.item-price-row:not(.icecream-size-header)').forEach(row=>{
    const label=row.querySelector('span:first-child'),menu=row.closest('.item-menu');
@@ -5390,7 +5398,7 @@ body{padding-bottom:76px}
    const key=slug+'|'+normalize(original);
    const display=String(names[key]||original).trim();
    const possibleNames=new Set([normalize(original),normalize(display)]);
-   const matches=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)&&possibleNames.has(normalize(file.name)));
+   const matches=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)&&[...possibleNames].some(name=>imageNameMatches(name,file.name)));
    if(matches.length!==1)return;
    const image=row.querySelector('img.item-thumb');
    if(image){image.src=matches[0].url;image.dataset.localMenuImage='true';}
