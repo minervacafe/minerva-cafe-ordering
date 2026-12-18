@@ -472,7 +472,12 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
  const button=$('#saveMenuVisibilityButton');if(!menuVisibilityDraft)return;button.disabled=true;$('#menuVisibilityStatus').textContent='Saving menu availability…';
  try{
   const data=await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(menuVisibilityDraft)});
-  menuVisibilityDraft=normalizeMenuVisibilityDraft(data.visibility);setMenuVisibilityDirty(false);$('#menuVisibilityStatus').textContent='Menu settings saved. The TEST menu will show the saved changes when refreshed.';if($('#imageCategory').value){const keep=selectedImageName;await loadImageFiles(keep);}
+  const saved=await api('/api/admin/menu-visibility');
+  const persisted=normalizeMenuVisibilityDraft(saved.visibility);
+  if(JSON.stringify(persisted)!==JSON.stringify(normalizeMenuVisibilityDraft(data.visibility)))throw new Error('The server did not confirm all menu changes. Please try Save changes again.');
+  menuVisibilityDraft=persisted;setMenuVisibilityDirty(false);
+  $('#menuVisibilityStatus').textContent='Saved and verified on the server. Refresh the TEST website to see the updated menu.';
+  if($('#imageCategory').value){const keep=selectedImageName;await loadImageFiles(keep);}
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
 $('#reloadMenuVisibilityButton').textContent='Cancel';
