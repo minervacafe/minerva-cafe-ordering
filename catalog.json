@@ -1,0 +1,3464 @@
+[
+  {
+    "id": "thatte-idli-10000",
+    "name": "Thatte Idli",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "button-idli-10000",
+    "name": "Button Idli",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "button-idli-sambar-12000",
+    "name": "Button Idli Sambar",
+    "pricePaise": 12000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "button-vada-11000",
+    "name": "Button Vada",
+    "pricePaise": 11000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "button-vada-sambar-13000",
+    "name": "Button Vada Sambar",
+    "pricePaise": 13000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "button-idli-vada-sambar-14000",
+    "name": "Button Idli Vada Sambar",
+    "pricePaise": 14000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "puri-aloo-curry-14900",
+    "name": "Puri Aloo Curry",
+    "pricePaise": 14900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-cafe-special-plain-steam-dosa-14900",
+    "name": "Minerva Cafe special plain steam dosa",
+    "pricePaise": 14900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-cafe-onion-steam-dosa-14900",
+    "name": "Minerva Cafe onion steam dosa",
+    "pricePaise": 14900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-cafe-karam-steam-dosa-14900",
+    "name": "Minerva Cafe karam steam dosa",
+    "pricePaise": 14900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brown-rice-plain-dosa-13900",
+    "name": "Brown rice plain dosa",
+    "pricePaise": 13900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brown-rice-onion-dosa-15900",
+    "name": "Brown rice onion dosa",
+    "pricePaise": 15900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brown-rice-karam-dosa-15900",
+    "name": "Brown rice karam dosa",
+    "pricePaise": 15900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brown-rice-masala-dosa-15900",
+    "name": "Brown rice masala dosa",
+    "pricePaise": 15900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "onion-pesatattu-16900",
+    "name": "Onion pesatattu",
+    "pricePaise": 16900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fresh-lime-soda-17000",
+    "name": "Fresh lime soda",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "masala-soda-20000",
+    "name": "Masala soda",
+    "pricePaise": 20000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pina-colada-24000",
+    "name": "Pina colada",
+    "pricePaise": 24000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cranberry-colada-24000",
+    "name": "Cranberry colada",
+    "pricePaise": 24000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blue-lagoon-24000",
+    "name": "Blue lagoon",
+    "pricePaise": 24000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "virginia-mojito-25000",
+    "name": "Virginia mojito",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "passion-fruit-mojito-25000",
+    "name": "Passion fruit mojito",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "orange-chatpata-25000",
+    "name": "Orange chatpata",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mango-chatpata-25000",
+    "name": "Mango chatpata",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "anar-chatpata-25000",
+    "name": "Anar chatpata",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "water-melon-chatpata-25000",
+    "name": "Water melon chatpata",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chilli-guava-25000",
+    "name": "Chilli guava",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "strawberry-milkshake-25000",
+    "name": "Strawberry milkshake",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-milkshake-25000",
+    "name": "Chocolate milkshake",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "banana-milkshake-28000",
+    "name": "Banana milkshake",
+    "pricePaise": 28000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "oreo-milkshake-28000",
+    "name": "Oreo milkshake",
+    "pricePaise": 28000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "nutella-milkshake-28000",
+    "name": "Nutella milkshake",
+    "pricePaise": 28000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ferrero-rocher-milkshake-30000",
+    "name": "Ferrero Rocher Milkshake",
+    "pricePaise": 30000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sabudana-vada-2-pcs-8000",
+    "name": "Sabudana vada (2 pcs)",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "onion-samosettes-6-pcs-18000",
+    "name": "Onion samosettes (6 pcs)",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "corn-samosettes-6-pcs-18000",
+    "name": "Corn samosettes (6 pcs)",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "french-fries-26000",
+    "name": "French fries",
+    "pricePaise": 26000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "onion-rings-29000",
+    "name": "Onion rings",
+    "pricePaise": 29000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "peri-peri-fries-29000",
+    "name": "Peri Peri fries",
+    "pricePaise": 29000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "beetroot-nuggets-35000",
+    "name": "Beetroot nuggets",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "malai-paneer-roll-35000",
+    "name": "Malai paneer roll",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spring-roll-35000",
+    "name": "Spring roll",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "croquettes-35000",
+    "name": "Croquettes",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "corn-and-cheese-balls-35000",
+    "name": "Corn and cheese balls",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "crispy-corn-kernels-35000",
+    "name": "Crispy corn kernels",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-poppers-35000",
+    "name": "Paneer poppers",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "jalapeno-cheese-poppers-35000",
+    "name": "Jalapeno cheese poppers",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-manchow-soup-10000",
+    "name": "Veg Manchow Soup",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sweet-corn-vegetable-soup-12000",
+    "name": "Sweet Corn Vegetable Soup",
+    "pricePaise": 12000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "lemon-coriander-soup-12000",
+    "name": "Lemon & Coriander Soup",
+    "pricePaise": 12000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "hot-sour-soup-13000",
+    "name": "Hot & Sour Soup",
+    "pricePaise": 13000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-clear-soup-13000",
+    "name": "Veg Clear Soup",
+    "pricePaise": 13000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cream-of-tomato-soup-14500",
+    "name": "Cream of Tomato Soup",
+    "pricePaise": 14500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spinach-soup-or-palak-shorba-16000",
+    "name": "Spinach Soup or Palak Shorba",
+    "pricePaise": 16000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mixed-vegetable-soup-16000",
+    "name": "Mixed Vegetable Soup",
+    "pricePaise": 16000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mulligatawny-soup-18000",
+    "name": "Mulligatawny Soup",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "drumstick-soup-18000",
+    "name": "Drumstick Soup",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-manchow-soup-21000",
+    "name": "Veg Manchow Soup",
+    "pricePaise": 21000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-cantonese-soup-21000",
+    "name": "Veg Cantonese Soup",
+    "pricePaise": 21000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "crispy-vegetable-41500",
+    "name": "Crispy Vegetable",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-manchurian-41500",
+    "name": "Veg Manchurian",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-spring-roll-41500",
+    "name": "Veg Spring Roll",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "gobi-manchurian-41500",
+    "name": "Gobi Manchurian",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-special-spring-roll-41500",
+    "name": "Minerva Special Spring Roll",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "crispy-manchurian-41500",
+    "name": "Crispy Manchurian",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mushroom-manchurian-41500",
+    "name": "Mushroom Manchurian",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "diced-paneer-red-pepper-41500",
+    "name": "Diced Paneer Red Pepper",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "baby-corn-manchurian-41500",
+    "name": "Baby Corn Manchurian",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "crispy-baby-corn-41500",
+    "name": "Crispy Baby Corn",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "crispy-corn-41500",
+    "name": "Crispy Corn",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chilli-paneer-41500",
+    "name": "Chilli Paneer",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-gobi-aloo-65-41500",
+    "name": "Paneer/Gobi/Aloo 65",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-majestic-41500",
+    "name": "Paneer Majestic",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-gold-coin-41500",
+    "name": "Veg Gold Coin",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-chow-with-cashew-39500",
+    "name": "Veg Chow with Cashew",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-chow-with-almond-39500",
+    "name": "Veg Chow with Almond",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-schezwan-41500",
+    "name": "Veg Schezwan",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veggies-in-hot-garlic-sauce-41500",
+    "name": "Veggies in Hot Garlic Sauce",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-fried-rice-36000",
+    "name": "Veg Fried Rice",
+    "pricePaise": 36000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "corn-fried-rice-38000",
+    "name": "Corn Fried Rice",
+    "pricePaise": 38000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "baby-corn-capsicum-fried-rice-38500",
+    "name": "Baby Corn & Capsicum Fried Rice",
+    "pricePaise": 38500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-noodles-39000",
+    "name": "Veg Noodles",
+    "pricePaise": 39000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-soft-noodles-39000",
+    "name": "Veg Soft Noodles",
+    "pricePaise": 39000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "american-chopsy-45000",
+    "name": "American Chopsy",
+    "pricePaise": 45000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chinese-chopsy-45000",
+    "name": "Chinese Chopsy",
+    "pricePaise": 45000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chilli-garlic-noodles-fried-rice-38000",
+    "name": "Chilli Garlic Noodles/Fried Rice",
+    "pricePaise": 38000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-schezwan-noodles-fried-rice-38000",
+    "name": "Veg Schezwan Noodles/Fried Rice",
+    "pricePaise": 38000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dal-fry-36500",
+    "name": "Dal Fry",
+    "pricePaise": 36500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "palak-dal-36500",
+    "name": "Palak Dal",
+    "pricePaise": 36500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dal-makhani-36500",
+    "name": "Dal Makhani",
+    "pricePaise": 36500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dal-tadka-39500",
+    "name": "Dal Tadka",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "plain-palak-39500",
+    "name": "Plain Palak",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "aloo-mutter-39500",
+    "name": "Aloo Mutter",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-jalfrezi-39500",
+    "name": "Veg Jalfrezi",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "aloo-gobi-39500",
+    "name": "Aloo Gobi",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "gobi-mutter-39500",
+    "name": "Gobi Mutter",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-peas-masala-39500",
+    "name": "Green Peas Masala",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "aloo-jeera-39500",
+    "name": "Aloo Jeera",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "aloo-palak-39500",
+    "name": "Aloo Palak",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mixed-veg-curry-41500",
+    "name": "Mixed Veg Curry",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-kofta-curry-41500",
+    "name": "Veg Kofta Curry",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-kolhapuri-41500",
+    "name": "Veg Kolhapuri",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "palak-paneer-41500",
+    "name": "Palak Paneer",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "capsicum-masala-41500",
+    "name": "Capsicum Masala",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mutter-paneer-41500",
+    "name": "Mutter Paneer",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kadai-vegetable-41500",
+    "name": "Kadai Vegetable",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "baby-corn-masala-41500",
+    "name": "Baby Corn Masala",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-butter-masala-41500",
+    "name": "Paneer Butter Masala",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kadai-paneer-41500",
+    "name": "Kadai Paneer",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-shahi-kurma-41500",
+    "name": "Paneer Shahi Kurma",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "malai-kofta-41500",
+    "name": "Malai Kofta",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stuffed-tomato-41500",
+    "name": "Stuffed Tomato",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stuffed-capsicum-41500",
+    "name": "Stuffed Capsicum",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-tikka-masala-41500",
+    "name": "Paneer Tikka Masala",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mushroom-masala-41500",
+    "name": "Mushroom Masala",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "adrak-vegetable-41500",
+    "name": "Adrak Vegetable",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-chettinad-41500",
+    "name": "Veg Chettinad",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-chatpat-41500",
+    "name": "Veg Chatpat",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-subji-rogan-josh-41500",
+    "name": "Paneer Subji Rogan Josh",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "methi-chaman-hariyali-41500",
+    "name": "Methi Chaman Hariyali",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "nilgiri-vegetable-41500",
+    "name": "Nilgiri Vegetable",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-do-pyaza-41500",
+    "name": "Veg Do Pyaza",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sabji-bahar-41500",
+    "name": "Sabji Bahar",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dum-aloo-41500",
+    "name": "Dum Aloo",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dum-gobi-41500",
+    "name": "Dum Gobi",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kaju-masala-41500",
+    "name": "Kaju Masala",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "makki-matar-pasand-41500",
+    "name": "Makki Matar Pasand",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "corn-palak-41500",
+    "name": "Corn Palak",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "south-indian-thali-12-pm-to-3-pm-39500",
+    "name": "South Indian Thali (12 PM to 3 PM)",
+    "pricePaise": 39500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-shahi-korma-41500",
+    "name": "Paneer Shahi Korma",
+    "pricePaise": 41500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "roti-8500",
+    "name": "Roti",
+    "pricePaise": 8500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "naan-9000",
+    "name": "Naan",
+    "pricePaise": 9000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pulka-7500",
+    "name": "Pulka",
+    "pricePaise": 7500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "rumali-roti-13500",
+    "name": "Rumali roti",
+    "pricePaise": 13500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butter-rumali-roti-15000",
+    "name": "Butter rumali roti",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butter-naan-10000",
+    "name": "Butter naan",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "garlic-naan-11000",
+    "name": "Garlic naan",
+    "pricePaise": 11000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paratha-9000",
+    "name": "Paratha",
+    "pricePaise": 9000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kulcha-11500",
+    "name": "Kulcha",
+    "pricePaise": 11500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stuffed-kulcha-14000",
+    "name": "Stuffed kulcha",
+    "pricePaise": 14000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "onion-kulcha-14500",
+    "name": "Onion kulcha",
+    "pricePaise": 14500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-kulcha-14500",
+    "name": "Paneer kulcha",
+    "pricePaise": 14500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stuffed-paratha-13500",
+    "name": "Stuffed paratha",
+    "pricePaise": 13500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pudina-paratha-14500",
+    "name": "Pudina paratha",
+    "pricePaise": 14500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-biryani-39900",
+    "name": "Veg biryani",
+    "pricePaise": 39900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "peas-pulao-38000",
+    "name": "Peas pulao",
+    "pricePaise": 38000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "jeera-rice-33000",
+    "name": "Jeera rice",
+    "pricePaise": 33000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "curd-rice-27500",
+    "name": "Curd rice",
+    "pricePaise": 27500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-salad-8500",
+    "name": "Green salad",
+    "pricePaise": 8500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mix-raitha-9500",
+    "name": "Mix raitha",
+    "pricePaise": 9500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "roasted-papad-8000",
+    "name": "Roasted papad",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "masala-papad-8000",
+    "name": "Masala papad",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "gulab-jamun-14500",
+    "name": "Gulab jamun",
+    "pricePaise": 14500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "gulab-jamun-with-icecream-22500",
+    "name": "Gulab jamun with icecream",
+    "pricePaise": 22500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-penne-pasta-26000",
+    "name": "Veg Penne Pasta",
+    "pricePaise": 26000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mac-n-cheese-plain-32000",
+    "name": "Mac n Cheese (Plain)",
+    "pricePaise": 32000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mac-n-cheese-paneer-fillet-38000",
+    "name": "Mac n Cheese (Paneer Fillet)",
+    "pricePaise": 38000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "creamy-spinach-pasta-26000",
+    "name": "Creamy Spinach Pasta",
+    "pricePaise": 26000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spaghetti-aglio-e-olio-with-vegetables-23000",
+    "name": "Spaghetti Aglio e Olio with Vegetables",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "apricot-fusion-23000",
+    "name": "Apricot fusion",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "rasmalai-fusion-23000",
+    "name": "Rasmalai fusion",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "gulab-jamun-fusion-23000",
+    "name": "Gulab jamun fusion",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kunafa-cheese-cake-23000",
+    "name": "Kunafa cheese cake",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "belgian-chocolate-brownie-12000",
+    "name": "Belgian chocolate brownie",
+    "pricePaise": 12000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-donut-12000",
+    "name": "Chocolate donut",
+    "pricePaise": 12000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blueberry-cold-cheese-cake-17000",
+    "name": "Blueberry cold cheese cake",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "biscoff-baked-cheesecake-19000",
+    "name": "Biscoff baked cheesecake",
+    "pricePaise": 19000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dubai-chocolate-pistachio-opera-19000",
+    "name": "Dubai chocolate pistachio opera",
+    "pricePaise": 19000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brownie-with-icecream-and-chocolate-32200",
+    "name": "Brownie with icecream and chocolate",
+    "pricePaise": 32200,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "carrot-cake-32900",
+    "name": "Carrot cake",
+    "pricePaise": 32900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "banana-bread-16900",
+    "name": "Banana bread",
+    "pricePaise": 16900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pineapple-6000",
+    "name": "Pineapple",
+    "pricePaise": 6000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butterscotch-6000",
+    "name": "Butterscotch",
+    "pricePaise": 6000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "red-velvet-7000",
+    "name": "Red velvet",
+    "pricePaise": 7000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "rasmalai-7500",
+    "name": "Rasmalai",
+    "pricePaise": 7500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blackforest-8000",
+    "name": "Blackforest",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "tiramisu-8000",
+    "name": "Tiramisu",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-8000",
+    "name": "Chocolate",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "death-by-chocolate-8000",
+    "name": "Death by chocolate",
+    "pricePaise": 8000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pineapple-50000",
+    "name": "Pineapple",
+    "pricePaise": 50000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butterscotch-50000",
+    "name": "Butterscotch",
+    "pricePaise": 50000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "strawberry-60000",
+    "name": "Strawberry",
+    "pricePaise": 60000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blackforest-60000",
+    "name": "Blackforest",
+    "pricePaise": 60000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-70000",
+    "name": "Chocolate",
+    "pricePaise": 70000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blueberry-90000",
+    "name": "Blueberry",
+    "pricePaise": 90000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fresh-fruit-80000",
+    "name": "Fresh fruit",
+    "pricePaise": 80000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "italian-chocolate-100000",
+    "name": "Italian chocolate",
+    "pricePaise": 100000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-truffle-100000",
+    "name": "Chocolate truffle",
+    "pricePaise": 100000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "hot-chocolate-85000",
+    "name": "Hot chocolate",
+    "pricePaise": 85000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "photo-cake-80000",
+    "name": "Photo cake",
+    "pricePaise": 80000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "apple-cake-70000",
+    "name": "Apple cake",
+    "pricePaise": 70000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "litchi-cake-80000",
+    "name": "Litchi cake",
+    "pricePaise": 80000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "siniaapple-80000",
+    "name": "Siniaapple",
+    "pricePaise": 80000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "black-current-90000",
+    "name": "black current",
+    "pricePaise": 90000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-blueberry-100000",
+    "name": "Choco blueberry",
+    "pricePaise": 100000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-strawberry-90000",
+    "name": "Choco strawberry",
+    "pricePaise": 90000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-almond-120000",
+    "name": "Choco almond",
+    "pricePaise": 120000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-fresh-fruit-90000",
+    "name": "Chocolate fresh fruit",
+    "pricePaise": 90000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-chips-100000",
+    "name": "Chocolate chips",
+    "pricePaise": 100000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "designer-chocolate-cake-with-gold-gel-100000",
+    "name": "Designer chocolate cake with gold gel",
+    "pricePaise": 100000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blackforest-65000",
+    "name": "Blackforest",
+    "pricePaise": 65000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "strawberry-67500",
+    "name": "Strawberry",
+    "pricePaise": 67500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butterscotch-69500",
+    "name": "Butterscotch",
+    "pricePaise": 69500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-truffle-58500",
+    "name": "Chocolate truffle",
+    "pricePaise": 58500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blueberry-68500",
+    "name": "Blueberry",
+    "pricePaise": 68500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "darkforest-79900",
+    "name": "Darkforest",
+    "pricePaise": 79900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocorich-75000",
+    "name": "Chocorich",
+    "pricePaise": 75000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "whiteforest-76500",
+    "name": "Whiteforest",
+    "pricePaise": 76500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "rasmalai-blast-90000",
+    "name": "Rasmalai blast",
+    "pricePaise": 90000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ferrero-rocher-80000",
+    "name": "Ferrero rocher",
+    "pricePaise": 80000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kitkat-78500",
+    "name": "Kitkat",
+    "pricePaise": 78500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "oreo-97900",
+    "name": "Oreo",
+    "pricePaise": 97900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-tea-15000",
+    "name": "Minerva Tea",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-special-tea-18000",
+    "name": "Minerva Special Tea",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-special-black-tea-15000",
+    "name": "Minerva Special Black Tea",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "lemon-tea-15000",
+    "name": "Lemon Tea",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "lemon-tea-with-honey-17000",
+    "name": "Lemon Tea with Honey",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kahwa-tea-17000",
+    "name": "Kahwa Tea",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "orange-pekoe-17000",
+    "name": "Orange Pekoe",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "jaggery-tea-18000",
+    "name": "Jaggery Tea",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ginger-tea-18000",
+    "name": "Ginger Tea",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-tea-17000",
+    "name": "Green Tea",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-tea-with-honey-18000",
+    "name": "Green Tea with Honey",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-lemon-tea-17000",
+    "name": "Green Lemon Tea",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-lemon-tea-with-honey-17000",
+    "name": "Green Lemon Tea with Honey",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kesar-tea-17000",
+    "name": "Kesar Tea",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "bubble-tea-15000",
+    "name": "Bubble Tea",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "masala-tea-18000",
+    "name": "Masala Tea",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "small-kettle-with-tea-serves-four-65000",
+    "name": "Small Kettle with Tea (serves four)",
+    "pricePaise": 65000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "large-kettle-with-tea-serves-7-111000",
+    "name": "Large Kettle with Tea (serves 7)",
+    "pricePaise": 111000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-cafe-special-coffee-22000",
+    "name": "Minerva Cafe Special Coffee",
+    "pricePaise": 22000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "espresso-20000",
+    "name": "Espresso",
+    "pricePaise": 20000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cafe-americano-20000",
+    "name": "Cafe Americano",
+    "pricePaise": 20000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cafe-latte-23000",
+    "name": "Cafe Latte",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cappuccino-23000",
+    "name": "Cappuccino",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cafe-mocha-24000",
+    "name": "Cafe Mocha",
+    "pricePaise": 24000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cinnamon-latte-18500",
+    "name": "Cinnamon Latte",
+    "pricePaise": 18500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "caramel-macchiato-19000",
+    "name": "Caramel Macchiato",
+    "pricePaise": 19000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "hazelnut-latte-19000",
+    "name": "Hazelnut Latte",
+    "pricePaise": 19000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brownie-mocha-21000",
+    "name": "Brownie Mocha",
+    "pricePaise": 21000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "iced-ameticano-20900",
+    "name": "Iced Ameticano",
+    "pricePaise": 20900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "iced-mocha-26900",
+    "name": "Iced Mocha",
+    "pricePaise": 26900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "iced-latte-23900",
+    "name": "Iced Latte",
+    "pricePaise": 23900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "shakatetto-27900",
+    "name": "Shakatetto",
+    "pricePaise": 27900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vegan-latte-25900",
+    "name": "Vegan Latte",
+    "pricePaise": 25900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vegan-iced-latte-25900",
+    "name": "Vegan Iced Latte",
+    "pricePaise": 25900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "espresso-double-shot-18000",
+    "name": "Espresso Double Shot",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "black-coffee-14000",
+    "name": "Black Coffee",
+    "pricePaise": 14000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "irish-coffee-18000",
+    "name": "Irish Coffee",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "iced-lemon-tea-23000",
+    "name": "Iced Lemon Tea",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "peach-iced-tea-23000",
+    "name": "Peach Iced Tea",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "passion-fruit-iced-tea-23000",
+    "name": "Passion Fruit Iced Tea",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "strawberry-iced-tea-23000",
+    "name": "Strawberry Iced Tea",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "classic-cold-coffee-28000",
+    "name": "Classic Cold Coffee",
+    "pricePaise": 28000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "guava-coffee-29900",
+    "name": "Guava Coffee",
+    "pricePaise": 29900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "espresso-tonic-29900",
+    "name": "Espresso Tonic",
+    "pricePaise": 29900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "espresso-sunrise-29900",
+    "name": "Espresso Sunrise",
+    "pricePaise": 29900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "roast-special-frappe-29900",
+    "name": "Roast Special Frappe",
+    "pricePaise": 29900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "biscoff-coffee-brunch-frappe-29900",
+    "name": "Biscoff Coffee Brunch Frappe",
+    "pricePaise": 29900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brownie-blast-frappe-29900",
+    "name": "Brownie Blast Frappe",
+    "pricePaise": 29900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "coffee-rocher-frappe-30900",
+    "name": "Coffee Rocher Frappe",
+    "pricePaise": 30900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "icecream-blend-coffee-28800",
+    "name": "Icecream Blend Coffee",
+    "pricePaise": 28800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolate-blend-coffee-30800",
+    "name": "Chocolate Blend Coffee",
+    "pricePaise": 30800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brownie-blend-coffee-32800",
+    "name": "Brownie Blend Coffee",
+    "pricePaise": 32800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "peanut-butter-blend-coffee-31800",
+    "name": "Peanut Butter Blend Coffee",
+    "pricePaise": 31800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "nutella-blend-coffee-37800",
+    "name": "Nutella Blend Coffee",
+    "pricePaise": 37800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cookie-blend-coffee-30800",
+    "name": "Cookie Blend Coffee",
+    "pricePaise": 30800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dark-chocolate-cake-blend-coffee-40500",
+    "name": "Dark Chocolate Cake Blend Coffee",
+    "pricePaise": 40500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "oreo-blend-coffee-32800",
+    "name": "Oreo Blend Coffee",
+    "pricePaise": 32800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-kunafa-frappuccino-34500",
+    "name": "Choco kunafa frappuccino",
+    "pricePaise": 34500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-kunafa-creme-frappuccino-34500",
+    "name": "Choco kunafa creme frappuccino",
+    "pricePaise": 34500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "white-mocha-frappuccino-21000",
+    "name": "White mocha frappuccino",
+    "pricePaise": 21000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "caramel-java-chip-frappuccino-23500",
+    "name": "Caramel java chip frappuccino",
+    "pricePaise": 23500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "double-chocolate-chip-frappuccino-22500",
+    "name": "Double chocolate chip frappuccino",
+    "pricePaise": 22500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "green-tea-creme-frappuccino-22000",
+    "name": "Green tea creme frappuccino",
+    "pricePaise": 22000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "tiramisu-frappuccino-36000",
+    "name": "Tiramisu frappuccino",
+    "pricePaise": 36000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "espresso-frappuccino-38500",
+    "name": "Espresso frappuccino",
+    "pricePaise": 38500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "caramel-frappuccino-37500",
+    "name": "Caramel frappuccino",
+    "pricePaise": 37500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "strawberry-and-cream-frappuccino-38500",
+    "name": "Strawberry and cream frappuccino",
+    "pricePaise": 38500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "coffee-frappuccino-34500",
+    "name": "Coffee frappuccino",
+    "pricePaise": 34500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mocha-frappuccino-31000",
+    "name": "Mocha frappuccino",
+    "pricePaise": 31000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "java-chip-frappuccino-37000",
+    "name": "Java chip frappuccino",
+    "pricePaise": 37000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "oreo-nutella-frappuccino-38000",
+    "name": "Oreo Nutella frappuccino",
+    "pricePaise": 38000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vanilla-creme-frappuccino-38500",
+    "name": "Vanilla creme frappuccino",
+    "pricePaise": 38500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cold-coffee-frappuccino-28500",
+    "name": "Cold coffee frappuccino",
+    "pricePaise": 28500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kitkat-frappuccino-37500",
+    "name": "Kitkat frappuccino",
+    "pricePaise": 37500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "salt-biscuits-1-pc-800",
+    "name": "Salt Biscuits (1 pc)",
+    "pricePaise": 800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "100-atta-biscuits-1-pc-1000",
+    "name": "100% Atta Biscuits (1 pc)",
+    "pricePaise": 1000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "coconut-biscuits-1-pc-1000",
+    "name": "Coconut Biscuits (1 pc)",
+    "pricePaise": 1000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocochiip-osmania-biscuits-1-pc-1600",
+    "name": "Chocochiip Osmania Biscuits (1 pc)",
+    "pricePaise": 1600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ragi-biscuits-1-pc-1600",
+    "name": "Ragi Biscuits (1 pc)",
+    "pricePaise": 1600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "multigrain-cookies-1-pc-1800",
+    "name": "Multigrain Cookies (1 pc)",
+    "pricePaise": 1800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "palmiers-1-pc-2000",
+    "name": "Palmiers (1 pc)",
+    "pricePaise": 2000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "oatmeal-cookies-1-pc-2000",
+    "name": "Oatmeal Cookies (1 pc)",
+    "pricePaise": 2000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "maska-bun-10000",
+    "name": "Maska Bun",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "khara-bun-10000",
+    "name": "Khara Bun",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vada-pav-10000",
+    "name": "Vada Pav",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butter-almond-cookies-1pc-2000",
+    "name": "Butter almond cookies (1pc)",
+    "pricePaise": 2000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dry-fruit-biscuits-1pc-2000",
+    "name": "Dry fruit biscuits (1pc)",
+    "pricePaise": 2000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-biscuits-1pc-1800",
+    "name": "Fruit biscuits (1pc)",
+    "pricePaise": 1800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "melting-moments-1pc-2000",
+    "name": "Melting moments (1pc)",
+    "pricePaise": 2000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "masala-kulcha-sandwich-13000",
+    "name": "Masala Kulcha Sandwich",
+    "pricePaise": 13000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cheese-garlic-sandwich-17000",
+    "name": "Cheese Garlic Sandwich",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mint-and-veg-sandwich-17000",
+    "name": "Mint and Veg Sandwich",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spicy-paneer-sandwich-21000",
+    "name": "Spicy Paneer Sandwich",
+    "pricePaise": 21000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "biscoff-toffee-creame-35900",
+    "name": "Biscoff toffee creame",
+    "pricePaise": 35900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "corn-and-cheese-sandwich-31000",
+    "name": "Corn and Cheese Sandwich",
+    "pricePaise": 31000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-grill-sandwich-31000",
+    "name": "Veg Grill Sandwich",
+    "pricePaise": 31000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-tikka-sandwich-32000",
+    "name": "Paneer Tikka Sandwich",
+    "pricePaise": 32000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-hyderabadi-sandwich-35000",
+    "name": "Paneer Hyderabadi Sandwich",
+    "pricePaise": 35000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "club-sandwich-39000",
+    "name": "Club Sandwich",
+    "pricePaise": 39000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "caprese-italiano-croissant-24000",
+    "name": "Caprese italiano croissant",
+    "pricePaise": 24000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "peppy-paneer-croissant-24000",
+    "name": "Peppy paneer croissant",
+    "pricePaise": 24000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butter-croissant-10000",
+    "name": "Butter croissant",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "belgium-chocolate-croissant-15000",
+    "name": "Belgium chocolate croissant",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "rich-almond-croissant-15000",
+    "name": "Rich almond croissant",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pista-baklava-croissant-15000",
+    "name": "Pista baklava croissant",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pineapple-18000",
+    "name": "Pineapple",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "watermelon-18000",
+    "name": "Watermelon",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "carrot-20000",
+    "name": "Carrot",
+    "pricePaise": 20000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "apple-20000",
+    "name": "Apple",
+    "pricePaise": 20000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "abc-23000",
+    "name": "ABC",
+    "pricePaise": 23000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vegetable-puff-5000",
+    "name": "Vegetable puff",
+    "pricePaise": 5000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-puff-6000",
+    "name": "Paneer puff",
+    "pricePaise": 6000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spinach-and-corn-puff-6000",
+    "name": "Spinach and corn puff",
+    "pricePaise": 6000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-cheese-puff-6000",
+    "name": "Veg cheese puff",
+    "pricePaise": 6000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "aloo-samosa-2-pcs-10000",
+    "name": "Aloo samosa (2 pcs)",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-lukhmi-6000",
+    "name": "Veg lukhmi",
+    "pricePaise": 6000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cheese-garlic-bread-18000",
+    "name": "Cheese garlic bread",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-roll-22000",
+    "name": "Paneer roll",
+    "pricePaise": 22000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "caesar-salad-25000",
+    "name": "Caesar salad",
+    "pricePaise": 25000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "hummus-bowl-salad-27500",
+    "name": "Hummus bowl salad",
+    "pricePaise": 27500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "apple-orange-carpachio-salad-28000",
+    "name": "Apple Orange Carpachio salad",
+    "pricePaise": 28000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pumpkin-quinoa-avoocado-salad-28500",
+    "name": "Pumpkin quinoa avoocado salad",
+    "pricePaise": 28500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "overloaded-veggies-pizza-42500",
+    "name": "Overloaded veggies pizza",
+    "pricePaise": 42500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mexican-mango-habanero-22900",
+    "name": "Mexican mango habanero",
+    "pricePaise": 22900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "american-nashville-19900",
+    "name": "American Nashville",
+    "pricePaise": 19900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "korean-red-chilli-24900",
+    "name": "Korean red chilli",
+    "pricePaise": 24900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "japanese-wasabi-24900",
+    "name": "Japanese wasabi",
+    "pricePaise": 24900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fiery-schezwan-veggie-32900",
+    "name": "Fiery schezwan veggie",
+    "pricePaise": 32900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-makhani-masala-35900",
+    "name": "Paneer makhani masala",
+    "pricePaise": 35900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "smoky-bbq-veggie-32900",
+    "name": "Smoky BBQ veggie",
+    "pricePaise": 32900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ultimate-veggie-pizza-39900",
+    "name": "Ultimate veggie pizza",
+    "pricePaise": 39900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "large-half-and-half-pizza-54900",
+    "name": "Large half and half pizza",
+    "pricePaise": 54900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "margherita-ultimate-cheese-pizza-18800",
+    "name": "Margherita ultimate cheese pizza",
+    "pricePaise": 18800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "southern-fiery-paneer-pizza-36500",
+    "name": "Southern fiery paneer pizza",
+    "pricePaise": 36500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kadhai-paneer-pizza-27000",
+    "name": "Kadhai paneer pizza",
+    "pricePaise": 27000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spicy-sweetcorn-onion-green-chilli-pizza-17000",
+    "name": "Spicy sweetcorn onion green chilli pizza",
+    "pricePaise": 17000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chilli-pizza-11900",
+    "name": "Chilli pizza",
+    "pricePaise": 11900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chatpata-tomato-onion-chilli-pizza-13500",
+    "name": "Chatpata tomato onion chilli pizza",
+    "pricePaise": 13500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cheesy-spicy-delight-15500",
+    "name": "Cheesy spicy delight",
+    "pricePaise": 15500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chilli-paneer-sizzle-17900",
+    "name": "Chilli paneer sizzle",
+    "pricePaise": 17900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "classic-corn-8900",
+    "name": "Classic corn",
+    "pricePaise": 8900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "classic-onion-capsicum-9900",
+    "name": "Classic onion capsicum",
+    "pricePaise": 9900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "loaded-veggie-bbq-19900",
+    "name": "Loaded veggie BBQ",
+    "pricePaise": 19900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cheezy-cheese-veg-17900",
+    "name": "Cheezy cheese veg",
+    "pricePaise": 17900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kadhaai-paneer-melts-21500",
+    "name": "Kadhaai paneer melts",
+    "pricePaise": 21500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "royal-spice-paneer-melts-22500",
+    "name": "Royal spice paneer melts",
+    "pricePaise": 22500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "margherita-pizza-melts-10900",
+    "name": "Margherita pizza melts",
+    "pricePaise": 10900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "corn-and-cheese-20900",
+    "name": "Corn and cheese",
+    "pricePaise": 20900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "schezwan-margherita-16900",
+    "name": "Schezwan Margherita",
+    "pricePaise": 16900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veggie-feast-20900",
+    "name": "Veggie feast",
+    "pricePaise": 20900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "spiced-paneer-28900",
+    "name": "Spiced paneer",
+    "pricePaise": 28900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dhaba-de-kheema-30900",
+    "name": "Dhaba de kheema",
+    "pricePaise": 30900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "bold-bbq-veggies-28900",
+    "name": "Bold BBQ veggies",
+    "pricePaise": 28900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mexican-fiesta-28900",
+    "name": "Mexican fiesta",
+    "pricePaise": 28900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "tandoori-paneer-39800",
+    "name": "Tandoori paneer",
+    "pricePaise": 39800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "country-feast-large-69900",
+    "name": "Country feast (large)",
+    "pricePaise": 69900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ultimate-tandoori-36900",
+    "name": "Ultimate tandoori",
+    "pricePaise": 36900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veggies-pizza-25500",
+    "name": "Veggies pizza",
+    "pricePaise": 25500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veggie-supreme-39800",
+    "name": "Veggie supreme",
+    "pricePaise": 39800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-supreme-62900",
+    "name": "Paneer supreme",
+    "pricePaise": 62900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mazedar-makhani-paneer-36900",
+    "name": "Mazedar makhani paneer",
+    "pricePaise": 36900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "double-cheese-margherita-30900",
+    "name": "Double cheese Margherita",
+    "pricePaise": 30900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "whole-wheat-bread-10000",
+    "name": "Whole wheat bread",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "multigrain-bread-10000",
+    "name": "Multigrain bread",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "brioche-10000",
+    "name": "Brioche",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "bagels-10000",
+    "name": "Bagels",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sourdough-10000",
+    "name": "Sourdough",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "baguettes-10000",
+    "name": "Baguettes",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "focaccia-10000",
+    "name": "Focaccia",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pav-burger-buns-10000",
+    "name": "Pav & burger buns",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "garlic-bread-10000",
+    "name": "Garlic bread",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-bread-10000",
+    "name": "Fruit bread",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "banana-bread-10000",
+    "name": "Banana bread",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ciabatta-10000",
+    "name": "Ciabatta",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "double-ka-meeta-bread-10000",
+    "name": "Double ka meeta bread",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-chip-27150",
+    "name": "Choco chip",
+    "pricePaise": 27150,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "alphonso-mango-27150",
+    "name": "Alphonso mango",
+    "pricePaise": 27150,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dry-fruit-overload-31440",
+    "name": "Dry fruit overload",
+    "pricePaise": 31440,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sitaphal-47620",
+    "name": "Sitaphal",
+    "pricePaise": 47620,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "tender-coconut-47620",
+    "name": "Tender coconut",
+    "pricePaise": 47620,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "alphonso-mango-47620",
+    "name": "Alphonso mango",
+    "pricePaise": 47620,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-chip-47620",
+    "name": "Choco chip",
+    "pricePaise": 47620,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "madagascar-chocolate-57640",
+    "name": "Madagascar chocolate",
+    "pricePaise": 57640,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dry-fruit-overload-52380",
+    "name": "Dry fruit overload",
+    "pricePaise": 52380,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stick-malai-kulfi-7619",
+    "name": "Stick malai kulfi",
+    "pricePaise": 7619,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stick-gulkhand-kulfi-7619",
+    "name": "Stick gulkhand kulfi",
+    "pricePaise": 7619,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stick-jaggery-almond-kulfi-7619",
+    "name": "Stick jaggery almond kulfi",
+    "pricePaise": 7619,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stick-kesar-pista-kulfi-8095",
+    "name": "Stick kesar pista kulfi",
+    "pricePaise": 8095,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "stick-paan-kulfi-7619",
+    "name": "Stick paan kulfi",
+    "pricePaise": 7619,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "matka-dry-fruit-malai-kulfi-pack-of-2-20952",
+    "name": "Matka dry fruit malai kulfi (Pack of 2)",
+    "pricePaise": 20952,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "slice-malai-kulfi-pack-of-3-25714",
+    "name": "Slice malai kulfi (Pack of 3)",
+    "pricePaise": 25714,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "matka-malai-kulfi-pack-of-2-19048",
+    "name": "Matka malai kulfi (Pack of 2)",
+    "pricePaise": 19048,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ferrero-rocher-10000",
+    "name": "Ferrero rocher",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cadbury-10000",
+    "name": "Cadbury",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "hershey-s-10000",
+    "name": "Hershey's",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "toblerone-10000",
+    "name": "Toblerone",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kitkat-10000",
+    "name": "KitKat",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "5-star-10000",
+    "name": "5 star",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cadbury-silk-almond-10000",
+    "name": "Cadbury silk almond",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cadbury-silk-fruit-and-nut-10000",
+    "name": "Cadbury silk fruit and nut",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cadbury-assorted-collection-10000",
+    "name": "Cadbury assorted collection",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "lindt-lindor-chocolates-10000",
+    "name": "Lindt Lindor chocolates",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "assorted-lindt-lindor-truffle-10000",
+    "name": "Assorted Lindt Lindor truffle",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "lindt-truffle-luxury-selection-10000",
+    "name": "Lindt truffle luxury selection",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "plain-burger-10000",
+    "name": "Plain burger",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cheese-burger-10000",
+    "name": "Cheese burger",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-grill-burger-10000",
+    "name": "Paneer grill burger",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-burger-10000",
+    "name": "Veg burger",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "double-cheese-burger-10000",
+    "name": "Double cheese burger",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-noodles-10000",
+    "name": "Veg noodles",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "schezwan-noodles-10000",
+    "name": "Schezwan noodles",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "hakka-noodles-10000",
+    "name": "Hakka noodles",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "paneer-noodles-10000",
+    "name": "Paneer noodles",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chilli-garlic-noodles-10000",
+    "name": "Chilli garlic noodles",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chai-biscuits-400-gms-20900",
+    "name": "Chai biscuits (400 gms)",
+    "pricePaise": 20900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "osmania-biscuits-21900",
+    "name": "Osmania biscuits",
+    "pricePaise": 21900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "almond-biscuits-400-gms-28500",
+    "name": "Almond biscuits (400 gms)",
+    "pricePaise": 28500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "kaju-badam-biscuits-28500",
+    "name": "Kaju badam biscuits",
+    "pricePaise": 28500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-biscuits-400-gms-rectangular-box-20000",
+    "name": "Fruit biscuits (400 gms) — rectangular box",
+    "pricePaise": 20000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-biscuits-in-tiffin-box-18000",
+    "name": "Fruit biscuits in tiffin box",
+    "pricePaise": 18000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "badam-sticks-200-gms-25700",
+    "name": "Badam sticks (200 gms)",
+    "pricePaise": 25700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "coffee-stix-200-gms-26600",
+    "name": "Coffee stix (200 gms)",
+    "pricePaise": 26600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dry-fruit-biscuit-and-nutty-delight-300-gms-33300",
+    "name": "Dry fruit biscuit and nutty delight (300 gms)",
+    "pricePaise": 33300,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cashew-biscuit-21900",
+    "name": "Cashew biscuit",
+    "pricePaise": 21900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pista-biscuit-20300",
+    "name": "Pista biscuit",
+    "pricePaise": 20300,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-nankhatai-400-gms-16100",
+    "name": "Fruit Nankhatai (400 gms)",
+    "pricePaise": 16100,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chand-shaped-biscuit-20300",
+    "name": "Chand shaped biscuit",
+    "pricePaise": 20300,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "coconut-macaroons-9300",
+    "name": "Coconut macaroons",
+    "pricePaise": 9300,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "jaggery-biscuits-27900",
+    "name": "Jaggery biscuits",
+    "pricePaise": 27900,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "oats-and-raisins-200-gms-12700",
+    "name": "Oats and raisins (200 gms)",
+    "pricePaise": 12700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sugar-free-chocochip-cookies-200-gms-13500",
+    "name": "Sugar free chocochip cookies (200 gms)",
+    "pricePaise": 13500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sugar-free-pista-almond-biscuits-200-gms-13500",
+    "name": "Sugar free pista almond biscuits (200 gms)",
+    "pricePaise": 13500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sugar-free-choconut-biscuits-200-gms-15200",
+    "name": "Sugar free choconut biscuits (200 gms)",
+    "pricePaise": 15200,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-almond-400-gms-27600",
+    "name": "2 in 1 fruit and almond (400 gms)",
+    "pricePaise": 27600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-cashew-400-gms-24700",
+    "name": "2 in 1 fruit and cashew (400 gms)",
+    "pricePaise": 24700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-pista-almond-400-gms-27600",
+    "name": "2 in 1 fruit and pista almond (400 gms)",
+    "pricePaise": 27600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-kaju-badam-400-gms-27600",
+    "name": "2 in 1 fruit and kaju badam (400 gms)",
+    "pricePaise": 27600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-osmania-biscuit-400-gms-24700",
+    "name": "2 in 1 Osmania biscuit (400 gms)",
+    "pricePaise": 24700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-kesar-pista-400-gms-24700",
+    "name": "2 in 1 fruit and kesar pista (400 gms)",
+    "pricePaise": 24700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-kaju-badam-pista-400-gms-22800",
+    "name": "2 in 1 fruit and kaju badam pista (400 gms)",
+    "pricePaise": 22800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-premium-pista-400-gms-27600",
+    "name": "2 in 1 fruit and premium pista (400 gms)",
+    "pricePaise": 27600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-choconut-and-cashew-400-gms-21400",
+    "name": "2 in 1 choconut and cashew (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-elaichi-and-pista-400-gms-21400",
+    "name": "2 in 1 elaichi and pista (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-elaichi-400-gms-21400",
+    "name": "2 in 1 fruit and elaichi (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-choconut-400-gms-21400",
+    "name": "2 in 1 fruit and choconut (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-pista-400-gms-21400",
+    "name": "2 in 1 fruit and pista (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-chand-400-gms-21400",
+    "name": "2 in 1 fruit and chand (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-chand-and-pista-400-gms-21400",
+    "name": "2 in 1 chand and pista (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-fruit-and-kaju-and-pista-400-gms-24700",
+    "name": "2 in 1 fruit and kaju and pista (400 gms)",
+    "pricePaise": 24700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-cashew-and-pista-400-gms-21400",
+    "name": "2 in 1 cashew and pista (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "2-in-1-choconut-and-pista-400-gms-21400",
+    "name": "2 in 1 choconut and pista (400 gms)",
+    "pricePaise": 21400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-choice-pista-cashew-and-fruit-biscuit-600-gms-37143",
+    "name": "Triple choice pista cashew and fruit biscuit (600 gms)",
+    "pricePaise": 37143,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-choice-chand-pista-fruit-biscuits-600-gms-27180",
+    "name": "Triple choice chand pista fruit biscuits (600 gms)",
+    "pricePaise": 27180,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-choice-chand-cashew-fruit-biscuits-600-gms-37143",
+    "name": "Triple choice chand cashew fruit biscuits (600 gms)",
+    "pricePaise": 37143,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-choice-delight-choconut-cashew-fruit-37100",
+    "name": "Triple choice delight choconut cashew fruit",
+    "pricePaise": 37100,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-delight-fruit-choconut-pista-almond-biscuit-44700",
+    "name": "Triple delight fruit choconut pista almond biscuit",
+    "pricePaise": 44700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "3-in-1-cashew-and-chai-biscuit-600-gms-34200",
+    "name": "3 in 1 cashew and chai biscuit (600 gms)",
+    "pricePaise": 34200,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-delight-fruit-cashew-osmania-biscuit-600-gms-34200",
+    "name": "Triple delight fruit cashew Osmania biscuit (600 gms)",
+    "pricePaise": 34200,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-delight-pista-almond-cashew-and-fruit-biscuits-600-gms-40962",
+    "name": "Triple delight pista almond cashew and fruit biscuits (600 gms)",
+    "pricePaise": 40962,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "triple-delight-pista-badam-kaju-and-choconut-600-gms-44761",
+    "name": "Triple delight pista badam kaju and choconut (600 gms)",
+    "pricePaise": 44761,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "royal-delight-biscuits-800-gms-27966",
+    "name": "Royal delight biscuits (800 gms)",
+    "pricePaise": 27966,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blue-assorted-biscuits-400-gms-15254",
+    "name": "Blue assorted biscuits (400 gms)",
+    "pricePaise": 15254,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "gold-assorted-biscuits-400-gms-15254",
+    "name": "Gold assorted biscuits (400 gms)",
+    "pricePaise": 15254,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "red-assorted-biscuits-400-gms-15254",
+    "name": "Red assorted biscuits (400 gms)",
+    "pricePaise": 15254,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "forever-collection-gold-green-400-gms-45762",
+    "name": "Forever collection gold green (400 gms)",
+    "pricePaise": 45762,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "indian-delight-blue-collection-400-gms-16949",
+    "name": "Indian delight blue collection (400 gms)",
+    "pricePaise": 16949,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "nutty-delight-rich-fruit-biscuits-collection-18963",
+    "name": "Nutty delight rich fruit biscuits collection",
+    "pricePaise": 18963,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "celebration-assorted-biscuits-tub-400-gms-21187",
+    "name": "Celebration assorted biscuits tub (400 gms)",
+    "pricePaise": 21187,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "celebration-assorted-biscuits-tub-800-gms-44915",
+    "name": "Celebration assorted biscuits tub (800 gms)",
+    "pricePaise": 44915,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "celebration-assorted-biscuits-400-gms-26271",
+    "name": "Celebration assorted biscuits (400 gms)",
+    "pricePaise": 26271,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "indian-delight-gold-biscuits-400-gms-26271",
+    "name": "Indian delight gold biscuits (400 gms)",
+    "pricePaise": 26271,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "butter-cookies-200-gms-11800",
+    "name": "Butter cookies (200 gms)",
+    "pricePaise": 11800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocochip-cookies-200-gms-12700",
+    "name": "Chocochip cookies (200 gms)",
+    "pricePaise": 12700,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-oatmeal-cookies-200-gms-13400",
+    "name": "Choco oatmeal cookies (200 gms)",
+    "pricePaise": 13400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "walnut-cookies-200-gms-13500",
+    "name": "Walnut cookies (200 gms)",
+    "pricePaise": 13500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "coconut-cookies-400-gms-24300",
+    "name": "Coconut cookies (400 gms)",
+    "pricePaise": 24300,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "nutritional-oats-cookies-200-gms-11800",
+    "name": "Nutritional oats cookies (200 gms)",
+    "pricePaise": 11800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "almond-cake-rusk-400-gms-22800",
+    "name": "Almond cake rusk (400 gms)",
+    "pricePaise": 22800,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-chocolate-cake-rusk-200-gms-11000",
+    "name": "Veg chocolate cake rusk (200 gms)",
+    "pricePaise": 11000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "veg-fruit-cake-rusk-200-gms-11000",
+    "name": "Veg fruit cake rusk (200 gms)",
+    "pricePaise": 11000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cake-rusk-11000",
+    "name": "Cake rusk",
+    "pricePaise": 11000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "premium-plain-rusk-500-gms-6600",
+    "name": "Premium plain rusk (500 gms)",
+    "pricePaise": 6600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "premium-fruit-rusk-500-gms-7600",
+    "name": "Premium fruit rusk (500 gms)",
+    "pricePaise": 7600,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vanilla-10000",
+    "name": "Vanilla",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-10000",
+    "name": "Fruit",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "choco-chip-10000",
+    "name": "Choco chip",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "banana-10000",
+    "name": "Banana",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dry-fruit-10000",
+    "name": "Dry fruit",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "millet-10000",
+    "name": "Millet",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "blueberry-10000",
+    "name": "Blueberry",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "mango-10000",
+    "name": "Mango",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "double-chocolate-10000",
+    "name": "Double chocolate",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "red-velvet-10000",
+    "name": "Red velvet",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "vanilla-custard-10000",
+    "name": "Vanilla custard",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "banana-oats-10000",
+    "name": "Banana oats",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "honey-and-berries-10000",
+    "name": "Honey and berries",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "carrot-cinnamon-apple-10000",
+    "name": "Carrot & cinnamon/apple",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "jaggery-10000",
+    "name": "Jaggery",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "ragi-10000",
+    "name": "Ragi",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "cashew-10000",
+    "name": "Cashew",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "banana-nut-10000",
+    "name": "Banana nut",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "minerva-special-inclusive-of-taxes-130500",
+    "name": "Minerva special (inclusive of taxes)",
+    "pricePaise": 130500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "exotic-inclusive-of-taxes-120500",
+    "name": "Exotic (inclusive of taxes)",
+    "pricePaise": 120500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "delight-inclusive-of-taxes-207400",
+    "name": "Delight (inclusive of taxes)",
+    "pricePaise": 207400,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sitaphal-100-ml-9050",
+    "name": "Sitaphal (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "sitaphal-500-ml-35710",
+    "name": "Sitaphal (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "belgium-chocolate-100-ml-12857",
+    "name": "Belgium chocolate (100 ml)",
+    "pricePaise": 12857,
+    "category": "Icecreams"
+  },
+  {
+    "id": "belgium-chocolate-500-ml-50000",
+    "name": "Belgium chocolate (500 ml)",
+    "pricePaise": 50000,
+    "category": "Icecreams"
+  },
+  {
+    "id": "alphonso-mango-100-ml-10476",
+    "name": "Alphonso mango (100 ml)",
+    "pricePaise": 10476,
+    "category": "Icecreams"
+  },
+  {
+    "id": "alphonso-mango-500-ml-42857",
+    "name": "Alphonso mango (500 ml)",
+    "pricePaise": 42857,
+    "category": "Icecreams"
+  },
+  {
+    "id": "anjeer-100-ml-10476",
+    "name": "Anjeer (100 ml)",
+    "pricePaise": 10476,
+    "category": "Icecreams"
+  },
+  {
+    "id": "anjeer-500-ml-42857",
+    "name": "Anjeer (500 ml)",
+    "pricePaise": 42857,
+    "category": "Icecreams"
+  },
+  {
+    "id": "roasted-almond-100-ml-10476",
+    "name": "Roasted Almond (100 ml)",
+    "pricePaise": 10476,
+    "category": "Icecreams"
+  },
+  {
+    "id": "roasted-almond-500-ml-42857",
+    "name": "Roasted Almond (500 ml)",
+    "pricePaise": 42857,
+    "category": "Icecreams"
+  },
+  {
+    "id": "tender-coconut-100-ml-10476",
+    "name": "Tender coconut (100 ml)",
+    "pricePaise": 10476,
+    "category": "Icecreams"
+  },
+  {
+    "id": "tender-coconut-500-ml-42857",
+    "name": "Tender coconut (500 ml)",
+    "pricePaise": 42857,
+    "category": "Icecreams"
+  },
+  {
+    "id": "kesar-pista-100-ml-10476",
+    "name": "Kesar pista (100 ml)",
+    "pricePaise": 10476,
+    "category": "Icecreams"
+  },
+  {
+    "id": "kesar-pista-500-ml-42857",
+    "name": "Kesar pista (500 ml)",
+    "pricePaise": 42857,
+    "category": "Icecreams"
+  },
+  {
+    "id": "french-vanilla-100-ml-10480",
+    "name": "French vanilla (100 ml)",
+    "pricePaise": 10480,
+    "category": "Icecreams"
+  },
+  {
+    "id": "french-vanilla-500-ml-42860",
+    "name": "French vanilla (500 ml)",
+    "pricePaise": 42860,
+    "category": "Icecreams"
+  },
+  {
+    "id": "anjeer-100-ml-9050",
+    "name": "Anjeer (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "anjeer-500-ml-38100",
+    "name": "Anjeer (500 ml)",
+    "pricePaise": 38100,
+    "category": "Icecreams"
+  },
+  {
+    "id": "tender-coconut-100-ml-9050",
+    "name": "Tender coconut (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "tender-coconut-500-ml-35710",
+    "name": "Tender coconut (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "mixed-berries-100-ml-10480",
+    "name": "Mixed berries (100 ml)",
+    "pricePaise": 10480,
+    "category": "Icecreams"
+  },
+  {
+    "id": "mixed-berries-500-ml-42520",
+    "name": "Mixed berries (500 ml)",
+    "pricePaise": 42520,
+    "category": "Icecreams"
+  },
+  {
+    "id": "alphonso-mango-100-ml-9050",
+    "name": "Alphonso mango (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "alphonso-mango-500-ml-35710",
+    "name": "Alphonso mango (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "choco-chip-100-ml-9050",
+    "name": "Choco chip (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "choco-chip-500-ml-35710",
+    "name": "Choco chip (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "madagascar-chocolate-100-ml-11900",
+    "name": "Madagascar chocolate (100 ml)",
+    "pricePaise": 11900,
+    "category": "Icecreams"
+  },
+  {
+    "id": "madagascar-chocolate-500-ml-47620",
+    "name": "Madagascar chocolate (500 ml)",
+    "pricePaise": 47620,
+    "category": "Icecreams"
+  },
+  {
+    "id": "sea-salt-caramel-100-ml-11900",
+    "name": "Sea salt caramel (100 ml)",
+    "pricePaise": 11900,
+    "category": "Icecreams"
+  },
+  {
+    "id": "sea-salt-caramel-500-ml-47620",
+    "name": "Sea salt caramel (500 ml)",
+    "pricePaise": 47620,
+    "category": "Icecreams"
+  },
+  {
+    "id": "gulab-jamun-100-ml-9520",
+    "name": "Gulab jamun (100 ml)",
+    "pricePaise": 9520,
+    "category": "Icecreams"
+  },
+  {
+    "id": "gulab-jamun-500-ml-38100",
+    "name": "Gulab jamun (500 ml)",
+    "pricePaise": 38100,
+    "category": "Icecreams"
+  },
+  {
+    "id": "roasted-almond-100-ml-9050",
+    "name": "Roasted Almond (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "roasted-almond-500-ml-35710",
+    "name": "Roasted Almond (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "dry-fruit-overload-100-ml-10480",
+    "name": "Dry fruit overload (100 ml)",
+    "pricePaise": 10480,
+    "category": "Icecreams"
+  },
+  {
+    "id": "dry-fruit-overload-500-ml-42860",
+    "name": "Dry fruit overload (500 ml)",
+    "pricePaise": 42860,
+    "category": "Icecreams"
+  },
+  {
+    "id": "coffee-walnut-100-ml-9050",
+    "name": "Coffee walnut (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "coffee-walnut-500-ml-35710",
+    "name": "Coffee walnut (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "belgian-chocolate-100-ml-11900",
+    "name": "Belgian chocolate (100 ml)",
+    "pricePaise": 11900,
+    "category": "Icecreams"
+  },
+  {
+    "id": "belgian-chocolate-500-ml-47620",
+    "name": "Belgian chocolate (500 ml)",
+    "pricePaise": 47620,
+    "category": "Icecreams"
+  },
+  {
+    "id": "strawberry-100-ml-9050",
+    "name": "Strawberry (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "strawberry-500-ml-35710",
+    "name": "Strawberry (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "biscrunch-100-ml-10950",
+    "name": "Biscrunch (100 ml)",
+    "pricePaise": 10950,
+    "category": "Icecreams"
+  },
+  {
+    "id": "biscrunch-500-ml-42860",
+    "name": "Biscrunch (500 ml)",
+    "pricePaise": 42860,
+    "category": "Icecreams"
+  },
+  {
+    "id": "paan-icecream-100-ml-9520",
+    "name": "Paan icecream (100 ml)",
+    "pricePaise": 9520,
+    "category": "Icecreams"
+  },
+  {
+    "id": "paan-icecream-500-ml-38100",
+    "name": "Paan icecream (500 ml)",
+    "pricePaise": 38100,
+    "category": "Icecreams"
+  },
+  {
+    "id": "gajar-halwa-100-ml-9520",
+    "name": "Gajar halwa (100 ml)",
+    "pricePaise": 9520,
+    "category": "Icecreams"
+  },
+  {
+    "id": "gajar-halwa-500-ml-38100",
+    "name": "Gajar halwa (500 ml)",
+    "pricePaise": 38100,
+    "category": "Icecreams"
+  },
+  {
+    "id": "chango-100-ml-8100",
+    "name": "Chango (100 ml)",
+    "pricePaise": 8100,
+    "category": "Icecreams"
+  },
+  {
+    "id": "chango-500-ml-38130",
+    "name": "Chango (500 ml)",
+    "pricePaise": 38130,
+    "category": "Icecreams"
+  },
+  {
+    "id": "kesar-pista-100-ml-9075",
+    "name": "Kesar pista (100 ml)",
+    "pricePaise": 9075,
+    "category": "Icecreams"
+  },
+  {
+    "id": "kesar-pista-500-ml-35710",
+    "name": "Kesar pista (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "velvetty-nutella-100-ml-10950",
+    "name": "Velvetty Nutella (100 ml)",
+    "pricePaise": 10950,
+    "category": "Icecreams"
+  },
+  {
+    "id": "velvetty-nutella-500-ml-42860",
+    "name": "Velvetty Nutella (500 ml)",
+    "pricePaise": 42860,
+    "category": "Icecreams"
+  },
+  {
+    "id": "cookies-cream-100-ml-9050",
+    "name": "Cookies & cream (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "cookies-cream-500-ml-35710",
+    "name": "Cookies & cream (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "panjiri-icecream-100-ml-3800",
+    "name": "Panjiri icecream (100 ml)",
+    "pricePaise": 3800,
+    "category": "Icecreams"
+  },
+  {
+    "id": "strawberry-cheesecake-500-ml-47620",
+    "name": "Strawberry cheesecake (500 ml)",
+    "pricePaise": 47620,
+    "category": "Icecreams"
+  },
+  {
+    "id": "jaggery-almond-500-ml-38100",
+    "name": "Jaggery almond (500 ml)",
+    "pricePaise": 38100,
+    "category": "Icecreams"
+  },
+  {
+    "id": "apricot-500-ml-42860",
+    "name": "Apricot (500 ml)",
+    "pricePaise": 42860,
+    "category": "Icecreams"
+  },
+  {
+    "id": "chikoo-500-ml-35710",
+    "name": "Chikoo (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  }
+]

@@ -1,0 +1,397 @@
+'use strict';
+const express = require('express');
+const helmet = require('helmet');
+const crypto = require('crypto');
+const path = require('path');
+const fs = require('fs');
+const { Pool } = require('pg');
+const Razorpay = require('razorpay');
+
+const adminAuth = require('./admin-auth');
+
+const app = express();
+app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+app.use(express.json({ limit: '12mb' }));
+const PORT = Number(process.env.PORT || 10000);
+const KEY_ID = process.env.RAZORPAY_KEY_ID || '';
+const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
+const DATABASE_URL = process.env.DATABASE_URL || '';
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu-catalog.json'), 'utf8'));
+const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL, ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined }) : null;
+let razorpay = null;
+function testModeConfigured() { return KEY_ID.startsWith('rzp_test_') && KEY_SECRET.length >= 8; }
+function getRazorpay() {
+  if (!testModeConfigured()) throw new Error('Razorpay Test Mode is not configured. Add an rzp_test_ key ID and its matching Test Mode secret in Render environment variables.');
+  if (!razorpay) razorpay = new Razorpay({ key_id: KEY_ID, key_secret: KEY_SECRET });
+  return razorpay;
+}
+async function initDb() {
+  if (!pool) throw new Error('DATABASE_URL is missing. Attach a Render PostgreSQL database and set DATABASE_URL.');
+  await pool.query(`CREATE TABLE IF NOT EXISTS cafe_orders (
+    order_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    payment_method TEXT NOT NULL,
+    amount_paise INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'INR',
+    customer JSONB NOT NULL,
+    order_type TEXT NOT NULL,
+    delivery_address TEXT,
+    items JSONB NOT NULL,
+    razorpay_order_id TEXT UNIQUE,
+    razorpay_payment_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    paid_at TIMESTAMPTZ
+  )`);
+}
+let dbInitError = null;
+const ready = initDb().then(() => true).catch((e) => { dbInitError = e; console.error('database initialization failed:', e.message); return false; });
+async function ensureDb() { if (!(await ready)) throw dbInitError || new Error('Database is not ready.'); }
+app.get('/api/health', async (_req, res) => {
+  try { await ensureDb(); await pool.query('SELECT 1'); res.json({ ok: true, database: 'connected', paymentMode: testModeConfigured() ? 'test' : 'not_configured' }); }
+  catch (e) { res.status(503).json({ ok: false, error: e.message }); }
+});
+function cleanText(v, max=500) { return typeof v === 'string' ? v.trim().slice(0,max) : ''; }
+function normalizeMenuName(value) { return String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' '); }
+const menuVisibilityStructure = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
+function resolveMenuName(name, names={}) {
+  const sizeMatch=name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
+  const base=sizeMatch?sizeMatch[1]:name, suffix=sizeMatch?sizeMatch[2]:'';
+  const matches=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>entry.name));
+  return matches.length===1?matches[0]+suffix:name;
+}
+function buildItems(input, names={}) {
+  if (!Array.isArray(input) || input.length < 1 || input.length > 100) throw new Error('Your cart is empty or contains too many different items.');
+  const items = input.map((item) => {
+    const name = cleanText(item && item.name, 180);
+    const canonicalName=resolveMenuName(name,names);
+    const qty = Number(item && item.quantity);
+    const clientPrice = Number(item && item.price);
+    if (!name || !Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error('One or more cart items have invalid quantities.');
+    const allowedPrices = catalog[canonicalName] || catalog[name];
+    if (!Array.isArray(allowedPrices) || !allowedPrices.some(p => Math.round(Number(p)*100) === Math.round(clientPrice*100))) {
+      throw new Error(`The price for “${name}” could not be validated against the cafe menu. Refresh the menu and try again.`);
+    }
+    const price = Number(allowedPrices.find(p => Math.round(Number(p)*100) === Math.round(clientPrice*100)));
+    return { name, price, quantity: qty, lineTotal: Math.round(price * 100) * qty };
+  });
+  const amountPaise = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 50000000) throw new Error('Order total is outside the permitted range.');
+  return { items, amountPaise };
+}
+app.post('/api/checkout', async (req, res) => {
+  try {
+    await ensureDb();
+    const body = req.body || {};
+    const customer = { name: cleanText(body.customer && body.customer.name, 120), phone: cleanText(body.customer && body.customer.phone, 30), email: cleanText(body.customer && body.customer.email, 160) };
+    const orderType = body.orderType === 'delivery' ? 'delivery' : body.orderType === 'pickup' ? 'pickup' : '';
+    const paymentMethod = ['razorpay','pickup','cod'].includes(body.paymentMethod) ? body.paymentMethod : '';
+    const address = cleanText(body.address, 1000);
+    if (customer.name.length < 2 || customer.phone.replace(/\D/g,'').length < 8) return res.status(400).json({ error: 'Please enter a valid customer name and phone number.' });
+    if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    if (!orderType || !paymentMethod) return res.status(400).json({ error: 'Choose a valid order type and payment method.' });
+    if (orderType === 'delivery' && address.length < 8) return res.status(400).json({ error: 'Please enter your complete delivery address.' });
+    if (paymentMethod === 'cod' && orderType !== 'delivery') return res.status(400).json({ error: 'Pay on delivery is available only for delivery orders.' });
+    if (paymentMethod === 'pickup' && orderType !== 'pickup') return res.status(400).json({ error: 'Pay at pickup is available only for pickup orders.' });
+    const visibilityRow = await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let visibility={categories:{},items:{},names:{}};
+    if (visibilityRow.rowCount) { try { visibility=JSON.parse(visibilityRow.rows[0].setting_value)||visibility; } catch {} }
+    const names=visibility.names||{};
+    const { items, amountPaise } = buildItems(body.items,names);
+    for (const item of items) {
+      const sizeMatch=item.name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
+      const base=sizeMatch?sizeMatch[1]:item.name;
+      const memberships=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>({category:category.slug,key:entry.key})));
+      if (memberships.length && !memberships.some(entry=>visibility.categories[entry.category]!==false && visibility.items[entry.key]!==false)) {
+        throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
+      }
+    }
+    const orderId = 'MVC-' + crypto.randomUUID();
+    if (paymentMethod === 'razorpay') {
+      const rp = getRazorpay();
+      const rpOrder = await rp.orders.create({ amount: amountPaise, currency: 'INR', receipt: orderId.slice(0,40), notes: { cafe_order_id: orderId, order_type: orderType } });
+      await pool.query(
+        `INSERT INTO cafe_orders
+        (order_id,status,payment_method,amount_paise,customer,order_type,delivery_address,items,razorpay_order_id)
+        VALUES($1,'payment_pending',$2,$3,$4,$5,$6,$7,$8)`,
+        [
+          orderId,
+          paymentMethod,
+          amountPaise,
+          JSON.stringify(customer),
+          orderType,
+          address || null,
+          JSON.stringify(items),
+          rpOrder.id
+        ]
+      );
+      return res.json({
+        orderId,
+        paymentMethod,
+        keyId: KEY_ID,
+        amount: amountPaise,
+        currency: 'INR',
+        razorpayOrderId: rpOrder.id
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO cafe_orders
+      (order_id,status,payment_method,amount_paise,customer,order_type,delivery_address,items)
+      VALUES($1,'awaiting_payment',$2,$3,$4,$5,$6,$7)`,
+      [
+        orderId,
+        paymentMethod,
+        amountPaise,
+        JSON.stringify(customer),
+        orderType,
+        address || null,
+        JSON.stringify(items)
+      ]
+    );
+    return res.json({ orderId, paymentMethod });
+ }catch (e) {
+    console.error('checkout error:', e.message);
+    return res.status(400).json({ error: e.message || 'Could not create checkout order.' });
+  }
+});
+app.post('/api/payment/verify', async (req, res) => {
+  try {
+    await ensureDb();
+    const { orderId } = req.body || {};
+    const razorpay_order_id = cleanText(req.body && req.body.razorpay_order_id, 100);
+    const razorpay_payment_id = cleanText(req.body && req.body.razorpay_payment_id, 100);
+    const razorpay_signature = cleanText(req.body && req.body.razorpay_signature, 200);
+    if (!orderId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) return res.status(400).json({ error: 'Missing Razorpay payment verification fields.' });
+    const result = await pool.query('SELECT * FROM cafe_orders WHERE order_id=$1 AND razorpay_order_id=$2', [cleanText(orderId,100),razorpay_order_id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Order was not found.' });
+    const order = result.rows[0];
+    if (order.status === 'paid') return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+    const expected = crypto.createHmac('sha256', KEY_SECRET).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest();
+    let supplied; try { supplied = Buffer.from(razorpay_signature, 'hex'); } catch { supplied = Buffer.alloc(0); }
+    if (!KEY_SECRET || supplied.length !== expected.length || !crypto.timingSafeEqual(expected, supplied)) return res.status(400).json({ error: 'Razorpay signature verification failed. The order has not been marked paid.' });
+    const rp = getRazorpay();
+    const payment = await rp.payments.fetch(razorpay_payment_id);
+    if (payment.order_id !== razorpay_order_id || Number(payment.amount) !== Number(order.amount_paise) || payment.currency !== 'INR') return res.status(400).json({ error: 'Payment details do not match this order. The order has not been marked paid.' });
+    console.log('Razorpay payment status:', payment.status);
+    if (payment.status !== 'captured') return res.status(409).json({ error: `Payment status is ${payment.status}, not captured. The order has not been marked paid.` });
+    await pool.query(`UPDATE cafe_orders SET status='paid',razorpay_payment_id=$1,paid_at=NOW() WHERE order_id=$2 AND status='payment_pending'`, [razorpay_payment_id,order.order_id]);
+    return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+  } catch (e) {
+    console.error('payment verification error:', e.message);
+    return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
+  }
+});
+app.get('/api/menu-visibility/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let saved={};
+    if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    const visibility={categories:object(saved.categories),items:object(saved.items),names:object(saved.names),descriptions:object(saved.descriptions)};
+    res.set('Cache-Control','no-store, max-age=0, must-revalidate');
+    res.json(visibility);
+  } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
+});
+app.get('/api/menu-item-descriptions/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let saved={descriptions:{},names:{}};
+    if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||saved; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({descriptions:saved.descriptions||{},names:saved.names||{}});
+  } catch(e) { console.error('public menu descriptions:',e.message); res.status(503).json({error:'Menu descriptions unavailable.'}); }
+});
+app.use('/api/admin', async (_req, res, next) => {
+  try {
+    await ensureDb();
+    next();
+  } catch (e) {
+    console.error('admin database initialization:', e.message);
+    res.status(503).json({ error: 'The database is not ready. Admin features are temporarily unavailable.' });
+  }
+});
+app.use('/api/admin', adminAuth);
+
+function requireOwner(req,res) {
+  if (!req.session || !req.session.admin) { res.status(401).json({error:'Admin sign-in required.'}); return false; }
+  if (req.session.admin.role !== 'owner') { res.status(403).json({error:'Owner access required.'}); return false; }
+  return true;
+}
+const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
+const menuImageRoot = path.join(__dirname,'public','images','All pictures');
+const imageMimeExtensions = {'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/gif':['.gif']};
+function safeImageCategory(value) {
+  const category=String(value||'');
+  if (!category || category==='.' || category==='..' || category.includes('/') || category.includes('\\') || !fs.existsSync(path.join(menuImageRoot,category)) || !fs.statSync(path.join(menuImageRoot,category)).isDirectory()) return null;
+  return category;
+}
+app.get('/api/admin/menu-visibility', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let visibility={categories:{},items:{},descriptions:{},names:{}};
+    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{},descriptions:parsed.descriptions||{},names:parsed.names||{}}; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({catalog:menuVisibilityCatalog,visibility});
+  } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
+});
+app.put('/api/admin/menu-visibility', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const input=req.body||{};
+    if(!input.categories||typeof input.categories!=='object'||Array.isArray(input.categories)||!input.items||typeof input.items!=='object'||Array.isArray(input.items)) return res.status(400).json({error:'Invalid menu availability data.'});
+    const categoryKeys=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
+    const itemKeys=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
+    const categories={},items={},descriptions={},names={};
+    for(const [key,value] of Object.entries(input.categories)) {
+      if(!categoryKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu category setting.'});
+      categories[key]=value;
+    }
+    for(const [key,value] of Object.entries(input.items)) {
+      if(!itemKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu item setting.'});
+      items[key]=value;
+    }
+    if(input.descriptions!==undefined) {
+      if(!input.descriptions||typeof input.descriptions!=='object'||Array.isArray(input.descriptions)) return res.status(400).json({error:'Invalid item descriptions.'});
+      for(const [key,value] of Object.entries(input.descriptions)) {
+        if(!itemKeys.has(key)||typeof value!=='string'||value.length>500) return res.status(400).json({error:'Invalid item description.'});
+        const clean=value.trim(); if(clean) descriptions[key]=clean;
+      }
+    }
+    if(input.names!==undefined) {
+      if(!input.names||typeof input.names!=='object'||Array.isArray(input.names)) return res.status(400).json({error:'Invalid item names.'});
+      for(const [key,value] of Object.entries(input.names)) {
+        if(!itemKeys.has(key)||typeof value!=='string'||value.trim().length>180) return res.status(400).json({error:'Invalid menu item name.'});
+        const original=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(item=>item.key===key)?.name;
+        const clean=value.trim();if(clean&&clean!==original)names[key]=clean;
+      }
+    }
+    const visibility={categories,items,descriptions,names};
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
+    res.json({saved:true,visibility});
+  } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
+});
+app.get('/api/admin/images/categories', (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const categories=fs.readdirSync(menuImageRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort((a,b)=>a.localeCompare(b));
+    res.set('Cache-Control','no-store'); res.json({categories});
+  } catch(e) { console.error('image categories:',e.message); res.status(503).json({error:'Menu image folders are unavailable.'}); }
+});
+app.get('/api/admin/images/files', (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const category=safeImageCategory(req.query.category);
+    if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
+    const folder=path.join(menuImageRoot,category);
+    const files=fs.readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>{
+      const fullPath=path.join(folder,entry.name);
+      return {name:entry.name,url:'/images/All%20pictures/'+encodeURIComponent(category)+'/'+encodeURIComponent(entry.name),sha:String(fs.statSync(fullPath).mtimeMs)};
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    res.set('Cache-Control','no-store'); res.json({files});
+  } catch(e) { console.error('image files:',e.message); res.status(503).json({error:'Could not load menu images.'}); }
+});
+app.get('/api/admin/github-connection', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const targetBranch=process.env.GITHUB_BRANCH||'admin-dashboard-phase-1';
+  if(!token) return res.status(503).json({ok:false,error:'GITHUB_TOKEN is not configured.'});
+  if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({ok:false,error:'Repository is not the approved TEST repository.'});
+  try {
+    const response=await fetch('https://api.github.com/repos/'+repository+'/contents/public/images/All%20pictures?ref='+encodeURIComponent(targetBranch),{
+      method:'GET',
+      headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
+    });
+    if(!response.ok) {
+      const status=response.status;
+      return res.status(502).json({ok:false,error:status===401?'GitHub rejected the token.':status===403?'GitHub denied read access.':status===404?'Repository, branch, or image folder was not found or is not accessible.':'GitHub read-only check failed (HTTP '+status+').' });
+    }
+    const data=await response.json();
+    res.set('Cache-Control','no-store');
+    res.json({ok:true,repository,branch:targetBranch,checked:'public/images/All pictures',entries:Array.isArray(data)?data.length:0,message:'GitHub accepted the token for a read-only repository contents request.'});
+  } catch(e) {
+    console.error('GitHub read-only connection check:',e.message);
+    res.status(502).json({ok:false,error:'Could not reach GitHub for the read-only connection check.'});
+  }
+});
+app.post('/api/admin/images/upload', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const targetBranch=process.env.GITHUB_BRANCH||'admin-dashboard-phase-1';
+  if(!token) return res.status(503).json({error:'Image uploads need a GitHub token. Add GITHUB_TOKEN to the TEST website environment settings.'});
+  if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'Image uploads are restricted to the Minerva Cafe test repository.'});
+  try {
+    const category=safeImageCategory(req.body&&req.body.category);
+    const name=String(req.body&&req.body.name||'');
+    const mime=String(req.body&&req.body.mime||'');
+    const contentBase64=String(req.body&&req.body.contentBase64||'');
+    const allowedExtensions=imageMimeExtensions[mime];
+    if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
+    if(!name||name.length>180||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!allowedExtensions||!allowedExtensions.includes(path.extname(name).toLowerCase())) return res.status(400).json({error:'Invalid image filename or format.'});
+    if(!/^[A-Za-z0-9+/]+={0,2}$/.test(contentBase64)) return res.status(400).json({error:'The uploaded image data is invalid.'});
+    const bytes=Buffer.from(contentBase64,'base64');
+    if(!bytes.length||bytes.length>7.5*1024*1024) return res.status(400).json({error:'Image must be 7.5 MB or smaller.'});
+    const relativePath='public/images/All pictures/'+category+'/'+name;
+    const encodedPath=relativePath.split('/').map(encodeURIComponent).join('/');
+    const apiUrl='https://api.github.com/repos/'+repository+'/contents/'+encodedPath;
+    const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+    const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
+    let existingSha=null;
+    if(existing.ok) { const current=await existing.json(); existingSha=current.sha; }
+    else if(existing.status!==404) { const detail=await existing.text(); throw new Error('GitHub could not check the image file ('+existing.status+'). '+detail.slice(0,180)); }
+    const payload={message:(existingSha?'Replace':'Add')+' cafe menu image: '+name,content:bytes.toString('base64'),branch:targetBranch};
+    if(existingSha) payload.sha=existingSha;
+    const response=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.message||('GitHub image upload failed ('+response.status+').'));
+    // Keep the running TEST instance in sync immediately; the GitHub commit remains the durable source for the next deploy.
+    const localFolder=path.join(menuImageRoot,category);
+    fs.mkdirSync(localFolder,{recursive:true});
+    fs.writeFileSync(path.join(localFolder,name),bytes);
+    res.set('Cache-Control','no-store');
+    res.json({success:true,replaced:!!existingSha,updatedOnTestInstance:true,commit:result.commit&&result.commit.sha});
+  } catch(e) {
+    console.error('image upload:',e.message);
+    res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
+  }
+});
+app.get('/api/menu-images', (_req, res) => {
+  try {
+    const imageRoot = path.join(__dirname, 'public', 'images', 'All pictures');
+    const allowed = /\.(jpe?g|png|webp|gif)$/i;
+    const images = [];
+    for (const category of fs.readdirSync(imageRoot, { withFileTypes: true })) {
+      if (!category.isDirectory()) continue;
+      const folder = path.join(imageRoot, category.name);
+      for (const file of fs.readdirSync(folder, { withFileTypes: true })) {
+        if (!file.isFile() || !allowed.test(file.name)) continue;
+        images.push({
+          name: file.name,
+          category: category.name,
+          url: '/images/All%20pictures/' + encodeURIComponent(category.name) + '/' + encodeURIComponent(file.name)
+        });
+      }
+    }
+    res.set('Cache-Control', 'no-store');
+    res.json({ images });
+  } catch (e) {
+    console.error('menu image manifest:', e.message);
+    res.status(503).json({ error: 'Menu images are temporarily unavailable.' });
+  }
+});
+app.use(express.static(path.join(__dirname, 'public'), {
+  extensions: ['html'],
+  setHeaders(res, filePath) {
+    if (/\.(jpe?g|png|webp|gif|svg)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
+}));
+app.get('*', (req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
+app.use((err,_req,res,_next) => { console.error(err); res.status(500).json({ error: 'Unexpected server error.' }); });
+app.listen(PORT, '0.0.0.0', () => console.log(`Minerva Cafe checkout listening on ${PORT}`));

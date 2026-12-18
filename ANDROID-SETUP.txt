@@ -1,0 +1,13 @@
+MINERVA CAFE — ANDROID SETUP CHECKLIST
+
+1. Keep the Test Mode API Key ID and Secret saved privately. Do not send either to ChatGPT.
+2. Choose a Node.js host with HTTPS and persistent disk; static-only HTML hosting cannot run this checkout backend.
+3. Upload the entire ZIP and extract it in the host's project/repository area.
+4. In the host's Environment Variables / Secrets section, add the values listed in README.md. Add them one by one; never place the secret in public/index.html.
+5. Set NODE_ENV to production, SESSION_SECRET to a random string of 32+ characters, ADMIN_PASSWORD to a unique password of 14+ characters, and the Razorpay keys to the Test Mode pair.
+6. Deploy with `npm install` and `npm start` (or the host's equivalent build/start settings).
+7. Visit /api/health and confirm onlinePaymentsConfigured is true.
+8. Test checkout and dashboard at /admin.html. Test payments are simulated, not real.
+9. Keep Menuthere disconnected and do not enable Live Mode during this test phase.
+
+The actual API keys are intentionally not inserted into this package.

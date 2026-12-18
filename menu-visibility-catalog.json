@@ -1,0 +1,2508 @@
+{
+  "categories": [
+    {
+      "slug": "breakfast",
+      "label": "All Day Breakfast",
+      "items": [
+        {
+          "name": "Thatte Idli",
+          "key": "breakfast|thatte idli"
+        },
+        {
+          "name": "Button Idli",
+          "key": "breakfast|button idli"
+        },
+        {
+          "name": "Button Idli Sambar",
+          "key": "breakfast|button idli sambar"
+        },
+        {
+          "name": "Button Vada",
+          "key": "breakfast|button vada"
+        },
+        {
+          "name": "Button Vada Sambar",
+          "key": "breakfast|button vada sambar"
+        },
+        {
+          "name": "Button Idli Vada Sambar",
+          "key": "breakfast|button idli vada sambar"
+        },
+        {
+          "name": "Puri Aloo Curry",
+          "key": "breakfast|puri aloo curry"
+        },
+        {
+          "name": "Minerva Cafe special plain steam dosa",
+          "key": "breakfast|minerva cafe special plain steam dosa"
+        },
+        {
+          "name": "Minerva Cafe onion steam dosa",
+          "key": "breakfast|minerva cafe onion steam dosa"
+        },
+        {
+          "name": "Minerva Cafe karam steam dosa",
+          "key": "breakfast|minerva cafe karam steam dosa"
+        },
+        {
+          "name": "Brown rice plain dosa",
+          "key": "breakfast|brown rice plain dosa"
+        },
+        {
+          "name": "Brown rice onion dosa",
+          "key": "breakfast|brown rice onion dosa"
+        },
+        {
+          "name": "Brown rice karam dosa",
+          "key": "breakfast|brown rice karam dosa"
+        },
+        {
+          "name": "Brown rice masala dosa",
+          "key": "breakfast|brown rice masala dosa"
+        },
+        {
+          "name": "Onion pesatattu",
+          "key": "breakfast|onion pesatattu"
+        }
+      ],
+      "menu": "breakfastMenu"
+    },
+    {
+      "slug": "mocktails",
+      "label": "Mocktails",
+      "items": [
+        {
+          "name": "Fresh lime soda",
+          "key": "mocktails|fresh lime soda"
+        },
+        {
+          "name": "Masala soda",
+          "key": "mocktails|masala soda"
+        },
+        {
+          "name": "Pina colada",
+          "key": "mocktails|pina colada"
+        },
+        {
+          "name": "Cranberry colada",
+          "key": "mocktails|cranberry colada"
+        },
+        {
+          "name": "Blue lagoon",
+          "key": "mocktails|blue lagoon"
+        },
+        {
+          "name": "Virginia mojito",
+          "key": "mocktails|virginia mojito"
+        },
+        {
+          "name": "Passion fruit mojito",
+          "key": "mocktails|passion fruit mojito"
+        },
+        {
+          "name": "Orange chatpata",
+          "key": "mocktails|orange chatpata"
+        },
+        {
+          "name": "Mango chatpata",
+          "key": "mocktails|mango chatpata"
+        },
+        {
+          "name": "Anar chatpata",
+          "key": "mocktails|anar chatpata"
+        },
+        {
+          "name": "Water melon chatpata",
+          "key": "mocktails|water melon chatpata"
+        },
+        {
+          "name": "Chilli guava",
+          "key": "mocktails|chilli guava"
+        }
+      ],
+      "menu": "mocktailsMenu"
+    },
+    {
+      "slug": "milkshakes",
+      "label": "Milkshakes",
+      "items": [
+        {
+          "name": "Strawberry milkshake",
+          "key": "milkshakes|strawberry milkshake"
+        },
+        {
+          "name": "Chocolate milkshake",
+          "key": "milkshakes|chocolate milkshake"
+        },
+        {
+          "name": "Banana milkshake",
+          "key": "milkshakes|banana milkshake"
+        },
+        {
+          "name": "Oreo milkshake",
+          "key": "milkshakes|oreo milkshake"
+        },
+        {
+          "name": "Nutella milkshake",
+          "key": "milkshakes|nutella milkshake"
+        },
+        {
+          "name": "Ferrero Rocher Milkshake",
+          "key": "milkshakes|ferrero rocher milkshake"
+        }
+      ],
+      "menu": "milkshakesMenu"
+    },
+    {
+      "slug": "starters",
+      "label": "Starters",
+      "items": [
+        {
+          "name": "Sabudana vada (2 pcs)",
+          "key": "starters|sabudana vada 2 pcs"
+        },
+        {
+          "name": "Onion samosettes (6 pcs)",
+          "key": "starters|onion samosettes 6 pcs"
+        },
+        {
+          "name": "Corn samosettes (6 pcs)",
+          "key": "starters|corn samosettes 6 pcs"
+        },
+        {
+          "name": "French fries",
+          "key": "starters|french fries"
+        },
+        {
+          "name": "Onion rings",
+          "key": "starters|onion rings"
+        },
+        {
+          "name": "Peri Peri fries",
+          "key": "starters|peri peri fries"
+        },
+        {
+          "name": "Beetroot nuggets",
+          "key": "starters|beetroot nuggets"
+        },
+        {
+          "name": "Malai paneer roll",
+          "key": "starters|malai paneer roll"
+        },
+        {
+          "name": "Spring roll",
+          "key": "starters|spring roll"
+        },
+        {
+          "name": "Croquettes",
+          "key": "starters|croquettes"
+        },
+        {
+          "name": "Corn and cheese balls",
+          "key": "starters|corn and cheese balls"
+        },
+        {
+          "name": "Crispy corn kernels",
+          "key": "starters|crispy corn kernels"
+        },
+        {
+          "name": "Paneer poppers",
+          "key": "starters|paneer poppers"
+        },
+        {
+          "name": "Jalapeno cheese poppers",
+          "key": "starters|jalapeno cheese poppers"
+        }
+      ],
+      "menu": "startersMenu"
+    },
+    {
+      "slug": "soups",
+      "label": "Soups",
+      "items": [
+        {
+          "name": "Veg Manchow Soup",
+          "key": "soups|veg manchow soup"
+        },
+        {
+          "name": "Sweet Corn Vegetable Soup",
+          "key": "soups|sweet corn vegetable soup"
+        },
+        {
+          "name": "Lemon & Coriander Soup",
+          "key": "soups|lemon coriander soup"
+        },
+        {
+          "name": "Hot & Sour Soup",
+          "key": "soups|hot sour soup"
+        },
+        {
+          "name": "Veg Clear Soup",
+          "key": "soups|veg clear soup"
+        },
+        {
+          "name": "Cream of Tomato Soup",
+          "key": "soups|cream of tomato soup"
+        },
+        {
+          "name": "Spinach Soup or Palak Shorba",
+          "key": "soups|spinach soup or palak shorba"
+        },
+        {
+          "name": "Mixed Vegetable Soup",
+          "key": "soups|mixed vegetable soup"
+        },
+        {
+          "name": "Mulligatawny Soup",
+          "key": "soups|mulligatawny soup"
+        },
+        {
+          "name": "Drumstick Soup",
+          "key": "soups|drumstick soup"
+        },
+        {
+          "name": "Veg Manchow Soup",
+          "key": "soups|veg manchow soup"
+        },
+        {
+          "name": "Veg Cantonese Soup",
+          "key": "soups|veg cantonese soup"
+        }
+      ],
+      "menu": "soupsMenu"
+    },
+    {
+      "slug": "chinese",
+      "label": "Starters - Chinese(lunch and dinner)",
+      "items": [
+        {
+          "name": "Crispy Vegetable",
+          "key": "chinese|crispy vegetable"
+        },
+        {
+          "name": "Veg Manchurian",
+          "key": "chinese|veg manchurian"
+        },
+        {
+          "name": "Veg Spring Roll",
+          "key": "chinese|veg spring roll"
+        },
+        {
+          "name": "Gobi Manchurian",
+          "key": "chinese|gobi manchurian"
+        },
+        {
+          "name": "Minerva Special Spring Roll",
+          "key": "chinese|minerva special spring roll"
+        },
+        {
+          "name": "Crispy Manchurian",
+          "key": "chinese|crispy manchurian"
+        },
+        {
+          "name": "Mushroom Manchurian",
+          "key": "chinese|mushroom manchurian"
+        },
+        {
+          "name": "Diced Paneer Red Pepper",
+          "key": "chinese|diced paneer red pepper"
+        },
+        {
+          "name": "Baby Corn Manchurian",
+          "key": "chinese|baby corn manchurian"
+        },
+        {
+          "name": "Crispy Baby Corn",
+          "key": "chinese|crispy baby corn"
+        },
+        {
+          "name": "Crispy Corn",
+          "key": "chinese|crispy corn"
+        },
+        {
+          "name": "Chilli Paneer",
+          "key": "chinese|chilli paneer"
+        },
+        {
+          "name": "Paneer/Gobi/Aloo 65",
+          "key": "chinese|paneer gobi aloo 65"
+        },
+        {
+          "name": "Paneer Majestic",
+          "key": "chinese|paneer majestic"
+        },
+        {
+          "name": "Veg Gold Coin",
+          "key": "chinese|veg gold coin"
+        },
+        {
+          "name": "Veg Chow with Cashew",
+          "key": "chinese|veg chow with cashew"
+        },
+        {
+          "name": "Veg Chow with Almond",
+          "key": "chinese|veg chow with almond"
+        },
+        {
+          "name": "Veg Schezwan",
+          "key": "chinese|veg schezwan"
+        },
+        {
+          "name": "Veg Manchurian",
+          "key": "chinese|veg manchurian"
+        },
+        {
+          "name": "Gobi Manchurian",
+          "key": "chinese|gobi manchurian"
+        },
+        {
+          "name": "Veggies in Hot Garlic Sauce",
+          "key": "chinese|veggies in hot garlic sauce"
+        },
+        {
+          "name": "Baby Corn Manchurian",
+          "key": "chinese|baby corn manchurian"
+        },
+        {
+          "name": "Mushroom Manchurian",
+          "key": "chinese|mushroom manchurian"
+        },
+        {
+          "name": "Chilli Paneer",
+          "key": "chinese|chilli paneer"
+        },
+        {
+          "name": "Veg Fried Rice",
+          "key": "chinese|veg fried rice"
+        },
+        {
+          "name": "Corn Fried Rice",
+          "key": "chinese|corn fried rice"
+        },
+        {
+          "name": "Baby Corn & Capsicum Fried Rice",
+          "key": "chinese|baby corn capsicum fried rice"
+        },
+        {
+          "name": "Veg Noodles",
+          "key": "chinese|veg noodles"
+        },
+        {
+          "name": "Veg Soft Noodles",
+          "key": "chinese|veg soft noodles"
+        },
+        {
+          "name": "American Chopsy",
+          "key": "chinese|american chopsy"
+        },
+        {
+          "name": "Chinese Chopsy",
+          "key": "chinese|chinese chopsy"
+        },
+        {
+          "name": "Chilli Garlic Noodles/Fried Rice",
+          "key": "chinese|chilli garlic noodles fried rice"
+        },
+        {
+          "name": "Veg Schezwan Noodles/Fried Rice",
+          "key": "chinese|veg schezwan noodles fried rice"
+        }
+      ],
+      "menu": "chineseMenu"
+    },
+    {
+      "slug": "indian-main-course",
+      "label": "Indian main course(lunch and dinner)",
+      "items": [
+        {
+          "name": "Dal Fry",
+          "key": "indian-main-course|dal fry"
+        },
+        {
+          "name": "Palak Dal",
+          "key": "indian-main-course|palak dal"
+        },
+        {
+          "name": "Dal Makhani",
+          "key": "indian-main-course|dal makhani"
+        },
+        {
+          "name": "Dal Tadka",
+          "key": "indian-main-course|dal tadka"
+        },
+        {
+          "name": "Plain Palak",
+          "key": "indian-main-course|plain palak"
+        },
+        {
+          "name": "Aloo Mutter",
+          "key": "indian-main-course|aloo mutter"
+        },
+        {
+          "name": "Veg Jalfrezi",
+          "key": "indian-main-course|veg jalfrezi"
+        },
+        {
+          "name": "Aloo Gobi",
+          "key": "indian-main-course|aloo gobi"
+        },
+        {
+          "name": "Gobi Mutter",
+          "key": "indian-main-course|gobi mutter"
+        },
+        {
+          "name": "Green Peas Masala",
+          "key": "indian-main-course|green peas masala"
+        },
+        {
+          "name": "Aloo Jeera",
+          "key": "indian-main-course|aloo jeera"
+        },
+        {
+          "name": "Aloo Palak",
+          "key": "indian-main-course|aloo palak"
+        },
+        {
+          "name": "Mixed Veg Curry",
+          "key": "indian-main-course|mixed veg curry"
+        },
+        {
+          "name": "Veg Kofta Curry",
+          "key": "indian-main-course|veg kofta curry"
+        },
+        {
+          "name": "Veg Kolhapuri",
+          "key": "indian-main-course|veg kolhapuri"
+        },
+        {
+          "name": "Palak Paneer",
+          "key": "indian-main-course|palak paneer"
+        },
+        {
+          "name": "Capsicum Masala",
+          "key": "indian-main-course|capsicum masala"
+        },
+        {
+          "name": "Mutter Paneer",
+          "key": "indian-main-course|mutter paneer"
+        },
+        {
+          "name": "Kadai Vegetable",
+          "key": "indian-main-course|kadai vegetable"
+        },
+        {
+          "name": "Baby Corn Masala",
+          "key": "indian-main-course|baby corn masala"
+        },
+        {
+          "name": "Paneer Butter Masala",
+          "key": "indian-main-course|paneer butter masala"
+        },
+        {
+          "name": "Kadai Paneer",
+          "key": "indian-main-course|kadai paneer"
+        },
+        {
+          "name": "Paneer Shahi Kurma",
+          "key": "indian-main-course|paneer shahi kurma"
+        },
+        {
+          "name": "Malai Kofta",
+          "key": "indian-main-course|malai kofta"
+        },
+        {
+          "name": "Stuffed Tomato",
+          "key": "indian-main-course|stuffed tomato"
+        },
+        {
+          "name": "Stuffed Capsicum",
+          "key": "indian-main-course|stuffed capsicum"
+        },
+        {
+          "name": "Paneer Tikka Masala",
+          "key": "indian-main-course|paneer tikka masala"
+        },
+        {
+          "name": "Mushroom Masala",
+          "key": "indian-main-course|mushroom masala"
+        },
+        {
+          "name": "Adrak Vegetable",
+          "key": "indian-main-course|adrak vegetable"
+        },
+        {
+          "name": "Veg Chettinad",
+          "key": "indian-main-course|veg chettinad"
+        },
+        {
+          "name": "Veg Chatpat",
+          "key": "indian-main-course|veg chatpat"
+        },
+        {
+          "name": "Paneer Subji Rogan Josh",
+          "key": "indian-main-course|paneer subji rogan josh"
+        },
+        {
+          "name": "Methi Chaman Hariyali",
+          "key": "indian-main-course|methi chaman hariyali"
+        },
+        {
+          "name": "Nilgiri Vegetable",
+          "key": "indian-main-course|nilgiri vegetable"
+        },
+        {
+          "name": "Veg Do Pyaza",
+          "key": "indian-main-course|veg do pyaza"
+        },
+        {
+          "name": "Sabji Bahar",
+          "key": "indian-main-course|sabji bahar"
+        },
+        {
+          "name": "Dum Aloo",
+          "key": "indian-main-course|dum aloo"
+        },
+        {
+          "name": "Dum Gobi",
+          "key": "indian-main-course|dum gobi"
+        },
+        {
+          "name": "Kaju Masala",
+          "key": "indian-main-course|kaju masala"
+        },
+        {
+          "name": "Makki Matar Pasand",
+          "key": "indian-main-course|makki matar pasand"
+        },
+        {
+          "name": "Corn Palak",
+          "key": "indian-main-course|corn palak"
+        },
+        {
+          "name": "South Indian Thali (12 PM to 3 PM)",
+          "key": "indian-main-course|south indian thali 12 pm to 3 pm"
+        },
+        {
+          "name": "Paneer Butter Masala",
+          "key": "indian-main-course|paneer butter masala"
+        },
+        {
+          "name": "Paneer Subji Rogan Josh",
+          "key": "indian-main-course|paneer subji rogan josh"
+        },
+        {
+          "name": "Nilgiri Vegetable",
+          "key": "indian-main-course|nilgiri vegetable"
+        },
+        {
+          "name": "Mutter Paneer",
+          "key": "indian-main-course|mutter paneer"
+        },
+        {
+          "name": "Palak Paneer",
+          "key": "indian-main-course|palak paneer"
+        },
+        {
+          "name": "Paneer Shahi Korma",
+          "key": "indian-main-course|paneer shahi korma"
+        },
+        {
+          "name": "Roti",
+          "key": "indian-main-course|roti"
+        },
+        {
+          "name": "Naan",
+          "key": "indian-main-course|naan"
+        },
+        {
+          "name": "Pulka",
+          "key": "indian-main-course|pulka"
+        },
+        {
+          "name": "Rumali roti",
+          "key": "indian-main-course|rumali roti"
+        },
+        {
+          "name": "Butter rumali roti",
+          "key": "indian-main-course|butter rumali roti"
+        },
+        {
+          "name": "Butter naan",
+          "key": "indian-main-course|butter naan"
+        },
+        {
+          "name": "Garlic naan",
+          "key": "indian-main-course|garlic naan"
+        },
+        {
+          "name": "Paratha",
+          "key": "indian-main-course|paratha"
+        },
+        {
+          "name": "Kulcha",
+          "key": "indian-main-course|kulcha"
+        },
+        {
+          "name": "Stuffed kulcha",
+          "key": "indian-main-course|stuffed kulcha"
+        },
+        {
+          "name": "Onion kulcha",
+          "key": "indian-main-course|onion kulcha"
+        },
+        {
+          "name": "Paneer kulcha",
+          "key": "indian-main-course|paneer kulcha"
+        },
+        {
+          "name": "Stuffed paratha",
+          "key": "indian-main-course|stuffed paratha"
+        },
+        {
+          "name": "Pudina paratha",
+          "key": "indian-main-course|pudina paratha"
+        },
+        {
+          "name": "Veg biryani",
+          "key": "indian-main-course|veg biryani"
+        },
+        {
+          "name": "Peas pulao",
+          "key": "indian-main-course|peas pulao"
+        },
+        {
+          "name": "Jeera rice",
+          "key": "indian-main-course|jeera rice"
+        },
+        {
+          "name": "Curd rice",
+          "key": "indian-main-course|curd rice"
+        },
+        {
+          "name": "Green salad",
+          "key": "indian-main-course|green salad"
+        },
+        {
+          "name": "Mix raitha",
+          "key": "indian-main-course|mix raitha"
+        },
+        {
+          "name": "Roasted papad",
+          "key": "indian-main-course|roasted papad"
+        },
+        {
+          "name": "Masala papad",
+          "key": "indian-main-course|masala papad"
+        },
+        {
+          "name": "Gulab jamun",
+          "key": "indian-main-course|gulab jamun"
+        },
+        {
+          "name": "Gulab jamun with icecream",
+          "key": "indian-main-course|gulab jamun with icecream"
+        }
+      ],
+      "menu": "indian-main-courseMenu"
+    },
+    {
+      "slug": "pastas",
+      "label": "Pastas",
+      "items": [
+        {
+          "name": "Veg Penne Pasta",
+          "key": "pastas|veg penne pasta"
+        },
+        {
+          "name": "Mac n Cheese (Plain)",
+          "key": "pastas|mac n cheese plain"
+        },
+        {
+          "name": "Mac n Cheese (Paneer Fillet)",
+          "key": "pastas|mac n cheese paneer fillet"
+        },
+        {
+          "name": "Creamy Spinach Pasta",
+          "key": "pastas|creamy spinach pasta"
+        },
+        {
+          "name": "Spaghetti Aglio e Olio with Vegetables",
+          "key": "pastas|spaghetti aglio e olio with vegetables"
+        }
+      ],
+      "menu": "pastasMenu"
+    },
+    {
+      "slug": "desserts",
+      "label": "Desserts",
+      "items": [
+        {
+          "name": "Apricot fusion",
+          "key": "desserts|apricot fusion"
+        },
+        {
+          "name": "Rasmalai fusion",
+          "key": "desserts|rasmalai fusion"
+        },
+        {
+          "name": "Gulab jamun fusion",
+          "key": "desserts|gulab jamun fusion"
+        },
+        {
+          "name": "Kunafa cheese cake",
+          "key": "desserts|kunafa cheese cake"
+        },
+        {
+          "name": "Belgian chocolate brownie",
+          "key": "desserts|belgian chocolate brownie"
+        },
+        {
+          "name": "Chocolate donut",
+          "key": "desserts|chocolate donut"
+        },
+        {
+          "name": "Blueberry cold cheese cake",
+          "key": "desserts|blueberry cold cheese cake"
+        },
+        {
+          "name": "Biscoff baked cheesecake",
+          "key": "desserts|biscoff baked cheesecake"
+        },
+        {
+          "name": "Dubai chocolate pistachio opera",
+          "key": "desserts|dubai chocolate pistachio opera"
+        },
+        {
+          "name": "Brownie with icecream and chocolate",
+          "key": "desserts|brownie with icecream and chocolate"
+        },
+        {
+          "name": "Dark chocolate cake",
+          "key": "desserts|dark chocolate cake"
+        },
+        {
+          "name": "Twice baked chocolate cake",
+          "key": "desserts|twice baked chocolate cake"
+        },
+        {
+          "name": "Carrot cake",
+          "key": "desserts|carrot cake"
+        },
+        {
+          "name": "Banana bread",
+          "key": "desserts|banana bread"
+        }
+      ],
+      "menu": "dessertsMenu"
+    },
+    {
+      "slug": "pastries",
+      "label": "Pastries",
+      "items": [
+        {
+          "name": "Pineapple",
+          "key": "pastries|pineapple"
+        },
+        {
+          "name": "Butterscotch",
+          "key": "pastries|butterscotch"
+        },
+        {
+          "name": "Red velvet",
+          "key": "pastries|red velvet"
+        },
+        {
+          "name": "Rasmalai",
+          "key": "pastries|rasmalai"
+        },
+        {
+          "name": "Blackforest",
+          "key": "pastries|blackforest"
+        },
+        {
+          "name": "Tiramisu",
+          "key": "pastries|tiramisu"
+        },
+        {
+          "name": "Chocolate",
+          "key": "pastries|chocolate"
+        },
+        {
+          "name": "Death by chocolate",
+          "key": "pastries|death by chocolate"
+        }
+      ],
+      "menu": "pastriesMenu"
+    },
+    {
+      "slug": "cakes",
+      "label": "Cakes",
+      "items": [
+        {
+          "name": "Pineapple",
+          "key": "cakes|pineapple"
+        },
+        {
+          "name": "Butterscotch",
+          "key": "cakes|butterscotch"
+        },
+        {
+          "name": "Strawberry",
+          "key": "cakes|strawberry"
+        },
+        {
+          "name": "Blackforest",
+          "key": "cakes|blackforest"
+        },
+        {
+          "name": "Chocolate",
+          "key": "cakes|chocolate"
+        },
+        {
+          "name": "Blueberry",
+          "key": "cakes|blueberry"
+        },
+        {
+          "name": "Fresh fruit",
+          "key": "cakes|fresh fruit"
+        },
+        {
+          "name": "Italian chocolate",
+          "key": "cakes|italian chocolate"
+        },
+        {
+          "name": "Chocolate truffle",
+          "key": "cakes|chocolate truffle"
+        },
+        {
+          "name": "Hot chocolate",
+          "key": "cakes|hot chocolate"
+        },
+        {
+          "name": "Photo cake",
+          "key": "cakes|photo cake"
+        },
+        {
+          "name": "Apple cake",
+          "key": "cakes|apple cake"
+        },
+        {
+          "name": "Litchi cake",
+          "key": "cakes|litchi cake"
+        },
+        {
+          "name": "Siniaapple",
+          "key": "cakes|siniaapple"
+        },
+        {
+          "name": "black current",
+          "key": "cakes|black current"
+        },
+        {
+          "name": "Choco blueberry",
+          "key": "cakes|choco blueberry"
+        },
+        {
+          "name": "Choco strawberry",
+          "key": "cakes|choco strawberry"
+        },
+        {
+          "name": "Choco almond",
+          "key": "cakes|choco almond"
+        },
+        {
+          "name": "Chocolate fresh fruit",
+          "key": "cakes|chocolate fresh fruit"
+        },
+        {
+          "name": "Chocolate chips",
+          "key": "cakes|chocolate chips"
+        },
+        {
+          "name": "Designer chocolate cake with gold gel",
+          "key": "cakes|designer chocolate cake with gold gel"
+        },
+        {
+          "name": "Blackforest",
+          "key": "cakes|blackforest"
+        },
+        {
+          "name": "Strawberry",
+          "key": "cakes|strawberry"
+        },
+        {
+          "name": "Butterscotch",
+          "key": "cakes|butterscotch"
+        },
+        {
+          "name": "Chocolate truffle",
+          "key": "cakes|chocolate truffle"
+        },
+        {
+          "name": "Blueberry",
+          "key": "cakes|blueberry"
+        },
+        {
+          "name": "Darkforest",
+          "key": "cakes|darkforest"
+        },
+        {
+          "name": "Chocorich",
+          "key": "cakes|chocorich"
+        },
+        {
+          "name": "Whiteforest",
+          "key": "cakes|whiteforest"
+        },
+        {
+          "name": "Rasmalai blast",
+          "key": "cakes|rasmalai blast"
+        },
+        {
+          "name": "Ferrero rocher",
+          "key": "cakes|ferrero rocher"
+        },
+        {
+          "name": "Kitkat",
+          "key": "cakes|kitkat"
+        },
+        {
+          "name": "Oreo",
+          "key": "cakes|oreo"
+        }
+      ],
+      "menu": "cakesMenu"
+    },
+    {
+      "slug": "teas",
+      "label": "Teas",
+      "items": [
+        {
+          "name": "Minerva Tea",
+          "key": "teas|minerva tea"
+        },
+        {
+          "name": "Minerva Special Tea",
+          "key": "teas|minerva special tea"
+        },
+        {
+          "name": "Minerva Special Black Tea",
+          "key": "teas|minerva special black tea"
+        },
+        {
+          "name": "Lemon Tea",
+          "key": "teas|lemon tea"
+        },
+        {
+          "name": "Lemon Tea with Honey",
+          "key": "teas|lemon tea with honey"
+        },
+        {
+          "name": "Kahwa Tea",
+          "key": "teas|kahwa tea"
+        },
+        {
+          "name": "Orange Pekoe",
+          "key": "teas|orange pekoe"
+        },
+        {
+          "name": "Jaggery Tea",
+          "key": "teas|jaggery tea"
+        },
+        {
+          "name": "Ginger Tea",
+          "key": "teas|ginger tea"
+        },
+        {
+          "name": "Green Tea",
+          "key": "teas|green tea"
+        },
+        {
+          "name": "Green Tea with Honey",
+          "key": "teas|green tea with honey"
+        },
+        {
+          "name": "Green Lemon Tea",
+          "key": "teas|green lemon tea"
+        },
+        {
+          "name": "Green Lemon Tea with Honey",
+          "key": "teas|green lemon tea with honey"
+        },
+        {
+          "name": "Kesar Tea",
+          "key": "teas|kesar tea"
+        },
+        {
+          "name": "Bubble Tea",
+          "key": "teas|bubble tea"
+        },
+        {
+          "name": "Masala Tea",
+          "key": "teas|masala tea"
+        },
+        {
+          "name": "Small Kettle with Tea (serves four)",
+          "key": "teas|small kettle with tea serves four"
+        },
+        {
+          "name": "Large Kettle with Tea (serves 7)",
+          "key": "teas|large kettle with tea serves 7"
+        }
+      ],
+      "menu": "teasMenu"
+    },
+    {
+      "slug": "coffees",
+      "label": "Coffees",
+      "items": [
+        {
+          "name": "Minerva Cafe Special Coffee",
+          "key": "coffees|minerva cafe special coffee"
+        },
+        {
+          "name": "Espresso",
+          "key": "coffees|espresso"
+        },
+        {
+          "name": "Cafe Americano",
+          "key": "coffees|cafe americano"
+        },
+        {
+          "name": "Cafe Latte",
+          "key": "coffees|cafe latte"
+        },
+        {
+          "name": "Cappuccino",
+          "key": "coffees|cappuccino"
+        },
+        {
+          "name": "Cafe Mocha",
+          "key": "coffees|cafe mocha"
+        },
+        {
+          "name": "Cinnamon Latte",
+          "key": "coffees|cinnamon latte"
+        },
+        {
+          "name": "Caramel Macchiato",
+          "key": "coffees|caramel macchiato"
+        },
+        {
+          "name": "Hazelnut Latte",
+          "key": "coffees|hazelnut latte"
+        },
+        {
+          "name": "Brownie Mocha",
+          "key": "coffees|brownie mocha"
+        }
+      ],
+      "menu": "coffeesMenu"
+    },
+    {
+      "slug": "iced coffees",
+      "label": "Iced coffees",
+      "items": [
+        {
+          "name": "Iced Ameticano",
+          "key": "iced coffees|iced ameticano"
+        },
+        {
+          "name": "Iced Mocha",
+          "key": "iced coffees|iced mocha"
+        },
+        {
+          "name": "Iced Latte",
+          "key": "iced coffees|iced latte"
+        },
+        {
+          "name": "Shakatetto",
+          "key": "iced coffees|shakatetto"
+        },
+        {
+          "name": "Vegan Latte",
+          "key": "iced coffees|vegan latte"
+        },
+        {
+          "name": "Vegan Iced Latte",
+          "key": "iced coffees|vegan iced latte"
+        }
+      ],
+      "menu": "icedCoffeesMenu"
+    },
+    {
+      "slug": "dark passion coffee",
+      "label": "Dark (Passion) Coffee",
+      "items": [
+        {
+          "name": "Espresso Double Shot",
+          "key": "dark passion coffee|espresso double shot"
+        },
+        {
+          "name": "Black Coffee",
+          "key": "dark passion coffee|black coffee"
+        },
+        {
+          "name": "Irish Coffee",
+          "key": "dark passion coffee|irish coffee"
+        }
+      ],
+      "menu": "darkPassionCoffeeMenu"
+    },
+    {
+      "slug": "iced teas and cold coffees",
+      "label": "Iced Teas and Cold Coffees",
+      "items": [
+        {
+          "name": "Iced Lemon Tea",
+          "key": "iced teas and cold coffees|iced lemon tea"
+        },
+        {
+          "name": "Peach Iced Tea",
+          "key": "iced teas and cold coffees|peach iced tea"
+        },
+        {
+          "name": "Passion Fruit Iced Tea",
+          "key": "iced teas and cold coffees|passion fruit iced tea"
+        },
+        {
+          "name": "Strawberry Iced Tea",
+          "key": "iced teas and cold coffees|strawberry iced tea"
+        },
+        {
+          "name": "Classic Cold Coffee",
+          "key": "iced teas and cold coffees|classic cold coffee"
+        }
+      ],
+      "menu": "icedTeasColdCoffeesMenu"
+    },
+    {
+      "slug": "espresso based infusion",
+      "label": "Espresso Based Infusion",
+      "items": [
+        {
+          "name": "Guava Coffee",
+          "key": "espresso based infusion|guava coffee"
+        },
+        {
+          "name": "Espresso Tonic",
+          "key": "espresso based infusion|espresso tonic"
+        },
+        {
+          "name": "Espresso Sunrise",
+          "key": "espresso based infusion|espresso sunrise"
+        }
+      ],
+      "menu": "espressoInfusionMenu"
+    },
+    {
+      "slug": "frappes",
+      "label": "Frappes",
+      "items": [
+        {
+          "name": "Roast Special Frappe",
+          "key": "frappes|roast special frappe"
+        },
+        {
+          "name": "Biscoff Coffee Brunch Frappe",
+          "key": "frappes|biscoff coffee brunch frappe"
+        },
+        {
+          "name": "Brownie Blast Frappe",
+          "key": "frappes|brownie blast frappe"
+        },
+        {
+          "name": "Coffee Rocher Frappe",
+          "key": "frappes|coffee rocher frappe"
+        }
+      ],
+      "menu": "frappesMenu"
+    },
+    {
+      "slug": "icecream blend cold coffees",
+      "label": "Icecream Blend Cold Coffees",
+      "items": [
+        {
+          "name": "Icecream Blend Coffee",
+          "key": "icecream blend cold coffees|icecream blend coffee"
+        },
+        {
+          "name": "Chocolate Blend Coffee",
+          "key": "icecream blend cold coffees|chocolate blend coffee"
+        },
+        {
+          "name": "Brownie Blend Coffee",
+          "key": "icecream blend cold coffees|brownie blend coffee"
+        },
+        {
+          "name": "Peanut Butter Blend Coffee",
+          "key": "icecream blend cold coffees|peanut butter blend coffee"
+        },
+        {
+          "name": "Nutella Blend Coffee",
+          "key": "icecream blend cold coffees|nutella blend coffee"
+        },
+        {
+          "name": "Cookie Blend Coffee",
+          "key": "icecream blend cold coffees|cookie blend coffee"
+        },
+        {
+          "name": "Dark Chocolate Cake Blend Coffee",
+          "key": "icecream blend cold coffees|dark chocolate cake blend coffee"
+        },
+        {
+          "name": "Oreo Blend Coffee",
+          "key": "icecream blend cold coffees|oreo blend coffee"
+        }
+      ],
+      "menu": "icecreamBlendColdCoffeesMenu"
+    },
+    {
+      "slug": "frappuccino",
+      "label": "Frappuccinos",
+      "items": [
+        {
+          "name": "Choco kunafa frappuccino",
+          "key": "frappuccino|choco kunafa frappuccino"
+        },
+        {
+          "name": "Choco kunafa creme frappuccino",
+          "key": "frappuccino|choco kunafa creme frappuccino"
+        },
+        {
+          "name": "White mocha frappuccino",
+          "key": "frappuccino|white mocha frappuccino"
+        },
+        {
+          "name": "Caramel java chip frappuccino",
+          "key": "frappuccino|caramel java chip frappuccino"
+        },
+        {
+          "name": "Double chocolate chip frappuccino",
+          "key": "frappuccino|double chocolate chip frappuccino"
+        },
+        {
+          "name": "Green tea creme frappuccino",
+          "key": "frappuccino|green tea creme frappuccino"
+        },
+        {
+          "name": "Tiramisu frappuccino",
+          "key": "frappuccino|tiramisu frappuccino"
+        },
+        {
+          "name": "Espresso frappuccino",
+          "key": "frappuccino|espresso frappuccino"
+        },
+        {
+          "name": "Caramel frappuccino",
+          "key": "frappuccino|caramel frappuccino"
+        },
+        {
+          "name": "Strawberry and cream frappuccino",
+          "key": "frappuccino|strawberry and cream frappuccino"
+        },
+        {
+          "name": "Coffee frappuccino",
+          "key": "frappuccino|coffee frappuccino"
+        },
+        {
+          "name": "Mocha frappuccino",
+          "key": "frappuccino|mocha frappuccino"
+        },
+        {
+          "name": "Java chip frappuccino",
+          "key": "frappuccino|java chip frappuccino"
+        },
+        {
+          "name": "Oreo Nutella frappuccino",
+          "key": "frappuccino|oreo nutella frappuccino"
+        },
+        {
+          "name": "Vanilla creme frappuccino",
+          "key": "frappuccino|vanilla creme frappuccino"
+        },
+        {
+          "name": "Cold coffee frappuccino",
+          "key": "frappuccino|cold coffee frappuccino"
+        },
+        {
+          "name": "Kitkat frappuccino",
+          "key": "frappuccino|kitkat frappuccino"
+        }
+      ],
+      "menu": "frappuccinoMenu"
+    },
+    {
+      "slug": "tea accompaniments",
+      "label": "Tea Accompaniments",
+      "items": [
+        {
+          "name": "Salt Biscuits (1 pc)",
+          "key": "tea accompaniments|salt biscuits 1 pc"
+        },
+        {
+          "name": "100% Atta Biscuits (1 pc)",
+          "key": "tea accompaniments|100 atta biscuits 1 pc"
+        },
+        {
+          "name": "Coconut Biscuits (1 pc)",
+          "key": "tea accompaniments|coconut biscuits 1 pc"
+        },
+        {
+          "name": "Chocochiip Osmania Biscuits (1 pc)",
+          "key": "tea accompaniments|chocochiip osmania biscuits 1 pc"
+        },
+        {
+          "name": "Ragi Biscuits (1 pc)",
+          "key": "tea accompaniments|ragi biscuits 1 pc"
+        },
+        {
+          "name": "Multigrain Cookies (1 pc)",
+          "key": "tea accompaniments|multigrain cookies 1 pc"
+        },
+        {
+          "name": "Palmiers (1 pc)",
+          "key": "tea accompaniments|palmiers 1 pc"
+        },
+        {
+          "name": "Oatmeal Cookies (1 pc)",
+          "key": "tea accompaniments|oatmeal cookies 1 pc"
+        },
+        {
+          "name": "Maska Bun",
+          "key": "tea accompaniments|maska bun"
+        },
+        {
+          "name": "Khara Bun",
+          "key": "tea accompaniments|khara bun"
+        },
+        {
+          "name": "Vada Pav",
+          "key": "tea accompaniments|vada pav"
+        },
+        {
+          "name": "Butter almond cookies (1pc)",
+          "key": "tea accompaniments|butter almond cookies 1pc"
+        },
+        {
+          "name": "Dry fruit biscuits (1pc)",
+          "key": "tea accompaniments|dry fruit biscuits 1pc"
+        },
+        {
+          "name": "Fruit biscuits (1pc)",
+          "key": "tea accompaniments|fruit biscuits 1pc"
+        },
+        {
+          "name": "Melting moments (1pc)",
+          "key": "tea accompaniments|melting moments 1pc"
+        }
+      ],
+      "menu": "teaAccompanimentsMenu"
+    },
+    {
+      "slug": "cold sandwiches",
+      "label": "Cold Sandwiches",
+      "items": [
+        {
+          "name": "Masala Kulcha Sandwich",
+          "key": "cold sandwiches|masala kulcha sandwich"
+        },
+        {
+          "name": "Cheese Garlic Sandwich",
+          "key": "cold sandwiches|cheese garlic sandwich"
+        },
+        {
+          "name": "Mint and Veg Sandwich",
+          "key": "cold sandwiches|mint and veg sandwich"
+        },
+        {
+          "name": "Spicy Paneer Sandwich",
+          "key": "cold sandwiches|spicy paneer sandwich"
+        },
+        {
+          "name": "Biscoff toffee creame",
+          "key": "cold sandwiches|biscoff toffee creame"
+        }
+      ],
+      "menu": "sandwichesMenu"
+    },
+    {
+      "slug": "grilled sandwiches",
+      "label": "Grilled Sandwiches",
+      "items": [
+        {
+          "name": "Corn and Cheese Sandwich",
+          "key": "grilled sandwiches|corn and cheese sandwich"
+        },
+        {
+          "name": "Veg Grill Sandwich",
+          "key": "grilled sandwiches|veg grill sandwich"
+        },
+        {
+          "name": "Paneer Tikka Sandwich",
+          "key": "grilled sandwiches|paneer tikka sandwich"
+        },
+        {
+          "name": "Paneer Hyderabadi Sandwich",
+          "key": "grilled sandwiches|paneer hyderabadi sandwich"
+        },
+        {
+          "name": "Club Sandwich",
+          "key": "grilled sandwiches|club sandwich"
+        }
+      ],
+      "menu": "grilledSandwichesMenu"
+    },
+    {
+      "slug": "croissants",
+      "label": "Croissants",
+      "items": [
+        {
+          "name": "Caprese italiano croissant",
+          "key": "croissants|caprese italiano croissant"
+        },
+        {
+          "name": "Peppy paneer croissant",
+          "key": "croissants|peppy paneer croissant"
+        },
+        {
+          "name": "Butter croissant",
+          "key": "croissants|butter croissant"
+        },
+        {
+          "name": "Belgium chocolate croissant",
+          "key": "croissants|belgium chocolate croissant"
+        },
+        {
+          "name": "Rich almond croissant",
+          "key": "croissants|rich almond croissant"
+        },
+        {
+          "name": "Pista baklava croissant",
+          "key": "croissants|pista baklava croissant"
+        }
+      ],
+      "menu": "croissantsMenu"
+    },
+    {
+      "slug": "juices",
+      "label": "Juices",
+      "items": [
+        {
+          "name": "Pineapple",
+          "key": "juices|pineapple"
+        },
+        {
+          "name": "Watermelon",
+          "key": "juices|watermelon"
+        },
+        {
+          "name": "Carrot",
+          "key": "juices|carrot"
+        },
+        {
+          "name": "Apple",
+          "key": "juices|apple"
+        },
+        {
+          "name": "ABC",
+          "key": "juices|abc"
+        }
+      ],
+      "menu": "juicesMenu"
+    },
+    {
+      "slug": "snacks",
+      "label": "Snacks",
+      "items": [
+        {
+          "name": "Vegetable puff",
+          "key": "snacks|vegetable puff"
+        },
+        {
+          "name": "Paneer puff",
+          "key": "snacks|paneer puff"
+        },
+        {
+          "name": "Spinach and corn puff",
+          "key": "snacks|spinach and corn puff"
+        },
+        {
+          "name": "Veg cheese puff",
+          "key": "snacks|veg cheese puff"
+        },
+        {
+          "name": "Aloo samosa (2 pcs)",
+          "key": "snacks|aloo samosa 2 pcs"
+        },
+        {
+          "name": "Veg lukhmi",
+          "key": "snacks|veg lukhmi"
+        },
+        {
+          "name": "Cheese garlic bread",
+          "key": "snacks|cheese garlic bread"
+        },
+        {
+          "name": "Paneer roll",
+          "key": "snacks|paneer roll"
+        }
+      ],
+      "menu": "snacksMenu"
+    },
+    {
+      "slug": "salads",
+      "label": "Salads",
+      "items": [
+        {
+          "name": "Caesar salad",
+          "key": "salads|caesar salad"
+        },
+        {
+          "name": "Hummus bowl salad",
+          "key": "salads|hummus bowl salad"
+        },
+        {
+          "name": "Apple Orange Carpachio salad",
+          "key": "salads|apple orange carpachio salad"
+        },
+        {
+          "name": "Pumpkin quinoa avoocado salad",
+          "key": "salads|pumpkin quinoa avoocado salad"
+        }
+      ],
+      "menu": "saladsMenu"
+    },
+    {
+      "slug": "pizzas",
+      "label": "Pizzas",
+      "items": [
+        {
+          "name": "Overloaded veggies pizza",
+          "key": "pizzas|overloaded veggies pizza"
+        },
+        {
+          "name": "Mexican mango habanero",
+          "key": "pizzas|mexican mango habanero"
+        },
+        {
+          "name": "American Nashville",
+          "key": "pizzas|american nashville"
+        },
+        {
+          "name": "Korean red chilli",
+          "key": "pizzas|korean red chilli"
+        },
+        {
+          "name": "Japanese wasabi",
+          "key": "pizzas|japanese wasabi"
+        },
+        {
+          "name": "Fiery schezwan veggie",
+          "key": "pizzas|fiery schezwan veggie"
+        },
+        {
+          "name": "Paneer makhani masala",
+          "key": "pizzas|paneer makhani masala"
+        },
+        {
+          "name": "Smoky BBQ veggie",
+          "key": "pizzas|smoky bbq veggie"
+        },
+        {
+          "name": "Ultimate veggie pizza",
+          "key": "pizzas|ultimate veggie pizza"
+        },
+        {
+          "name": "Large half and half pizza",
+          "key": "pizzas|large half and half pizza"
+        },
+        {
+          "name": "Margherita ultimate cheese pizza",
+          "key": "pizzas|margherita ultimate cheese pizza"
+        },
+        {
+          "name": "Southern fiery paneer pizza",
+          "key": "pizzas|southern fiery paneer pizza"
+        },
+        {
+          "name": "Kadhai paneer pizza",
+          "key": "pizzas|kadhai paneer pizza"
+        },
+        {
+          "name": "Spicy sweetcorn onion green chilli pizza",
+          "key": "pizzas|spicy sweetcorn onion green chilli pizza"
+        },
+        {
+          "name": "Chilli pizza",
+          "key": "pizzas|chilli pizza"
+        },
+        {
+          "name": "Chatpata tomato onion chilli pizza",
+          "key": "pizzas|chatpata tomato onion chilli pizza"
+        },
+        {
+          "name": "Cheesy spicy delight",
+          "key": "pizzas|cheesy spicy delight"
+        },
+        {
+          "name": "Chilli paneer sizzle",
+          "key": "pizzas|chilli paneer sizzle"
+        },
+        {
+          "name": "Classic corn",
+          "key": "pizzas|classic corn"
+        },
+        {
+          "name": "Classic onion capsicum",
+          "key": "pizzas|classic onion capsicum"
+        },
+        {
+          "name": "Loaded veggie BBQ",
+          "key": "pizzas|loaded veggie bbq"
+        },
+        {
+          "name": "Cheezy cheese veg",
+          "key": "pizzas|cheezy cheese veg"
+        },
+        {
+          "name": "Kadhaai paneer melts",
+          "key": "pizzas|kadhaai paneer melts"
+        },
+        {
+          "name": "Royal spice paneer melts",
+          "key": "pizzas|royal spice paneer melts"
+        },
+        {
+          "name": "Margherita pizza melts",
+          "key": "pizzas|margherita pizza melts"
+        },
+        {
+          "name": "Corn and cheese",
+          "key": "pizzas|corn and cheese"
+        },
+        {
+          "name": "Schezwan Margherita",
+          "key": "pizzas|schezwan margherita"
+        },
+        {
+          "name": "Veggie feast",
+          "key": "pizzas|veggie feast"
+        },
+        {
+          "name": "Spiced paneer",
+          "key": "pizzas|spiced paneer"
+        },
+        {
+          "name": "Dhaba de kheema",
+          "key": "pizzas|dhaba de kheema"
+        },
+        {
+          "name": "Bold BBQ veggies",
+          "key": "pizzas|bold bbq veggies"
+        },
+        {
+          "name": "Mexican fiesta",
+          "key": "pizzas|mexican fiesta"
+        },
+        {
+          "name": "Tandoori paneer",
+          "key": "pizzas|tandoori paneer"
+        },
+        {
+          "name": "Country feast (large)",
+          "key": "pizzas|country feast large"
+        },
+        {
+          "name": "Ultimate tandoori",
+          "key": "pizzas|ultimate tandoori"
+        },
+        {
+          "name": "Veggies pizza",
+          "key": "pizzas|veggies pizza"
+        },
+        {
+          "name": "Veggie supreme",
+          "key": "pizzas|veggie supreme"
+        },
+        {
+          "name": "Paneer supreme",
+          "key": "pizzas|paneer supreme"
+        },
+        {
+          "name": "Mazedar makhani paneer",
+          "key": "pizzas|mazedar makhani paneer"
+        },
+        {
+          "name": "Double cheese Margherita",
+          "key": "pizzas|double cheese margherita"
+        }
+      ],
+      "menu": "pizzasMenu"
+    },
+    {
+      "slug": "breads",
+      "label": "Breads",
+      "items": [
+        {
+          "name": "Whole wheat bread",
+          "key": "breads|whole wheat bread"
+        },
+        {
+          "name": "Multigrain bread",
+          "key": "breads|multigrain bread"
+        },
+        {
+          "name": "Brioche",
+          "key": "breads|brioche"
+        },
+        {
+          "name": "Bagels",
+          "key": "breads|bagels"
+        },
+        {
+          "name": "Sourdough",
+          "key": "breads|sourdough"
+        },
+        {
+          "name": "Baguettes",
+          "key": "breads|baguettes"
+        },
+        {
+          "name": "Focaccia",
+          "key": "breads|focaccia"
+        },
+        {
+          "name": "Pav & burger buns",
+          "key": "breads|pav burger buns"
+        },
+        {
+          "name": "Garlic bread",
+          "key": "breads|garlic bread"
+        },
+        {
+          "name": "Fruit bread",
+          "key": "breads|fruit bread"
+        },
+        {
+          "name": "Banana bread",
+          "key": "breads|banana bread"
+        },
+        {
+          "name": "Ciabatta",
+          "key": "breads|ciabatta"
+        },
+        {
+          "name": "Double ka meeta bread",
+          "key": "breads|double ka meeta bread"
+        }
+      ],
+      "menu": "breadsMenu"
+    },
+    {
+      "slug": "ice creams",
+      "label": "Icecream",
+      "items": [
+        {
+          "name": "Icecream",
+          "key": "ice creams|icecream"
+        },
+        {
+          "name": "Sitaphal",
+          "key": "ice creams|sitaphal"
+        },
+        {
+          "name": "Belgium chocolate",
+          "key": "ice creams|belgium chocolate"
+        },
+        {
+          "name": "Alphonso mango",
+          "key": "ice creams|alphonso mango"
+        },
+        {
+          "name": "Anjeer",
+          "key": "ice creams|anjeer"
+        },
+        {
+          "name": "Roasted Almond",
+          "key": "ice creams|roasted almond"
+        },
+        {
+          "name": "Tender coconut",
+          "key": "ice creams|tender coconut"
+        },
+        {
+          "name": "Kesar pista",
+          "key": "ice creams|kesar pista"
+        },
+        {
+          "name": "Icecream",
+          "key": "ice creams|icecream"
+        },
+        {
+          "name": "French vanilla",
+          "key": "ice creams|french vanilla"
+        },
+        {
+          "name": "Anjeer",
+          "key": "ice creams|anjeer"
+        },
+        {
+          "name": "Tender coconut",
+          "key": "ice creams|tender coconut"
+        },
+        {
+          "name": "Mixed berries",
+          "key": "ice creams|mixed berries"
+        },
+        {
+          "name": "Alphonso mango",
+          "key": "ice creams|alphonso mango"
+        },
+        {
+          "name": "Choco chip",
+          "key": "ice creams|choco chip"
+        },
+        {
+          "name": "Madagascar chocolate",
+          "key": "ice creams|madagascar chocolate"
+        },
+        {
+          "name": "Sea salt caramel",
+          "key": "ice creams|sea salt caramel"
+        },
+        {
+          "name": "Gulab jamun",
+          "key": "ice creams|gulab jamun"
+        },
+        {
+          "name": "Roasted Almond",
+          "key": "ice creams|roasted almond"
+        },
+        {
+          "name": "Dry fruit overload",
+          "key": "ice creams|dry fruit overload"
+        },
+        {
+          "name": "Coffee walnut",
+          "key": "ice creams|coffee walnut"
+        },
+        {
+          "name": "Belgian chocolate",
+          "key": "ice creams|belgian chocolate"
+        },
+        {
+          "name": "Strawberry",
+          "key": "ice creams|strawberry"
+        },
+        {
+          "name": "Biscrunch",
+          "key": "ice creams|biscrunch"
+        },
+        {
+          "name": "Paan icecream",
+          "key": "ice creams|paan icecream"
+        },
+        {
+          "name": "Gajar halwa",
+          "key": "ice creams|gajar halwa"
+        },
+        {
+          "name": "Chango",
+          "key": "ice creams|chango"
+        },
+        {
+          "name": "Kesar pista",
+          "key": "ice creams|kesar pista"
+        },
+        {
+          "name": "Velvetty Nutella",
+          "key": "ice creams|velvetty nutella"
+        },
+        {
+          "name": "Cookies & cream",
+          "key": "ice creams|cookies cream"
+        },
+        {
+          "name": "Panjiri icecream",
+          "key": "ice creams|panjiri icecream"
+        },
+        {
+          "name": "Strawberry cheesecake",
+          "key": "ice creams|strawberry cheesecake"
+        },
+        {
+          "name": "Jaggery almond",
+          "key": "ice creams|jaggery almond"
+        },
+        {
+          "name": "Apricot",
+          "key": "ice creams|apricot"
+        },
+        {
+          "name": "Chikoo",
+          "key": "ice creams|chikoo"
+        },
+        {
+          "name": "Choco chip",
+          "key": "ice creams|choco chip"
+        },
+        {
+          "name": "Alphonso mango",
+          "key": "ice creams|alphonso mango"
+        },
+        {
+          "name": "Dry fruit overload",
+          "key": "ice creams|dry fruit overload"
+        },
+        {
+          "name": "Sitaphal",
+          "key": "ice creams|sitaphal"
+        },
+        {
+          "name": "Tender coconut",
+          "key": "ice creams|tender coconut"
+        },
+        {
+          "name": "Alphonso mango",
+          "key": "ice creams|alphonso mango"
+        },
+        {
+          "name": "Choco chip",
+          "key": "ice creams|choco chip"
+        },
+        {
+          "name": "Madagascar chocolate",
+          "key": "ice creams|madagascar chocolate"
+        },
+        {
+          "name": "Dry fruit overload",
+          "key": "ice creams|dry fruit overload"
+        },
+        {
+          "name": "Stick malai kulfi",
+          "key": "ice creams|stick malai kulfi"
+        },
+        {
+          "name": "Stick gulkhand kulfi",
+          "key": "ice creams|stick gulkhand kulfi"
+        },
+        {
+          "name": "Stick jaggery almond kulfi",
+          "key": "ice creams|stick jaggery almond kulfi"
+        },
+        {
+          "name": "Stick kesar pista kulfi",
+          "key": "ice creams|stick kesar pista kulfi"
+        },
+        {
+          "name": "Stick paan kulfi",
+          "key": "ice creams|stick paan kulfi"
+        },
+        {
+          "name": "Matka dry fruit malai kulfi (Pack of 2)",
+          "key": "ice creams|matka dry fruit malai kulfi pack of 2"
+        },
+        {
+          "name": "Slice malai kulfi (Pack of 3)",
+          "key": "ice creams|slice malai kulfi pack of 3"
+        },
+        {
+          "name": "Matka malai kulfi (Pack of 2)",
+          "key": "ice creams|matka malai kulfi pack of 2"
+        }
+      ],
+      "menu": "icecreamsMenu"
+    },
+    {
+      "slug": "chocolates",
+      "label": "Chocolates",
+      "items": [
+        {
+          "name": "Ferrero rocher",
+          "key": "chocolates|ferrero rocher"
+        },
+        {
+          "name": "Cadbury",
+          "key": "chocolates|cadbury"
+        },
+        {
+          "name": "Hershey's",
+          "key": "chocolates|hershey s"
+        },
+        {
+          "name": "Toblerone",
+          "key": "chocolates|toblerone"
+        },
+        {
+          "name": "KitKat",
+          "key": "chocolates|kitkat"
+        },
+        {
+          "name": "5 star",
+          "key": "chocolates|5 star"
+        },
+        {
+          "name": "Cadbury silk almond",
+          "key": "chocolates|cadbury silk almond"
+        },
+        {
+          "name": "Cadbury silk fruit and nut",
+          "key": "chocolates|cadbury silk fruit and nut"
+        },
+        {
+          "name": "Cadbury assorted collection",
+          "key": "chocolates|cadbury assorted collection"
+        },
+        {
+          "name": "Lindt Lindor chocolates",
+          "key": "chocolates|lindt lindor chocolates"
+        },
+        {
+          "name": "Assorted Lindt Lindor truffle",
+          "key": "chocolates|assorted lindt lindor truffle"
+        },
+        {
+          "name": "Lindt truffle luxury selection",
+          "key": "chocolates|lindt truffle luxury selection"
+        }
+      ],
+      "menu": "chocolatesMenu"
+    },
+    {
+      "slug": "burgers",
+      "label": "Burgers",
+      "items": [
+        {
+          "name": "Plain burger",
+          "key": "burgers|plain burger"
+        },
+        {
+          "name": "Cheese burger",
+          "key": "burgers|cheese burger"
+        },
+        {
+          "name": "Paneer grill burger",
+          "key": "burgers|paneer grill burger"
+        },
+        {
+          "name": "Veg burger",
+          "key": "burgers|veg burger"
+        },
+        {
+          "name": "Double cheese burger",
+          "key": "burgers|double cheese burger"
+        }
+      ],
+      "menu": "burgersMenu"
+    },
+    {
+      "slug": "noodles",
+      "label": "Noodles",
+      "items": [
+        {
+          "name": "Veg noodles",
+          "key": "noodles|veg noodles"
+        },
+        {
+          "name": "Schezwan noodles",
+          "key": "noodles|schezwan noodles"
+        },
+        {
+          "name": "Hakka noodles",
+          "key": "noodles|hakka noodles"
+        },
+        {
+          "name": "Paneer noodles",
+          "key": "noodles|paneer noodles"
+        },
+        {
+          "name": "Chilli garlic noodles",
+          "key": "noodles|chilli garlic noodles"
+        }
+      ],
+      "menu": "noodlesMenu"
+    },
+    {
+      "slug": "biscuits",
+      "label": "Biscuits",
+      "items": [
+        {
+          "name": "Chai biscuits (400 gms)",
+          "key": "biscuits|chai biscuits 400 gms"
+        },
+        {
+          "name": "Osmania biscuits",
+          "key": "biscuits|osmania biscuits"
+        },
+        {
+          "name": "Almond biscuits (400 gms)",
+          "key": "biscuits|almond biscuits 400 gms"
+        },
+        {
+          "name": "Kaju badam biscuits",
+          "key": "biscuits|kaju badam biscuits"
+        },
+        {
+          "name": "Fruit biscuits (400 gms) — rectangular box",
+          "key": "biscuits|fruit biscuits 400 gms rectangular box"
+        },
+        {
+          "name": "Fruit biscuits in tiffin box",
+          "key": "biscuits|fruit biscuits in tiffin box"
+        },
+        {
+          "name": "Badam sticks (200 gms)",
+          "key": "biscuits|badam sticks 200 gms"
+        },
+        {
+          "name": "Coffee stix (200 gms)",
+          "key": "biscuits|coffee stix 200 gms"
+        },
+        {
+          "name": "Dry fruit biscuit and nutty delight (300 gms)",
+          "key": "biscuits|dry fruit biscuit and nutty delight 300 gms"
+        },
+        {
+          "name": "Cashew biscuit",
+          "key": "biscuits|cashew biscuit"
+        },
+        {
+          "name": "Pista biscuit",
+          "key": "biscuits|pista biscuit"
+        },
+        {
+          "name": "Fruit Nankhatai (400 gms)",
+          "key": "biscuits|fruit nankhatai 400 gms"
+        },
+        {
+          "name": "Chand shaped biscuit",
+          "key": "biscuits|chand shaped biscuit"
+        },
+        {
+          "name": "Coconut macaroons",
+          "key": "biscuits|coconut macaroons"
+        },
+        {
+          "name": "Jaggery biscuits",
+          "key": "biscuits|jaggery biscuits"
+        },
+        {
+          "name": "Oats and raisins (200 gms)",
+          "key": "biscuits|oats and raisins 200 gms"
+        },
+        {
+          "name": "Sugar free chocochip cookies (200 gms)",
+          "key": "biscuits|sugar free chocochip cookies 200 gms"
+        },
+        {
+          "name": "Sugar free pista almond biscuits (200 gms)",
+          "key": "biscuits|sugar free pista almond biscuits 200 gms"
+        },
+        {
+          "name": "Sugar free choconut biscuits (200 gms)",
+          "key": "biscuits|sugar free choconut biscuits 200 gms"
+        },
+        {
+          "name": "2 in 1 fruit and almond (400 gms)",
+          "key": "biscuits|2 in 1 fruit and almond 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and cashew (400 gms)",
+          "key": "biscuits|2 in 1 fruit and cashew 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and pista almond (400 gms)",
+          "key": "biscuits|2 in 1 fruit and pista almond 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and kaju badam (400 gms)",
+          "key": "biscuits|2 in 1 fruit and kaju badam 400 gms"
+        },
+        {
+          "name": "2 in 1 Osmania biscuit (400 gms)",
+          "key": "biscuits|2 in 1 osmania biscuit 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and kesar pista (400 gms)",
+          "key": "biscuits|2 in 1 fruit and kesar pista 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and kaju badam pista (400 gms)",
+          "key": "biscuits|2 in 1 fruit and kaju badam pista 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and premium pista (400 gms)",
+          "key": "biscuits|2 in 1 fruit and premium pista 400 gms"
+        },
+        {
+          "name": "2 in 1 choconut and cashew (400 gms)",
+          "key": "biscuits|2 in 1 choconut and cashew 400 gms"
+        },
+        {
+          "name": "2 in 1 elaichi and pista (400 gms)",
+          "key": "biscuits|2 in 1 elaichi and pista 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and elaichi (400 gms)",
+          "key": "biscuits|2 in 1 fruit and elaichi 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and choconut (400 gms)",
+          "key": "biscuits|2 in 1 fruit and choconut 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and pista (400 gms)",
+          "key": "biscuits|2 in 1 fruit and pista 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and chand (400 gms)",
+          "key": "biscuits|2 in 1 fruit and chand 400 gms"
+        },
+        {
+          "name": "2 in 1 chand and pista (400 gms)",
+          "key": "biscuits|2 in 1 chand and pista 400 gms"
+        },
+        {
+          "name": "2 in 1 fruit and kaju and pista (400 gms)",
+          "key": "biscuits|2 in 1 fruit and kaju and pista 400 gms"
+        },
+        {
+          "name": "2 in 1 cashew and pista (400 gms)",
+          "key": "biscuits|2 in 1 cashew and pista 400 gms"
+        },
+        {
+          "name": "2 in 1 choconut and pista (400 gms)",
+          "key": "biscuits|2 in 1 choconut and pista 400 gms"
+        },
+        {
+          "name": "Triple choice pista cashew and fruit biscuit (600 gms)",
+          "key": "biscuits|triple choice pista cashew and fruit biscuit 600 gms"
+        },
+        {
+          "name": "Triple choice chand pista fruit biscuits (600 gms)",
+          "key": "biscuits|triple choice chand pista fruit biscuits 600 gms"
+        },
+        {
+          "name": "Triple choice chand cashew fruit biscuits (600 gms)",
+          "key": "biscuits|triple choice chand cashew fruit biscuits 600 gms"
+        },
+        {
+          "name": "Triple choice delight choconut cashew fruit",
+          "key": "biscuits|triple choice delight choconut cashew fruit"
+        },
+        {
+          "name": "Triple delight fruit choconut pista almond biscuit",
+          "key": "biscuits|triple delight fruit choconut pista almond biscuit"
+        },
+        {
+          "name": "3 in 1 cashew and chai biscuit (600 gms)",
+          "key": "biscuits|3 in 1 cashew and chai biscuit 600 gms"
+        },
+        {
+          "name": "Triple delight fruit cashew Osmania biscuit (600 gms)",
+          "key": "biscuits|triple delight fruit cashew osmania biscuit 600 gms"
+        },
+        {
+          "name": "Triple delight pista almond cashew and fruit biscuits (600 gms)",
+          "key": "biscuits|triple delight pista almond cashew and fruit biscuits 600 gms"
+        },
+        {
+          "name": "Triple delight pista badam kaju and choconut (600 gms)",
+          "key": "biscuits|triple delight pista badam kaju and choconut 600 gms"
+        },
+        {
+          "name": "Royal delight biscuits (800 gms)",
+          "key": "biscuits|royal delight biscuits 800 gms"
+        },
+        {
+          "name": "Blue assorted biscuits (400 gms)",
+          "key": "biscuits|blue assorted biscuits 400 gms"
+        },
+        {
+          "name": "Gold assorted biscuits (400 gms)",
+          "key": "biscuits|gold assorted biscuits 400 gms"
+        },
+        {
+          "name": "Red assorted biscuits (400 gms)",
+          "key": "biscuits|red assorted biscuits 400 gms"
+        },
+        {
+          "name": "Forever collection gold green (400 gms)",
+          "key": "biscuits|forever collection gold green 400 gms"
+        },
+        {
+          "name": "Indian delight blue collection (400 gms)",
+          "key": "biscuits|indian delight blue collection 400 gms"
+        },
+        {
+          "name": "Nutty delight rich fruit biscuits collection",
+          "key": "biscuits|nutty delight rich fruit biscuits collection"
+        },
+        {
+          "name": "Celebration assorted biscuits tub (400 gms)",
+          "key": "biscuits|celebration assorted biscuits tub 400 gms"
+        },
+        {
+          "name": "Celebration assorted biscuits tub (800 gms)",
+          "key": "biscuits|celebration assorted biscuits tub 800 gms"
+        },
+        {
+          "name": "Celebration assorted biscuits (400 gms)",
+          "key": "biscuits|celebration assorted biscuits 400 gms"
+        },
+        {
+          "name": "Indian delight gold biscuits (400 gms)",
+          "key": "biscuits|indian delight gold biscuits 400 gms"
+        },
+        {
+          "name": "Butter cookies (200 gms)",
+          "key": "biscuits|butter cookies 200 gms"
+        },
+        {
+          "name": "Chocochip cookies (200 gms)",
+          "key": "biscuits|chocochip cookies 200 gms"
+        },
+        {
+          "name": "Choco oatmeal cookies (200 gms)",
+          "key": "biscuits|choco oatmeal cookies 200 gms"
+        },
+        {
+          "name": "Walnut cookies (200 gms)",
+          "key": "biscuits|walnut cookies 200 gms"
+        },
+        {
+          "name": "Coconut cookies (400 gms)",
+          "key": "biscuits|coconut cookies 400 gms"
+        },
+        {
+          "name": "Nutritional oats cookies (200 gms)",
+          "key": "biscuits|nutritional oats cookies 200 gms"
+        },
+        {
+          "name": "Almond cake rusk (400 gms)",
+          "key": "biscuits|almond cake rusk 400 gms"
+        },
+        {
+          "name": "Veg chocolate cake rusk (200 gms)",
+          "key": "biscuits|veg chocolate cake rusk 200 gms"
+        },
+        {
+          "name": "Veg fruit cake rusk (200 gms)",
+          "key": "biscuits|veg fruit cake rusk 200 gms"
+        },
+        {
+          "name": "Cake rusk",
+          "key": "biscuits|cake rusk"
+        },
+        {
+          "name": "Premium plain rusk (500 gms)",
+          "key": "biscuits|premium plain rusk 500 gms"
+        },
+        {
+          "name": "Premium fruit rusk (500 gms)",
+          "key": "biscuits|premium fruit rusk 500 gms"
+        }
+      ],
+      "menu": "biscuitsMenu"
+    },
+    {
+      "slug": "muffins",
+      "label": "Muffins",
+      "items": [
+        {
+          "name": "Vanilla",
+          "key": "muffins|vanilla"
+        },
+        {
+          "name": "Fruit",
+          "key": "muffins|fruit"
+        },
+        {
+          "name": "Choco chip",
+          "key": "muffins|choco chip"
+        },
+        {
+          "name": "Banana",
+          "key": "muffins|banana"
+        },
+        {
+          "name": "Dry fruit",
+          "key": "muffins|dry fruit"
+        },
+        {
+          "name": "Millet",
+          "key": "muffins|millet"
+        },
+        {
+          "name": "Blueberry",
+          "key": "muffins|blueberry"
+        },
+        {
+          "name": "Mango",
+          "key": "muffins|mango"
+        },
+        {
+          "name": "Double chocolate",
+          "key": "muffins|double chocolate"
+        },
+        {
+          "name": "Red velvet",
+          "key": "muffins|red velvet"
+        },
+        {
+          "name": "Vanilla custard",
+          "key": "muffins|vanilla custard"
+        },
+        {
+          "name": "Banana oats",
+          "key": "muffins|banana oats"
+        },
+        {
+          "name": "Honey and berries",
+          "key": "muffins|honey and berries"
+        },
+        {
+          "name": "Carrot & cinnamon/apple",
+          "key": "muffins|carrot cinnamon apple"
+        },
+        {
+          "name": "Jaggery",
+          "key": "muffins|jaggery"
+        },
+        {
+          "name": "Ragi",
+          "key": "muffins|ragi"
+        },
+        {
+          "name": "Cashew",
+          "key": "muffins|cashew"
+        },
+        {
+          "name": "Banana nut",
+          "key": "muffins|banana nut"
+        }
+      ],
+      "menu": "muffinsMenu"
+    },
+    {
+      "slug": "special gift boxes",
+      "label": "Special Gift Boxes",
+      "items": [
+        {
+          "name": "Minerva special (inclusive of taxes)",
+          "key": "special gift boxes|minerva special inclusive of taxes"
+        },
+        {
+          "name": "Exotic (inclusive of taxes)",
+          "key": "special gift boxes|exotic inclusive of taxes"
+        },
+        {
+          "name": "Delight (inclusive of taxes)",
+          "key": "special gift boxes|delight inclusive of taxes"
+        }
+      ],
+      "menu": "specialgiftboxesMenu"
+    }
+  ]
+}

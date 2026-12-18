@@ -1,0 +1,16 @@
+Dotenv
+
+NODE_ENV=production
+PORT=3000
+RAZORPAY_KEY_ID=rzp_test_replace_with_test_key_id
+RAZORPAY_KEY_SECRET=replace_with_test_secret
+SESSION_SECRET=replace_with_random_secret_at_least_32_characters
+ADMIN_PASSWORD=replace_with_unique_password_at_least_14_chars
+RAZORPAY_WEBHOOK_SECRET=replace_with_webhook_secret
+PUBLIC_BASE_URL=https://YOUR-HOSTNAME
+DATA_DIR=
+
+# Admin dashboard bootstrap. Set these in Render, not in GitHub.
+SESSION_SECRET=replace_with_random_secret_at_least_32_characters
+OWNER_ADMIN_EMAIL=owner@example.com
+OWNER_ADMIN_PASSWORD=replace_with_unique_password_at_least_14_chars
