@@ -386,7 +386,7 @@ async function loadImageFiles(keepSelectedName=''){
    }).filter(candidate=>candidate.score>0).sort((a,b)=>b.score-a.score);
    return candidates[0]?.entry||null;
   };
-  for(const file of data.files){const item=findImageItem(file.name);const displayName=item?(menuVisibilityDraft.names[item.key]||item.name):file.name.replace(/\.[^.]+$/,'');const description=item?(menuVisibilityDraft.descriptions[item.key]||''):'';const card=document.createElement('div');card.dataset.imageName=file.name;card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
+  for(const file of data.files){const item=findImageItem(file.name);const displayName=item?(menuVisibilityDraft.names[item.key]||item.name):file.name.replace(/\.[^.]+$/,'');const description=item?(menuVisibilityDraft.descriptions[item.key]||''):'';const card=document.createElement('div');card.dataset.imageName=file.name;card.dataset.menuItemName=displayName;card.dataset.menuItemKey=item?.key||'';card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
    const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Select '+file.name.replace(/\\.[^.]+$/,'')+' for photo replacement';img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8;cursor:pointer';
    card.appendChild(img);const caption=addText(card,'div',displayName);caption.style.cssText='font-size:12px;font-weight:700;overflow-wrap:anywhere;margin-top:6px';if(description){const desc=addText(card,'p',description);desc.style.cssText='font-size:11px;line-height:1.35;color:var(--muted);margin:5px 0 0'};
    const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Choose this item to replace its photo';choose.style.cssText='width:100%;margin-top:8px';
@@ -431,7 +431,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
  const typedName=$('#newImageName').value.trim();
  const baseName=typedName.replace(/\.(jpe?g|png|webp|gif)$/i,'').replace(/[\\/\\?%*:|"<>]/g,'-').replace(/[. ]+$/,'').trim();
  const normalizeImageName=value=>String(value||'').replace(/\.(jpe?g|png|webp|gif)$/i,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
- const existingMatches=baseName?[...$('#imageGallery').children].filter(card=>normalizeImageName(card.dataset.imageName)===normalizeImageName(baseName)):[];
+ const galleryCards=[...$('#imageGallery').children];const filenameMatches=baseName?galleryCards.filter(card=>normalizeImageName(card.dataset.imageName)===normalizeImageName(baseName)):[];const itemNameMatches=baseName?galleryCards.filter(card=>normalizeImageName(card.dataset.menuItemName)===normalizeImageName(baseName)):[];const existingMatches=filenameMatches.length?filenameMatches:itemNameMatches;
  if(!selectedImageName&&existingMatches.length>1){$('#imageStatus').textContent='More than one image has this name. Select the exact existing image in the gallery before replacing it.';return}
  const name=selectedImageName||(existingMatches[0]?.dataset.imageName)||(baseName?baseName+extensions[file.type]:'');
  if(!name){$('#imageStatus').textContent='Tap an existing image to replace it, or enter the exact menu item name to add a new photo.';return}
