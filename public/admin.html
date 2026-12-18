@@ -73,6 +73,12 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 #status{min-height:1.5em;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:520px){header{align-items:flex-start}header button{padding:9px 12px}}
 </style>
+<style id="menu-dashboard-layout-fixes">
+#menuVisibilityPanel .menu-visibility-actions{justify-content:center!important;align-items:center!important}
+#menuVisibilityPanel .menu-visibility-actions button{min-width:132px;text-align:center}
+#menuVisibilityPanel #reloadMenuVisibilityButton{margin-left:0!important}
+#imageGallery img{cursor:pointer}
+</style>
 </head>
 <body>
 <header><h1>Minerva Cafe Admin</h1><button id="logoutButton" class="secondary hidden" type="button">Sign out</button></header>
@@ -132,7 +138,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <p>Categories stay collapsed to keep the page short. Open a category to change individual items, or search for an item to jump directly to it. Changes are saved together and affect new orders only.</p>
 <label for="menuVisibilitySearch">Find a menu item<input id="menuVisibilitySearch" type="search" placeholder="Search 563 menu items by name or category" autocomplete="off"></label>
 <div id="menuVisibilityList"></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<div class="menu-visibility-actions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:14px">
 <button id="saveMenuVisibilityButton" type="button">Save changes</button>
 <button id="reloadMenuVisibilityButton" type="button" class="secondary">Cancel</button>
 </div>
@@ -141,7 +147,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 
 <section id="imagePanel" class="panel hidden" style="margin:18px 0">
 <h2>Food image management</h2>
-<p>Choose a category, then tap the existing menu item's image in the gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
+<p>Choose a category, then select an existing menu item in the image gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <label>Or add a photo for a menu item that has no image yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact menu item name"></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
@@ -331,17 +337,18 @@ async function loadImageFiles(keepSelectedName=''){
   const data=await api('/api/admin/images/files?category='+encodeURIComponent(category));
   if(!data.files.length){addText(root,'p','No images in this category.');return}
   for(const file of data.files){const card=document.createElement('div');card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
-   const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt=file.name;img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8';
+   const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Select '+file.name.replace(/\\.[^.]+$/,'')+' for photo replacement';img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8;cursor:pointer';
    card.appendChild(img);const caption=addText(card,'div',file.name.replace(/\.[^.]+$/,''));caption.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:6px';
    const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Choose this item to replace its photo';choose.style.cssText='width:100%;margin-top:8px';
    if(file.name===keepSelectedName){selectedImageName=file.name;choose.textContent='Selected — photo will be replaced';choose.style.background='#e5f2e7';}
-   choose.addEventListener('click',()=>{
-    selectedImageName=file.name;
+   const selectThisImage=()=>{
+    selectedImageName=file.name;$('#newImageName').value='';
     $('#selectedImageItem').textContent='Selected menu item: '+file.name.replace(/\.[^.]+$/,'');
     root.querySelectorAll('button').forEach(b=>{b.textContent='Choose this item to replace its photo';b.style.background='';});
     choose.textContent='Selected — photo will be replaced';choose.style.background='#e5f2e7';
     $('#imageStatus').textContent='Choose a replacement photo from your phone, then tap Upload image.';
-   });
+   };
+   choose.addEventListener('click',selectThisImage);img.addEventListener('click',selectThisImage);
    card.appendChild(choose);root.appendChild(card)}
   if(keepSelectedName){$('#selectedImageItem').textContent='Selected menu item: '+keepSelectedName.replace(/\.[^.]+$/,'');$('#imageStatus').textContent='Photo updated for '+keepSelectedName.replace(/\.[^.]+$/,'')+'. That menu item remains selected.';}
   else $('#imageStatus').textContent=data.files.length+' menu item images in '+category+'. Tap the item whose photo you want to replace.';
@@ -447,7 +454,8 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
   menuVisibilityDraft=data.visibility;$('#menuVisibilityStatus').textContent='Menu availability saved. New customer visits and new orders will use these settings.';
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
-$('#reloadMenuVisibilityButton').addEventListener('click',async()=>{const y=window.scrollY;await loadMenuVisibility();requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));});
+$('#reloadMenuVisibilityButton').textContent='Cancel';
+$('#reloadMenuVisibilityButton').addEventListener('click',async()=>{const y=window.scrollY;const x=window.scrollX;await loadMenuVisibility();window.scrollTo({left:x,top:y,behavior:'instant'});setTimeout(()=>window.scrollTo({left:x,top:y,behavior:'instant'}),0);});
 $('#menuVisibilitySearch').addEventListener('input',()=>{
  const query=$('#menuVisibilitySearch').value.trim().toLocaleLowerCase();
  document.querySelectorAll('#menuVisibilityList details').forEach(details=>{
