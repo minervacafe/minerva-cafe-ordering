@@ -236,6 +236,7 @@ function requireOwner(req,res) {
 const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
 const menuImageRoot = path.join(__dirname,'public','images','All pictures');
 const imageMimeExtensions = {'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/gif':['.gif']};
+const TEST_IMAGE_BRANCH = 'admin-dashboard-phase-1';
 function safeImageCategory(value) {
   const category=String(value||'');
   if (!category || category==='.' || category==='..' || category.includes('/') || category.includes('\\') || !fs.existsSync(path.join(menuImageRoot,category)) || !fs.statSync(path.join(menuImageRoot,category)).isDirectory()) return null;
@@ -311,7 +312,8 @@ app.get('/api/admin/github-connection', async (req,res) => {
   if(!requireOwner(req,res)) return;
   const token=process.env.GITHUB_TOKEN||'';
   const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
-  const targetBranch=process.env.GITHUB_BRANCH||'admin-dashboard-phase-1';
+  const targetBranch=process.env.GITHUB_BRANCH||TEST_IMAGE_BRANCH;
+  if(targetBranch!==TEST_IMAGE_BRANCH) return res.status(503).json({ok:false,error:'GitHub image access is restricted to the TEST branch admin-dashboard-phase-1.'});
   if(!token) return res.status(503).json({ok:false,error:'GITHUB_TOKEN is not configured.'});
   if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({ok:false,error:'Repository is not the approved TEST repository.'});
   try {
@@ -335,7 +337,8 @@ app.post('/api/admin/images/upload', async (req,res) => {
   if(!requireOwner(req,res)) return;
   const token=process.env.GITHUB_TOKEN||'';
   const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
-  const targetBranch=process.env.GITHUB_BRANCH||'admin-dashboard-phase-1';
+  const targetBranch=process.env.GITHUB_BRANCH||TEST_IMAGE_BRANCH;
+  if(targetBranch!==TEST_IMAGE_BRANCH) return res.status(503).json({ok:false,error:'GitHub image access is restricted to the TEST branch admin-dashboard-phase-1.'});
   if(!token) return res.status(503).json({error:'Image uploads need a GitHub token. Add GITHUB_TOKEN to the TEST website environment settings.'});
   if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'Image uploads are restricted to the Minerva Cafe test repository.'});
   try {
