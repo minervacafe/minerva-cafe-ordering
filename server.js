@@ -295,7 +295,23 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
       }
     }
     const visibility={categories,items,descriptions,names};
-    await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
+    const client=await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
+      // The new visibility record now owns the complete description map. Clear the
+      // legacy store only when the caller supplied descriptions, so cleared text
+      // cannot reappear on the next dashboard reload.
+      if(input.descriptions!==undefined) {
+        await client.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_item_descriptions','{}',NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()");
+      }
+      await client.query('COMMIT');
+    } catch(error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
     res.json({saved:true,visibility});
   } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
 });
