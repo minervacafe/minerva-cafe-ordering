@@ -435,7 +435,7 @@ async function loadMenuVisibility(){
     label.append(box,document.createTextNode(item.name));wrap.appendChild(label);
     const descriptionDetails=document.createElement('details');descriptionDetails.style.cssText='margin:5px 0 0 26px';
     const descriptionSummary=document.createElement('summary');descriptionSummary.textContent='Add / edit description';descriptionSummary.style.cssText='font-size:12px;color:var(--muted);cursor:pointer';
-    const description=document.createElement('textarea');description.maxLength=500;description.rows=2;description.placeholder='Optional item details (shown on the website only when entered)';description.value=menuVisibilityDraft.descriptions[item.key]||'';description.style.cssText='width:100%;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
+    const description=document.createElement('textarea');description.maxLength=500;description.rows=2;description.placeholder='Optional item details (shown on the website only when entered)';description.value=menuVisibilityDraft.descriptions[item.key]||'';description.dataset.menuDescription=item.key;description.style.cssText='width:100%;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
     description.addEventListener('input',()=>{const value=description.value.trim();if(value)menuVisibilityDraft.descriptions[item.key]=value;else delete menuVisibilityDraft.descriptions[item.key]});
     descriptionDetails.append(descriptionSummary,description);wrap.appendChild(descriptionDetails);list.appendChild(wrap);
    }
@@ -455,7 +455,29 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
 $('#reloadMenuVisibilityButton').textContent='Cancel';
-$('#reloadMenuVisibilityButton').addEventListener('click',async()=>{const y=window.scrollY;const x=window.scrollX;await loadMenuVisibility();window.scrollTo({left:x,top:y,behavior:'instant'});setTimeout(()=>window.scrollTo({left:x,top:y,behavior:'instant'}),0);});
+$('#reloadMenuVisibilityButton').addEventListener('click',async()=>{
+ const button=$('#reloadMenuVisibilityButton');button.disabled=true;$('#menuVisibilityStatus').textContent='Discarding unsaved changes…';
+ try{
+  const data=await api('/api/admin/menu-visibility');
+  const saved=data.visibility||{};
+  menuVisibilityDraft={categories:{...(saved.categories||{})},items:{...(saved.items||{})},descriptions:{...(saved.descriptions||{})}};
+  document.querySelectorAll('#menuVisibilityList input[data-menu-category]').forEach(box=>{
+   box.checked=menuVisibilityDraft.categories[box.dataset.menuCategory]!==false;
+   const details=box.closest('details');if(details)updateCategoryVisibilityCount(null,details);
+  });
+  document.querySelectorAll('#menuVisibilityList input[data-menu-item]').forEach(box=>{
+   box.checked=menuVisibilityDraft.items[box.dataset.menuItem]!==false;
+   const itemLabel=box.closest('label');const name=itemLabel?.textContent?.trim()||'menu item';
+   box.setAttribute('aria-label',(box.checked?'Hide ':'Show ')+name);
+   const details=box.closest('details');if(details)updateCategoryVisibilityCount(null,details);
+  });
+  document.querySelectorAll('#menuVisibilityList textarea[data-menu-description]').forEach(field=>{
+   field.value=menuVisibilityDraft.descriptions[field.dataset.menuDescription]||'';
+  });
+  $('#menuVisibilityStatus').textContent='Unsaved changes discarded. Saved settings restored.';
+ }catch(e){$('#menuVisibilityStatus').textContent=e.message}
+ finally{button.disabled=false}
+});
 $('#menuVisibilitySearch').addEventListener('input',()=>{
  const query=$('#menuVisibilitySearch').value.trim().toLocaleLowerCase();
  document.querySelectorAll('#menuVisibilityList details').forEach(details=>{
