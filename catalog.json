@@ -3460,5 +3460,11 @@
     "name": "Chikoo (500 ml)",
     "pricePaise": 35710,
     "category": "Icecreams"
+  },
+  {
+    "id": "tiramisu-cake-95000",
+    "name": "Tiramisu",
+    "pricePaise": 95000,
+    "category": "A little something for everyone"
   }
 ]
