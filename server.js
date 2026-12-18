@@ -203,8 +203,8 @@ app.get('/api/admin/menu-visibility', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
     const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let visibility={categories:{},items:{}};
-    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{}}; } catch {} }
+    let visibility={categories:{},items:{},descriptions:{}};
+    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{},descriptions:parsed.descriptions||{}}; } catch {} }
     res.set('Cache-Control','no-store');
     res.json({catalog:menuVisibilityCatalog,visibility});
   } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
@@ -216,7 +216,7 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
     if(!input.categories||typeof input.categories!=='object'||Array.isArray(input.categories)||!input.items||typeof input.items!=='object'||Array.isArray(input.items)) return res.status(400).json({error:'Invalid menu availability data.'});
     const categoryKeys=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
     const itemKeys=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
-    const categories={},items={};
+    const categories={},items={},descriptions={};
     for(const [key,value] of Object.entries(input.categories)) {
       if(!categoryKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu category setting.'});
       categories[key]=value;
@@ -225,10 +225,35 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
       if(!itemKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu item setting.'});
       items[key]=value;
     }
-    const visibility={categories,items};
+    if(input.descriptions!==undefined) {
+      if(!input.descriptions||typeof input.descriptions!=='object'||Array.isArray(input.descriptions)) return res.status(400).json({error:'Invalid item descriptions.'});
+      for(const [key,value] of Object.entries(input.descriptions)) {
+        if(!itemKeys.has(key)||typeof value!=='string'||value.length>500) return res.status(400).json({error:'Invalid item description.'});
+        const clean=value.trim(); if(clean) descriptions[key]=clean;
+      }
+    }
+    const visibility={categories,items,descriptions};
     await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
     res.json({saved:true,visibility});
   } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
+});
+app.get('/api/admin/menu-visibility/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let visibility={categories:{},items:{}};
+    if(row.rowCount) { try { visibility=JSON.parse(row.rows[0].setting_value)||visibility; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({categories:visibility.categories||{},items:visibility.items||{}});
+  } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
+});
+app.get('/api/admin/menu-item-descriptions/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let descriptions={};
+    if(row.rowCount) { try { descriptions=JSON.parse(row.rows[0].setting_value).descriptions||{}; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({descriptions});
+  } catch(e) { console.error('public menu descriptions:',e.message); res.status(503).json({error:'Menu descriptions unavailable.'}); }
 });
 app.get('/api/admin/images/categories', (req,res) => {
   if(!requireOwner(req,res)) return;
