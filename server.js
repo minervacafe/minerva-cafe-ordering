@@ -52,14 +52,23 @@ app.get('/api/health', async (_req, res) => {
   catch (e) { res.status(503).json({ ok: false, error: e.message }); }
 });
 function cleanText(v, max=500) { return typeof v === 'string' ? v.trim().slice(0,max) : ''; }
-function buildItems(input) {
+function normalizeMenuName(value) { return String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' '); }
+const menuVisibilityStructure = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
+function resolveMenuName(name, names={}) {
+  const sizeMatch=name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
+  const base=sizeMatch?sizeMatch[1]:name, suffix=sizeMatch?sizeMatch[2]:'';
+  const matches=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>entry.name));
+  return matches.length===1?matches[0]+suffix:name;
+}
+function buildItems(input, names={}) {
   if (!Array.isArray(input) || input.length < 1 || input.length > 100) throw new Error('Your cart is empty or contains too many different items.');
   const items = input.map((item) => {
     const name = cleanText(item && item.name, 180);
+    const canonicalName=resolveMenuName(name,names);
     const qty = Number(item && item.quantity);
     const clientPrice = Number(item && item.price);
     if (!name || !Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error('One or more cart items have invalid quantities.');
-    const allowedPrices = catalog[name];
+    const allowedPrices = catalog[canonicalName] || catalog[name];
     if (!Array.isArray(allowedPrices) || !allowedPrices.some(p => Math.round(Number(p)*100) === Math.round(clientPrice*100))) {
       throw new Error(`The price for “${name}” could not be validated against the cafe menu. Refresh the menu and try again.`);
     }
@@ -84,19 +93,17 @@ app.post('/api/checkout', async (req, res) => {
     if (orderType === 'delivery' && address.length < 8) return res.status(400).json({ error: 'Please enter your complete delivery address.' });
     if (paymentMethod === 'cod' && orderType !== 'delivery') return res.status(400).json({ error: 'Pay on delivery is available only for delivery orders.' });
     if (paymentMethod === 'pickup' && orderType !== 'pickup') return res.status(400).json({ error: 'Pay at pickup is available only for pickup orders.' });
-    const { items, amountPaise } = buildItems(body.items);
     const visibilityRow = await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    if (visibilityRow.rowCount) {
-      let visibility={categories:{},items:{}};
-      try { visibility=JSON.parse(visibilityRow.rows[0].setting_value)||visibility; } catch {}
-      const menuStructure=require('./menu-visibility-catalog.json');
-      const normalizeMenuName=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-      for (const item of items) {
-        const keyName=normalizeMenuName(item.name);
-        const memberships=menuStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(entry.name)===keyName).map(entry=>({category:category.slug,key:entry.key})));
-        if (memberships.length && !memberships.some(entry=>visibility.categories[entry.category]!==false && visibility.items[entry.key]!==false)) {
-          throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
-        }
+    let visibility={categories:{},items:{},names:{}};
+    if (visibilityRow.rowCount) { try { visibility=JSON.parse(visibilityRow.rows[0].setting_value)||visibility; } catch {} }
+    const names=visibility.names||{};
+    const { items, amountPaise } = buildItems(body.items,names);
+    for (const item of items) {
+      const sizeMatch=item.name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
+      const base=sizeMatch?sizeMatch[1]:item.name;
+      const memberships=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>({category:category.slug,key:entry.key})));
+      if (memberships.length && !memberships.some(entry=>visibility.categories[entry.category]!==false && visibility.items[entry.key]!==false)) {
+        throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
       }
     }
     const orderId = 'MVC-' + crypto.randomUUID();
@@ -181,16 +188,16 @@ app.get('/api/menu-visibility/public', async (_req,res) => {
     let visibility={categories:{},items:{}};
     if(row.rowCount) { try { visibility=JSON.parse(row.rows[0].setting_value)||visibility; } catch {} }
     res.set('Cache-Control','no-store');
-    res.json({categories:visibility.categories||{},items:visibility.items||{}});
+    res.json({categories:visibility.categories||{},items:visibility.items||{},names:visibility.names||{},descriptions:visibility.descriptions||{}});
   } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
 });
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
   try {
     const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let descriptions={};
-    if(row.rowCount) { try { descriptions=JSON.parse(row.rows[0].setting_value).descriptions||{}; } catch {} }
+    let saved={descriptions:{},names:{}};
+    if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||saved; } catch {} }
     res.set('Cache-Control','no-store');
-    res.json({descriptions});
+    res.json({descriptions:saved.descriptions||{},names:saved.names||{}});
   } catch(e) { console.error('public menu descriptions:',e.message); res.status(503).json({error:'Menu descriptions unavailable.'}); }
 });
 app.use('/api/admin', async (_req, res, next) => {
@@ -221,8 +228,8 @@ app.get('/api/admin/menu-visibility', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
     const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let visibility={categories:{},items:{},descriptions:{}};
-    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{},descriptions:parsed.descriptions||{}}; } catch {} }
+    let visibility={categories:{},items:{},descriptions:{},names:{}};
+    if(row.rowCount) { try { const parsed=JSON.parse(row.rows[0].setting_value); if(parsed&&typeof parsed==='object') visibility={categories:parsed.categories||{},items:parsed.items||{},descriptions:parsed.descriptions||{},names:parsed.names||{}}; } catch {} }
     res.set('Cache-Control','no-store');
     res.json({catalog:menuVisibilityCatalog,visibility});
   } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
@@ -234,7 +241,7 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
     if(!input.categories||typeof input.categories!=='object'||Array.isArray(input.categories)||!input.items||typeof input.items!=='object'||Array.isArray(input.items)) return res.status(400).json({error:'Invalid menu availability data.'});
     const categoryKeys=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
     const itemKeys=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
-    const categories={},items={},descriptions={};
+    const categories={},items={},descriptions={},names={};
     for(const [key,value] of Object.entries(input.categories)) {
       if(!categoryKeys.has(key)||typeof value!=='boolean') return res.status(400).json({error:'Invalid menu category setting.'});
       categories[key]=value;
@@ -250,7 +257,15 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
         const clean=value.trim(); if(clean) descriptions[key]=clean;
       }
     }
-    const visibility={categories,items,descriptions};
+    if(input.names!==undefined) {
+      if(!input.names||typeof input.names!=='object'||Array.isArray(input.names)) return res.status(400).json({error:'Invalid item names.'});
+      for(const [key,value] of Object.entries(input.names)) {
+        if(!itemKeys.has(key)||typeof value!=='string'||value.trim().length>180) return res.status(400).json({error:'Invalid menu item name.'});
+        const original=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(item=>item.key===key)?.name;
+        const clean=value.trim();if(clean&&clean!==original)names[key]=clean;
+      }
+    }
+    const visibility={categories,items,descriptions,names};
     await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_visibility',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(visibility)]);
     res.json({saved:true,visibility});
   } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
