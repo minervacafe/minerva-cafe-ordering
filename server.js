@@ -347,7 +347,12 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const response=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
     const result=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(result.message||('GitHub image upload failed ('+response.status+').'));
-    res.json({success:true,replaced:!!existingSha,commit:result.commit&&result.commit.sha});
+    // Keep the running TEST instance in sync immediately; the GitHub commit remains the durable source for the next deploy.
+    const localFolder=path.join(menuImageRoot,category);
+    fs.mkdirSync(localFolder,{recursive:true});
+    fs.writeFileSync(path.join(localFolder,name),bytes);
+    res.set('Cache-Control','no-store');
+    res.json({success:true,replaced:!!existingSha,updatedOnTestInstance:true,commit:result.commit&&result.commit.sha});
   } catch(e) {
     console.error('image upload:',e.message);
     res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
