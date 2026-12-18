@@ -339,16 +339,47 @@ async function loadImageFiles(keepSelectedName=''){
   if(!menuVisibilityCatalog||!menuVisibilityDraft)await loadMenuVisibility();
   if(!menuVisibilityCatalog||!menuVisibilityDraft)throw new Error('Menu settings could not be loaded. Refresh the dashboard and try again.');
   const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-   const pastaImageAliases={
- 'penne pasta':'veg penne pasta',
- 'mac and cheese pasta':'mac n cheese plain',
- 'paneer mac and cheese pasta':'mac n cheese paneer fillet',
- 'creamy spinach pasta':'creamy spinach pasta',
- 'spaghetti aglio e olio with vegetables pasta':'spaghetti aglio e olio with vegetables'
-};
-   const imageItemMatch=(itemName,fileName)=>{const itemKey=normalize(itemName),fileKey=normalize(fileName);return itemKey===fileKey||pastaImageAliases[fileKey]===itemKey};
+  // Match descriptive filename suffixes and numbered alternate photos without
+  // letting a short name (e.g. "Chocolate") steal a longer match.
+  const imageNameAliases={
+   'caramel machiato':'caramel macchiato',
+   'hot and sour soup':'hot sour soup',
+   'spinach soup or palak shorbha':'spinach soup or palak shorba',
+   'corn cheese balls':'corn and cheese balls',
+   'watermelon chatpata':'water melon chatpata',
+   'oramge chatpata':'orange chatpata',
+   'caffe shakaletto':'shakatetto',
+   'iced americano':'iced ameticano',
+   'creamy iced latte':'iced latte',
+   'creamy vegan iced latte':'vegan iced latte',
+   'penne pasta':'veg penne pasta',
+   'mac and cheese pasta':'mac n cheese plain',
+   'paneer mac and cheese pasta':'mac n cheese paneer fillet',
+   'spaghetti aglio e olio with vegetables pasta':'spaghetti aglio e olio with vegetables',
+   'litchi gateaux cake':'litchi cake',
+   'siniapple cake':'siniaapple',
+   'chocolate milkshakes':'chocolate milkshake',
+   'black forest pastry':'blackforest'
+  };
   const galleryCategory=menuVisibilityCatalog.categories.find(c=>normalize(c.label)===normalize(category)||normalize(c.slug)===normalize(category));
-  for(const file of data.files){const fileKey=normalize(file.name);const item=galleryCategory?.items.find(entry=>{const itemKey=normalize(entry.name).replace(/\s+\d+\s+pcs$/,'');const currentKey=normalize(menuVisibilityDraft.names[entry.key]||entry.name).replace(/\s+\d+\s+pcs$/,'');return [itemKey,currentKey].some(key=>imageItemMatch(key,file.name)||key===fileKey||key.startsWith(fileKey+' '))});const displayName=item?(menuVisibilityDraft.names[item.key]||item.name):file.name.replace(/\.[^.]+$/,'');const description=item?(menuVisibilityDraft.descriptions[item.key]||''):'';const card=document.createElement('div');card.dataset.imageName=file.name;card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
+  const findImageItem=fileName=>{
+   let fileKey=normalize(fileName).replace(/\s*\d+$/,'');
+   fileKey=imageNameAliases[fileKey]||fileKey;
+   const candidates=(galleryCategory?.items||[]).map(entry=>{
+    const possibleNames=[entry.name,menuVisibilityDraft.names[entry.key]||entry.name];
+    let score=0;
+    for(const value of possibleNames){
+     const key=normalize(value).replace(/\s+\d+\s+pcs$/,'');
+     if(!key)continue;
+     if(key===fileKey)score=Math.max(score,10000+key.length);
+     else if(fileKey.startsWith(key+' '))score=Math.max(score,5000+key.length);
+     else if(key.startsWith(fileKey+' '))score=Math.max(score,3000+fileKey.length);
+    }
+    return {entry,score};
+   }).filter(candidate=>candidate.score>0).sort((a,b)=>b.score-a.score);
+   return candidates[0]?.entry||null;
+  };
+  for(const file of data.files){const item=findImageItem(file.name);const displayName=item?(menuVisibilityDraft.names[item.key]||item.name):file.name.replace(/\.[^.]+$/,'');const description=item?(menuVisibilityDraft.descriptions[item.key]||''):'';const card=document.createElement('div');card.dataset.imageName=file.name;card.style.cssText='border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0';
    const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Select '+file.name.replace(/\\.[^.]+$/,'')+' for photo replacement';img.loading='lazy';img.style.cssText='width:100%;height:110px;object-fit:cover;border-radius:7px;background:#f3eee8;cursor:pointer';
    card.appendChild(img);const caption=addText(card,'div',displayName);caption.style.cssText='font-size:12px;font-weight:700;overflow-wrap:anywhere;margin-top:6px';if(description){const desc=addText(card,'p',description);desc.style.cssText='font-size:11px;line-height:1.35;color:var(--muted);margin:5px 0 0'};
    const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Choose this item to replace its photo';choose.style.cssText='width:100%;margin-top:8px';
