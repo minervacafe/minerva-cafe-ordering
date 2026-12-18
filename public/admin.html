@@ -136,9 +136,9 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <section id="menuVisibilityPanel" class="panel hidden" style="margin:18px 0">
 <h2>Menu item availability</h2>
 <p>Categories stay collapsed to keep the page short. Open a category to change individual items, or search for an item to jump directly to it. Changes are saved together and affect new orders only.</p>
-<label for="menuVisibilitySearch">Find a menu item<input id="menuVisibilitySearch" type="search" placeholder="Search 563 menu items by name or category" autocomplete="off"></label>
+<label for="menuVisibilitySearch">Search only — this does not change menu settings<input id="menuVisibilitySearch" type="search" placeholder="Search 563 menu items by name or category" autocomplete="off"></label>
 <div id="menuVisibilityList"></div>
-<div class="menu-visibility-actions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:14px">
+<div id="menuVisibilityActions" class="menu-visibility-actions" hidden style="display:none;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:14px">
 <button id="saveMenuVisibilityButton" type="button">Save changes</button>
 <button id="reloadMenuVisibilityButton" type="button" class="secondary">Cancel</button>
 </div>
@@ -149,7 +149,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <h2>Food image management</h2>
 <p>Choose a category, then select an existing menu item in the image gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
-<label>Or add a photo for a menu item that has no image yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact menu item name"></label>
+<label>Add a photo for an existing menu item that does not have a photo yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact existing menu item name"></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
 <p class="privacy">For a new photo, choose the correct image folder above, enter the menu item name exactly as it appears on the menu, and choose a JPG, PNG, WEBP or GIF file. The filename will be created automatically.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
@@ -399,7 +399,10 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 });
 
 
-let menuVisibilityDraft=null,menuVisibilityCatalog=null;
+let menuVisibilityDraft=null,menuVisibilityCatalog=null,menuVisibilityDirty=false;
+function setMenuVisibilityDirty(value){menuVisibilityDirty=!!value;const actions=$('#menuVisibilityActions');if(actions){actions.hidden=!menuVisibilityDirty;actions.style.display=menuVisibilityDirty?'flex':'none';}}
+$('#menuVisibilityList').addEventListener('input',()=>setMenuVisibilityDirty(true));
+$('#menuVisibilityList').addEventListener('change',()=>setMenuVisibilityDirty(true));
 function updateCategoryVisibilityCount(category,details){
  const itemChecks=[...details.querySelectorAll('input[data-menu-item]')];const enabled=itemChecks.filter(input=>input.checked).length,total=itemChecks.length;
  const categoryBox=details.querySelector('input[data-menu-category]');
@@ -408,7 +411,7 @@ function updateCategoryVisibilityCount(category,details){
  if(categoryBox)categoryBox.indeterminate=false;
 }
 async function loadMenuVisibility(){
- const root=$('#menuVisibilityList');root.replaceChildren();$('#menuVisibilityStatus').textContent='Loading menu items…';
+ const root=$('#menuVisibilityList');root.replaceChildren();setMenuVisibilityDirty(false);$('#menuVisibilityStatus').textContent='Loading menu items…';
  try{
   const data=await api('/api/admin/menu-visibility');menuVisibilityCatalog=data.catalog;
   menuVisibilityDraft={categories:{...(data.visibility.categories||{})},items:{...(data.visibility.items||{})},descriptions:{...(data.visibility.descriptions||{})},names:{...(data.visibility.names||{})}};
@@ -424,7 +427,7 @@ async function loadMenuVisibility(){
    catLabel.append(catBox,document.createTextNode('Show entire category'));controls.appendChild(catLabel);
    for(const [caption,value] of [['Show all items',true],['Hide all items',false]]){
     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=caption;button.style.cssText='padding:6px 10px;font-size:12px';
-    button.addEventListener('click',()=>{details.querySelectorAll('input[data-menu-item]').forEach(input=>{input.checked=value;menuVisibilityDraft.items[input.dataset.menuItem]=value});catBox.checked=value;catBox.indeterminate=false;menuVisibilityDraft.categories[category.slug]=value;updateCategoryVisibilityCount(category,details)});
+    button.addEventListener('click',()=>{details.querySelectorAll('input[data-menu-item]').forEach(input=>{input.checked=value;menuVisibilityDraft.items[input.dataset.menuItem]=value});catBox.checked=value;catBox.indeterminate=false;menuVisibilityDraft.categories[category.slug]=value;setMenuVisibilityDirty(true);updateCategoryVisibilityCount(category,details)});
     controls.appendChild(button);
    }
    details.appendChild(controls);
@@ -459,7 +462,7 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
  const button=$('#saveMenuVisibilityButton');if(!menuVisibilityDraft)return;button.disabled=true;$('#menuVisibilityStatus').textContent='Saving menu availability…';
  try{
   const data=await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(menuVisibilityDraft)});
-  menuVisibilityDraft=data.visibility;$('#menuVisibilityStatus').textContent='Menu settings saved. Refresh the image gallery to see the latest names and descriptions.';if($('#imageCategory').value){const keep=selectedImageName;await loadImageFiles(keep);}
+  menuVisibilityDraft=data.visibility;setMenuVisibilityDirty(false);$('#menuVisibilityStatus').textContent='Menu settings saved. The TEST menu will show the saved changes when refreshed.';if($('#imageCategory').value){const keep=selectedImageName;await loadImageFiles(keep);}
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
 $('#reloadMenuVisibilityButton').textContent='Cancel';
@@ -467,7 +470,7 @@ $('#reloadMenuVisibilityButton').addEventListener('click',async()=>{
  const button=$('#reloadMenuVisibilityButton');button.disabled=true;$('#menuVisibilityStatus').textContent='Discarding unsaved changes…';
  try{
   const data=await api('/api/admin/menu-visibility');
-  const saved=data.visibility||{};
+  const saved=data.visibility||{};setMenuVisibilityDirty(false);
   menuVisibilityDraft={categories:{...(saved.categories||{})},items:{...(saved.items||{})},descriptions:{...(saved.descriptions||{})},names:{...(saved.names||{})}};
   document.querySelectorAll('#menuVisibilityList input[data-menu-category]').forEach(box=>{
    box.checked=menuVisibilityDraft.categories[box.dataset.menuCategory]!==false;
