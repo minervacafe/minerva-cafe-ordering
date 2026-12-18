@@ -134,7 +134,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <div id="menuVisibilityList"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
 <button id="saveMenuVisibilityButton" type="button">Save changes</button>
-<button id="reloadMenuVisibilityButton" type="button" class="secondary">Discard unsaved changes</button>
+<button id="reloadMenuVisibilityButton" type="button" class="secondary">Cancel</button>
 </div>
 <div id="menuVisibilityStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
 </section>
@@ -143,8 +143,8 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <h2>Food image management</h2>
 <p>Choose a category, then tap the existing menu item's image in the gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
-<p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
 <label>Or add a photo for a menu item that has no image yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact menu item name"></label>
+<p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
 <p class="privacy">For a new photo, choose the correct image folder above, enter the menu item name exactly as it appears on the menu, and choose a JPG, PNG, WEBP or GIF file. The filename will be created automatically.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
@@ -162,7 +162,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 </main>
 <script>
 const $=s=>document.querySelector(s),status=$('#status');
-async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
+async function api(url,options={}){const r=await fetch(url,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
 function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';if(user.role==='owner'){$('#staffPanel').classList.remove('hidden');$('#imagePanel').classList.remove('hidden');$('#menuVisibilityPanel').classList.remove('hidden');loadStaff();loadImageCategories();loadMenuVisibility()}else{$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#menuVisibilityPanel').classList.add('hidden')}loadAttendance();loadOrders()}
 function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
@@ -295,9 +295,9 @@ $('#timeInButton').addEventListener('click',()=>attendanceAction('time-in'));
 $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
 $('#leaveButton').addEventListener('click',()=>{if(confirm('Record leave for today? You cannot mark attendance on the same day afterwards.'))attendanceAction('leave')});
 $('#refreshButton').addEventListener('click',loadOrders);
-let selectedImageName='';
+let selectedImageName='',selectedImageCategory='';
 function resetImageManager(){
- selectedImageName='';
+ selectedImageName='';selectedImageCategory='';
  $('#newImageName').value='';
  $('#imageCategory').replaceChildren(new Option('Choose a menu category',''));
  $('#imageFile').value='';
@@ -313,19 +313,20 @@ async function loadImageCategories(){
   const data=await api('/api/admin/images/categories');
   for(const name of data.categories)select.add(new Option(name,name));
   if(!data.categories.length){$('#imageStatus').textContent='No image categories found.';return}
-  select.value=data.categories.includes(previous)?previous:'';
+  select.value=data.categories.includes(previous)?previous:'';selectedImageCategory=select.value;
   selectedImageName='';
   $('#selectedImageItem').textContent='No menu item selected. Tap an image below.';
   $('#imageGallery').replaceChildren();
-  $('#imageStatus').textContent='Choose a category, then tap the menu item image you want to replace.';
+  $('#imageStatus').textContent=select.value?'Category selected: '+select.value+'. Now select the menu item from the gallery.':'Choose a category, then tap the menu item image you want to replace.';
   if(select.value)await loadImageFiles();
  }catch(e){$('#imageStatus').textContent=e.message}
 }
 async function loadImageFiles(keepSelectedName=''){
- const category=$('#imageCategory').value,root=$('#imageGallery');root.replaceChildren();
+ const category=$('#imageCategory').value||selectedImageCategory,root=$('#imageGallery');root.replaceChildren();
  selectedImageName='';
  $('#selectedImageItem').textContent='No menu item selected. Tap an image below.';
  if(!category){$('#imageStatus').textContent='Choose a category first.';return}
+ selectedImageCategory=category;
  try{
   const data=await api('/api/admin/images/files?category='+encodeURIComponent(category));
   if(!data.files.length){addText(root,'p','No images in this category.');return}
@@ -346,7 +347,7 @@ async function loadImageFiles(keepSelectedName=''){
   else $('#imageStatus').textContent=data.files.length+' menu item images in '+category+'. Tap the item whose photo you want to replace.';
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-$('#imageCategory').addEventListener('change',loadImageFiles);
+$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#selectedImageItem').textContent='No menu item selected. Choose an item from the '+selectedImageCategory+' gallery.';loadImageFiles();});
 $('#refreshImagesButton').addEventListener('click',loadImageCategories);
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
@@ -363,7 +364,7 @@ $('#imageFile').addEventListener('change',()=>{
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#newImageName').addEventListener('input',()=>{if($('#newImageName').value.trim()){selectedImageName='';$('#selectedImageItem').textContent='New menu item photo: '+$('#newImageName').value.trim();}});
 $('#uploadImageButton').addEventListener('click',async()=>{
- const file=$('#imageFile').files[0],category=$('#imageCategory').value,button=$('#uploadImageButton');
+ const file=$('#imageFile').files[0],category=$('#imageCategory').value||selectedImageCategory,button=$('#uploadImageButton');
  if(!category){$('#imageStatus').textContent='Choose a menu image folder first.';return}
  if(!file){$('#imageStatus').textContent='Choose a replacement photo first.';return}
  if(file.size>7.5*1024*1024){$('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return}
@@ -390,7 +391,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 
 let menuVisibilityDraft=null,menuVisibilityCatalog=null;
 function updateCategoryVisibilityCount(category,details){
- const itemButtons=[...details.querySelectorAll('button[data-menu-item]')];const enabled=itemButtons.filter(button=>button.getAttribute('aria-pressed')==='true').length,total=itemButtons.length;
+ const itemChecks=[...details.querySelectorAll('input[data-menu-item]')];const enabled=itemChecks.filter(input=>input.checked).length,total=itemChecks.length;
  const categoryBox=details.querySelector('input[data-menu-category]');
  const categoryOn=categoryBox?categoryBox.checked:true;
  const count=details.querySelector('.menu-vis-count');if(count)count.textContent=(categoryOn?enabled:0)+' of '+total+' visible';
@@ -400,7 +401,7 @@ async function loadMenuVisibility(){
  const root=$('#menuVisibilityList');root.replaceChildren();$('#menuVisibilityStatus').textContent='Loading menu items…';
  try{
   const data=await api('/api/admin/menu-visibility');menuVisibilityCatalog=data.catalog;
-  menuVisibilityDraft={categories:{...(data.visibility.categories||{})},items:{...(data.visibility.items||{})}};
+  menuVisibilityDraft={categories:{...(data.visibility.categories||{})},items:{...(data.visibility.items||{})},descriptions:{...(data.visibility.descriptions||{})}};
   for(const category of data.catalog.categories){
    const details=document.createElement('details');details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';
    const summary=document.createElement('summary');summary.style.cssText='display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none';
@@ -413,16 +414,23 @@ async function loadMenuVisibility(){
    catLabel.append(catBox,document.createTextNode('Show entire category'));controls.appendChild(catLabel);
    for(const [caption,value] of [['Show all items',true],['Hide all items',false]]){
     const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=caption;button.style.cssText='padding:6px 10px;font-size:12px';
-    button.addEventListener('click',()=>{details.querySelectorAll('button[data-menu-item]').forEach(button=>{button.setAttribute('aria-pressed',String(value));button.textContent=value?'Visible':'Hidden';menuVisibilityDraft.items[button.dataset.menuItem]=value});catBox.checked=value;catBox.indeterminate=false;menuVisibilityDraft.categories[category.slug]=value;updateCategoryVisibilityCount(category,details)});
+    button.addEventListener('click',()=>{details.querySelectorAll('input[data-menu-item]').forEach(input=>{input.checked=value;menuVisibilityDraft.items[input.dataset.menuItem]=value});catBox.checked=value;catBox.indeterminate=false;menuVisibilityDraft.categories[category.slug]=value;updateCategoryVisibilityCount(category,details)});
     controls.appendChild(button);
    }
    details.appendChild(controls);
    const list=document.createElement('div');list.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px';
    for(const item of category.items){
-    const label=document.createElement('div');label.dataset.menuSearch=(item.name+' '+(category.label||category.slug)).toLowerCase();label.style.cssText='display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:14px';
-    const box=document.createElement('button');box.type='button';box.dataset.menuItem=item.key;const visible=menuVisibilityDraft.items[item.key]!==false;box.setAttribute('aria-pressed',String(visible));box.textContent=visible?'Visible':'Hidden';box.style.cssText='flex:0 0 auto;min-width:64px;padding:4px 8px;border-radius:999px;font-size:11px;line-height:1.2;background:'+(visible?'#e5f2e7':'#eee4d9')+';color:'+(visible?'#245b30':'#6b5545');box.setAttribute('aria-label',(visible?'Hide ':'Show ')+item.name);
-    box.addEventListener('click',()=>{const next=box.getAttribute('aria-pressed')!=='true';box.setAttribute('aria-pressed',String(next));box.textContent=next?'Visible':'Hidden';box.style.background=next?'#e5f2e7':'#eee4d9';box.style.color=next?'#245b30':'#6b5545';box.setAttribute('aria-label',(next?'Hide ':'Show ')+item.name);menuVisibilityDraft.items[item.key]=next;updateCategoryVisibilityCount(category,details)});
-    label.append(box,document.createTextNode(item.name));list.appendChild(label);
+    const wrap=document.createElement('div');wrap.dataset.menuSearch=(item.name+' '+(category.label||category.slug)).toLowerCase();wrap.style.cssText='min-width:0;padding:5px 2px;font-size:14px';
+    const label=document.createElement('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;font-weight:400;margin:0';
+    const box=document.createElement('input');box.type='checkbox';box.dataset.menuItem=item.key;box.checked=menuVisibilityDraft.items[item.key]!==false;box.style.cssText='width:18px;height:18px;flex:0 0 18px;margin:1px 0 0';
+    box.setAttribute('aria-label',(box.checked?'Show ':'Hide ')+item.name);
+    box.addEventListener('change',()=>{menuVisibilityDraft.items[item.key]=box.checked;box.setAttribute('aria-label',(box.checked?'Hide ':'Show ')+item.name);updateCategoryVisibilityCount(category,details)});
+    label.append(box,document.createTextNode(item.name));wrap.appendChild(label);
+    const descriptionDetails=document.createElement('details');descriptionDetails.style.cssText='margin:5px 0 0 26px';
+    const descriptionSummary=document.createElement('summary');descriptionSummary.textContent='Add / edit description';descriptionSummary.style.cssText='font-size:12px;color:var(--muted);cursor:pointer';
+    const description=document.createElement('textarea');description.maxLength=500;description.rows=2;description.placeholder='Optional item details (shown on the website only when entered)';description.value=menuVisibilityDraft.descriptions[item.key]||'';description.style.cssText='width:100%;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
+    description.addEventListener('input',()=>{const value=description.value.trim();if(value)menuVisibilityDraft.descriptions[item.key]=value;else delete menuVisibilityDraft.descriptions[item.key]});
+    descriptionDetails.append(descriptionSummary,description);wrap.appendChild(descriptionDetails);list.appendChild(wrap);
    }
    details.appendChild(list);
    catBox.addEventListener('change',()=>{menuVisibilityDraft.categories[category.slug]=catBox.checked;updateCategoryVisibilityCount(category,details)});
@@ -439,7 +447,7 @@ $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
   menuVisibilityDraft=data.visibility;$('#menuVisibilityStatus').textContent='Menu availability saved. New customer visits and new orders will use these settings.';
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
-$('#reloadMenuVisibilityButton').addEventListener('click',loadMenuVisibility);
+$('#reloadMenuVisibilityButton').addEventListener('click',async()=>{const y=window.scrollY;await loadMenuVisibility();requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));});
 $('#menuVisibilitySearch').addEventListener('input',()=>{
  const query=$('#menuVisibilitySearch').value.trim().toLocaleLowerCase();
  document.querySelectorAll('#menuVisibilityList details').forEach(details=>{
