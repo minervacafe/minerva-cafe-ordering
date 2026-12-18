@@ -2612,8 +2612,8 @@ CSS
          </strong>
         </div>
         <div class="item-price-row">
-         <span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">
-          Tiramisu
+         <span><img class="item-thumb" src="/images/All%20pictures/Pastries/Tiramisu%20pastry.jpg" alt="Tiramisu pastry" loading="lazy" decoding="async">
+          Tiramisu pastry
          </span>
          <strong>
           ₹80/-
@@ -5435,7 +5435,7 @@ body{padding-bottom:76px}
    const slug=menu?categoryByMenu.get(menu.id):'';
    if(!label||!slug)return;
    const original=row.dataset.menuOriginalName||label.textContent.replace(/\s+/g,' ').trim();
-   const key=slug+'|'+normalize(original);
+   const rawKey=slug+'|'+normalize(original),key=rawKey==='pastries|tiramisu pastry'?'pastries|tiramisu':rawKey;
    const display=String(names[key]||original).trim();
    const possibleNames=[original,display];
    const image=row.querySelector('img.item-thumb');
@@ -5484,7 +5484,7 @@ body{padding-bottom:76px}
    menu.querySelectorAll('.item-price-row:not(.icecream-size-header):not(.cake-size-header)').forEach(row=>{
     const label=row.querySelector('span:first-child');if(!label)return;
     if(!row.dataset.menuOriginalName)row.dataset.menuOriginalName=label.textContent.replace(/\s+/g,' ').trim();
-    const original=row.dataset.menuOriginalName,key=slug+'|'+normalize(original);row.dataset.menuItemKey=key;
+    const original=row.dataset.menuOriginalName,rawKey=slug+'|'+normalize(original),key=rawKey==='pastries|tiramisu pastry'?'pastries|tiramisu':rawKey;row.dataset.menuItemKey=key;
     const display=String(names[key]||original).trim();
     const textNodes=[...label.childNodes].filter(node=>node.nodeType===3);if(textNodes.length)textNodes[textNodes.length-1].nodeValue=' '+display;else label.appendChild(document.createTextNode(' '+display));
     const add=row.querySelector('.mc-add');if(add){add.dataset.itemName=display;add.setAttribute('aria-label','Add '+display+' to cart')}
