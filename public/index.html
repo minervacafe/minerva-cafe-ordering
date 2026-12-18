@@ -694,6 +694,16 @@ CSS
 <style id="minerva-menu-photo-restoration">
 .category-item{display:flex;align-items:center;gap:10px;min-width:0}.category-thumb{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:9px;display:block}.item-price-row{display:flex;align-items:center;gap:12px;min-width:0}.item-price-row:not(.cake-size-row):not(.icecream-size-header)>span:first-child{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;white-space:normal}.item-thumb{width:44px;height:44px;flex:0 0 44px;object-fit:cover;border-radius:8px;display:block;background:#eee0d2}.item-price-row:not(.cake-size-row):not(.icecream-size-header)>strong{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap}@media(max-width:650px){.category-thumb{width:36px;height:36px;flex-basis:36px}.item-thumb{width:40px;height:40px;flex-basis:40px}.item-price-row{gap:8px}}
 </style>
+<style id="homepage-image-carousel">
+/* Homepage's four feature-image blocks form a swipeable horizontal carousel. */
+#menu .menu-carousel-nav{max-width:1240px;margin:0 auto 12px;display:flex;justify-content:flex-end;gap:8px}
+#menu .menu-carousel-nav button{width:42px;height:42px;border:1px solid #c9a878;border-radius:50%;background:#fffaf3;color:#704018;font-size:25px;line-height:1;cursor:pointer}
+#menu .menu-carousel-nav button:disabled{opacity:.35;cursor:default}
+#menu .menu-grid{display:flex!important;grid-template-columns:none!important;overflow-x:auto;overflow-y:hidden;gap:20px;max-width:1240px;padding:2px 2px 14px;margin:0 auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#menu .menu-card{flex:0 0 clamp(280px,28vw,320px);min-width:0;scroll-snap-align:start}
+@media(max-width:650px){#menu .menu-grid{gap:12px}#menu .menu-card{flex-basis:82%;max-width:360px}}
+@media(prefers-reduced-motion:reduce){#menu .menu-grid{scroll-behavior:auto}}
+</style>
 </head>
 
  <body>
@@ -801,7 +811,11 @@ CSS
       From your first coffee of the day to that well-deserved afternoon treat.
      </p>
     </div>
-    <div class="menu-grid">
+    <div class="menu-carousel-nav" aria-label="Homepage image navigation">
+     <button id="menuCarouselPrev" type="button" aria-label="Scroll homepage images left">‹</button>
+     <button id="menuCarouselNext" type="button" aria-label="Scroll homepage images right">›</button>
+    </div>
+    <div class="menu-grid" id="homepageImageCarousel" aria-label="Featured cafe categories">
      <a class="menu-card" href="#icedCoffeesCategory" id="signatureCoffeeCard">
       <img alt="" onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&amp;fit=crop&amp;w=700&amp;q=80'" src="/images/All%20pictures/Coffees/Minerva%20Cafe%20Special%20Coffee.jpg"/>
       <div class="menu-card-info">
@@ -5470,6 +5484,24 @@ body{padding-bottom:76px}
 })();</script>
 
 
+<script id="homepage-image-carousel-controls">
+(function(){
+ const track=document.getElementById('homepageImageCarousel');
+ const prev=document.getElementById('menuCarouselPrev');
+ const next=document.getElementById('menuCarouselNext');
+ if(!track||!prev||!next)return;
+ function update(){
+  const max=Math.max(0,track.scrollWidth-track.clientWidth);
+  prev.disabled=track.scrollLeft<=2;
+  next.disabled=track.scrollLeft>=max-2;
+ }
+ prev.addEventListener('click',()=>track.scrollBy({left:-Math.max(260,track.clientWidth*.8),behavior:'smooth'}));
+ next.addEventListener('click',()=>track.scrollBy({left:Math.max(260,track.clientWidth*.8),behavior:'smooth'}));
+ track.addEventListener('scroll',update,{passive:true});
+ window.addEventListener('resize',update);
+ update();
+})();
+</script>
 </body>
 </html>
 
