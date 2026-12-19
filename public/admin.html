@@ -148,6 +148,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <section id="imagePanel" class="panel hidden" style="margin:18px 0">
 <h2>Food image management</h2>
 <p id="githubConnectionStatus" role="status" aria-live="polite" style="margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px">Checking GitHub connection to the TEST branch…</p>
+<button id="githubWriteTestButton" type="button" class="secondary">Run safe GitHub write test</button>
 <p>Choose a category, then select an existing menu item in the image gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <label>Add a photo for an existing menu item that does not have a photo yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact existing menu item name"></label>
@@ -421,6 +422,19 @@ async function checkGithubConnection(){
   indicator.style.borderColor='#c58b43';
  }
 }
+$('#githubWriteTestButton').addEventListener('click',async()=>{
+ const button=$('#githubWriteTestButton'),indicator=$('#githubConnectionStatus');
+ button.disabled=true;button.textContent='Testing GitHub write access…';
+ indicator.textContent='Testing write and cleanup on TEST branch…';indicator.style.borderColor='var(--line)';
+ try{
+  const result=await api('/api/admin/github-write-test',{method:'POST',body:'{}'});
+  indicator.textContent='Write access verified · '+result.repository+' · '+result.branch+'. Temporary test file was removed successfully.';
+  indicator.style.borderColor='#4c9b67';
+ }catch(error){
+  indicator.textContent='Write test result: '+error.message;
+  indicator.style.borderColor='#c58b43';
+ }finally{button.disabled=false;button.textContent='Run safe GitHub write test'}
+});
 $('#refreshImagesButton').addEventListener('click',()=>{loadImageCategories();checkGithubConnection()});
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
