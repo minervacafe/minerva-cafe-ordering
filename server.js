@@ -13,6 +13,20 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(express.json({ limit: '12mb' }));
+app.use((req, res, next) => {
+  // Avoid stale checkout/page assets after TEST deployments, especially on Android browsers.
+  if (req.method === 'GET' && (
+    req.path === '/' ||
+    /\\.html?$/i.test(req.path) ||
+    /\\.(?:js|css)$/i.test(req.path) ||
+    req.accepts('html')
+  )) {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+  }
+  next();
+});
 const PORT = Number(process.env.PORT || 10000);
 const KEY_ID = process.env.RAZORPAY_KEY_ID || '';
 const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
