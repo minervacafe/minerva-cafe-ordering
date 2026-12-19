@@ -460,14 +460,16 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
     const imageUrl=String(req.body&&req.body.imageUrl||'');
     const validItems=new Set(menuVisibilityCatalog.categories.flatMap(category=>category.items.map(item=>item.key)));
     if(!validItems.has(itemKey)) return res.status(400).json({error:'Choose a valid menu item.'});
-    if(!imageUrl.startsWith('/images/All%20pictures/')) return res.status(400).json({error:'Choose an image from the local menu gallery.'});
-    let decoded;
-    try{decoded=decodeURIComponent(imageUrl);}catch{return res.status(400).json({error:'The selected image path is invalid.'});}
-    const prefix='/images/All pictures/';
-    if(!decoded.startsWith(prefix)||decoded.includes('\\')||decoded.split('/').some(part=>part==='..'||part==='.'||!part)) return res.status(400).json({error:'The selected image path is invalid.'});
-    const diskPath=path.resolve(__dirname,'public',decoded.slice(1));
+    const encodedPrefix='/images/All%20pictures/';
+    if(!imageUrl.startsWith(encodedPrefix)) return res.status(400).json({error:'Choose an image from the local menu gallery.'});
+    let pathParts;
+    try{pathParts=imageUrl.slice(encodedPrefix.length).split('/').map(part=>decodeURIComponent(part));}
+    catch{return res.status(400).json({error:'The selected image path is invalid.'});}
+    if(pathParts.length!==2||pathParts.some(part=>!part||part==='.'||part==='..'||part.includes('/')||part.includes('\\\\'))) return res.status(400).json({error:'The selected image path is invalid.'});
+    const [imageCategory,imageName]=pathParts;
+    const diskPath=path.resolve(menuImageRoot,imageCategory,imageName);
     const allowedRoot=path.resolve(menuImageRoot)+path.sep;
-    if(!diskPath.startsWith(allowedRoot)||!fs.existsSync(diskPath)||!fs.statSync(diskPath).isFile()||!/\.(jpe?g|png|webp|gif)$/i.test(diskPath)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
+    if(!diskPath.startsWith(allowedRoot)||!fs.existsSync(diskPath)||!fs.statSync(diskPath).isFile()||! /\.(jpe?g|png|webp|gif)$/i.test(diskPath)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
     const apiUrl='https://api.github.com/repos/'+repository+'/contents/public/menu-image-map.json';
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
     const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
