@@ -145,6 +145,14 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <div id="menuVisibilityStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
 </section>
 
+<section id="menuPricePanel" class="panel hidden" style="margin:18px 0">
+<h2>Menu price editing</h2>
+<p>Edit each menu item independently. Items with sizes have a separate price field for every size. Save Prices applies only to that item and its category section.</p>
+<label for="menuPriceSearch">Search menu items<input id="menuPriceSearch" type="search" placeholder="Search by item or category" autocomplete="off"></label>
+<div id="menuPriceList"></div>
+<div id="menuPriceStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
+</section>
+
 <section id="imagePanel" class="panel hidden" style="margin:18px 0">
 <h2>Food image management</h2>
 <p id="githubConnectionStatus" role="status" aria-live="polite" style="margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px">Checking GitHub connection to the TEST branch…</p>
@@ -175,7 +183,7 @@ const $=s=>document.querySelector(s),status=$('#status');
 async function api(url,options={}){const r=await fetch(url,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
 function setOwnerPanelVisibility(id,visible){const panel=$('#'+id);if(!panel)return;panel.hidden=!visible;panel.classList.toggle('hidden',!visible);panel.style.display=visible?'block':'none'}
-function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';const owner=user.role==='owner';['staffPanel','menuVisibilityPanel','imagePanel'].forEach(id=>setOwnerPanelVisibility(id,owner));if(owner){loadStaff();loadImageCategories();checkGithubConnection();loadMenuVisibility()}loadAttendance();loadOrders()}
+function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';const owner=user.role==='owner';['staffPanel','menuVisibilityPanel','menuPricePanel','imagePanel'].forEach(id=>setOwnerPanelVisibility(id,owner));if(owner){loadStaff();loadImageCategories();checkGithubConnection();loadMenuVisibility();loadMenuPrices()}loadAttendance();loadOrders()}
 function localTime(value){return value?new Date(value).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—'}
 function attendanceStatus(person){
  const value=String(person.status||'').toLowerCase().replaceAll('_','-');
@@ -316,7 +324,7 @@ function resetImageManager(){
  $('#selectedImageItem').textContent='Select a menu item below to replace or add its photo.';
  $('#imageGallery').replaceChildren();$('#imageStatus').textContent='';
 }
-$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#menuVisibilityPanel').classList.add('hidden');$('#menuVisibilityList').replaceChildren();$('#menuVisibilityStatus').textContent='';$('#logoutButton').classList.add('hidden');$('#loginForm').reset();$('#email').value='';$('#password').value='';resetImageManager();$('#loginPanel').classList.remove('hidden');status.textContent='Signed out. Sign-in fields have been cleared.'}catch(e){status.textContent=e.message}});
+$('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#menuVisibilityPanel').classList.add('hidden');$('#menuPricePanel').classList.add('hidden');$('#menuPriceList').replaceChildren();$('#menuPriceStatus').textContent='';$('#menuVisibilityList').replaceChildren();$('#menuVisibilityStatus').textContent='';$('#logoutButton').classList.add('hidden');$('#loginForm').reset();$('#email').value='';$('#password').value='';resetImageManager();$('#loginPanel').classList.remove('hidden');status.textContent='Signed out. Sign-in fields have been cleared.'}catch(e){status.textContent=e.message}});
 
 function imageManagerNormalize(value){
  return String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
@@ -556,6 +564,67 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 });
 
 
+let menuPriceCatalog=[],menuPriceValues={};
+async function loadMenuPrices(){
+ const root=$('#menuPriceList');root.replaceChildren();$('#menuPriceStatus').textContent='Loading menu prices…';
+ try{
+  const data=await api('/api/admin/menu-prices');
+  menuPriceCatalog=Array.isArray(data.catalog)?data.catalog:[];
+  menuPriceValues=data.prices&&typeof data.prices==='object'?data.prices:{};
+  const groups=new Map();
+  for(const item of menuPriceCatalog){
+   if(!groups.has(item.category))groups.set(item.category,{label:item.categoryLabel||item.category,items:[]});
+   groups.get(item.category).items.push(item);
+  }
+  for(const [category,group] of groups){
+   const details=document.createElement('details');
+   details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';
+   const summary=document.createElement('summary');summary.style.cssText='font-weight:700;cursor:pointer';
+   summary.textContent=group.label+' · '+group.items.length+' items';details.appendChild(summary);
+   for(const item of group.items){
+    const card=document.createElement('div');card.dataset.priceSearch=(item.name+' '+group.label).toLowerCase();
+    card.style.cssText='border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px';
+    const heading=document.createElement('strong');heading.textContent=item.name;card.appendChild(heading);
+    const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px';
+    const current=Array.isArray(menuPriceValues[item.id])?menuPriceValues[item.id]:item.fields.map(field=>field.default);
+    item.fields.forEach((field,index)=>{
+     const label=document.createElement('label');label.style.cssText='font-size:12px;margin:0';
+     label.textContent=field.label;
+     const input=document.createElement('input');input.type='number';input.min='0.01';input.max='500000';input.step='0.01';input.inputMode='decimal';
+     input.value=current[index]===null||current[index]===undefined?'':String(current[index]);input.dataset.priceField=String(index);
+     input.style.cssText='display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;margin-top:4px';
+     label.appendChild(input);fields.appendChild(label);
+    });
+    card.appendChild(fields);
+    const actions=document.createElement('div');actions.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    const save=document.createElement('button');save.type='button';save.textContent='Save Prices';
+    const status=document.createElement('span');status.setAttribute('role','status');status.style.cssText='font-size:12px;color:var(--muted)';
+    save.addEventListener('click',async()=>{
+     const inputs=[...fields.querySelectorAll('input[data-price-field]')];
+     const values=inputs.map(input=>input.value.trim()===''?null:Number(input.value));
+     if(values.some(value=>value!==null&&(!Number.isFinite(value)||value<=0||value>500000))||values.every(value=>value===null)){status.textContent='Enter valid prices; at least one size is required.';return}
+     save.disabled=true;status.textContent='Saving…';
+     try{
+      const result=await api('/api/admin/menu-prices/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({prices:values})});
+      if(!result.saved)throw new Error('The server did not confirm this price update.');
+      menuPriceValues[item.id]=result.prices;status.textContent='Saved and verified.';
+     }catch(error){status.textContent=error.message}finally{save.disabled=false}
+    });
+    actions.append(save,status);card.appendChild(actions);details.appendChild(card);
+   }
+   root.appendChild(details);
+  }
+  $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Each Save Prices button updates only its own item.';
+ }catch(error){$('#menuPriceStatus').textContent=error.message}
+}
+$('#menuPriceSearch').addEventListener('input',()=>{
+ const query=$('#menuPriceSearch').value.trim().toLowerCase();
+ document.querySelectorAll('#menuPriceList details').forEach(group=>{
+  let visible=0;
+  group.querySelectorAll('[data-price-search]').forEach(card=>{const match=!query||card.dataset.priceSearch.includes(query);card.hidden=!match;if(match)visible++});
+  group.hidden=!!query&&!visible;if(query&&visible)group.open=true;
+ });
+});
 let menuVisibilityDraft=null,menuVisibilityCatalog=null,menuVisibilityDirty=false;
 function normalizeMenuVisibilityDraft(value){
  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
