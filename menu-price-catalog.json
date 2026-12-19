@@ -1,0 +1,7451 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "breakfast:0",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 0,
+      "name": "Thatte Idli",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breakfast:1",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 1,
+      "name": "Button Idli",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breakfast:2",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 2,
+      "name": "Button Idli Sambar",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 120
+        }
+      ]
+    },
+    {
+      "id": "breakfast:3",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 3,
+      "name": "Button Vada",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 110
+        }
+      ]
+    },
+    {
+      "id": "breakfast:4",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 4,
+      "name": "Button Vada Sambar",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 130
+        }
+      ]
+    },
+    {
+      "id": "breakfast:5",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 5,
+      "name": "Button Idli Vada Sambar",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 140
+        }
+      ]
+    },
+    {
+      "id": "breakfast:6",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 6,
+      "name": "Puri Aloo Curry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 149
+        }
+      ]
+    },
+    {
+      "id": "breakfast:7",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 7,
+      "name": "Minerva Cafe special plain steam dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 149
+        }
+      ]
+    },
+    {
+      "id": "breakfast:8",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 8,
+      "name": "Minerva Cafe onion steam dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 149
+        }
+      ]
+    },
+    {
+      "id": "breakfast:9",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 9,
+      "name": "Minerva Cafe karam steam dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 149
+        }
+      ]
+    },
+    {
+      "id": "breakfast:10",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 10,
+      "name": "Brown rice plain dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 139
+        }
+      ]
+    },
+    {
+      "id": "breakfast:11",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 11,
+      "name": "Brown rice onion dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 159
+        }
+      ]
+    },
+    {
+      "id": "breakfast:12",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 12,
+      "name": "Brown rice karam dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 159
+        }
+      ]
+    },
+    {
+      "id": "breakfast:13",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 13,
+      "name": "Brown rice masala dosa",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 159
+        }
+      ]
+    },
+    {
+      "id": "breakfast:14",
+      "category": "breakfast",
+      "categoryLabel": "All Day Breakfast",
+      "index": 14,
+      "name": "Onion pesatattu",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 169
+        }
+      ]
+    },
+    {
+      "id": "mocktails:0",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 0,
+      "name": "Fresh lime soda",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "mocktails:1",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 1,
+      "name": "Masala soda",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 200
+        }
+      ]
+    },
+    {
+      "id": "mocktails:2",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 2,
+      "name": "Pina colada",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 240
+        }
+      ]
+    },
+    {
+      "id": "mocktails:3",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 3,
+      "name": "Cranberry colada",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 240
+        }
+      ]
+    },
+    {
+      "id": "mocktails:4",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 4,
+      "name": "Blue lagoon",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 240
+        }
+      ]
+    },
+    {
+      "id": "mocktails:5",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 5,
+      "name": "Virginia mojito",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "mocktails:6",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 6,
+      "name": "Passion fruit mojito",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "mocktails:7",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 7,
+      "name": "Orange chatpata",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "mocktails:8",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 8,
+      "name": "Mango chatpata",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "mocktails:9",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 9,
+      "name": "Anar chatpata",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "mocktails:10",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 10,
+      "name": "Water melon chatpata",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "mocktails:11",
+      "category": "mocktails",
+      "categoryLabel": "Mocktails",
+      "index": 11,
+      "name": "Chilli guava",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "milkshakes:0",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 0,
+      "name": "Strawberry milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "milkshakes:1",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 1,
+      "name": "Chocolate milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "milkshakes:2",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 2,
+      "name": "Banana milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 280
+        }
+      ]
+    },
+    {
+      "id": "milkshakes:3",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 3,
+      "name": "Oreo milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 280
+        }
+      ]
+    },
+    {
+      "id": "milkshakes:4",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 4,
+      "name": "Nutella milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 280
+        }
+      ]
+    },
+    {
+      "id": "milkshakes:5",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 5,
+      "name": "Ferrero Rocher Milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 300
+        }
+      ]
+    },
+    {
+      "id": "starters:0",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 0,
+      "name": "Sabudana vada (2 pcs)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "starters:1",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 1,
+      "name": "Onion samosettes (6 pcs)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "starters:2",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 2,
+      "name": "Corn samosettes (6 pcs)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "starters:3",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 3,
+      "name": "French fries",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 260
+        }
+      ]
+    },
+    {
+      "id": "starters:4",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 4,
+      "name": "Onion rings",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 290
+        }
+      ]
+    },
+    {
+      "id": "starters:5",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 5,
+      "name": "Peri Peri fries",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 290
+        }
+      ]
+    },
+    {
+      "id": "starters:6",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 6,
+      "name": "Beetroot nuggets",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:7",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 7,
+      "name": "Malai paneer roll",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:8",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 8,
+      "name": "Spring roll",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:9",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 9,
+      "name": "Croquettes",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:10",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 10,
+      "name": "Corn and cheese balls",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:11",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 11,
+      "name": "Crispy corn kernels",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:12",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 12,
+      "name": "Paneer poppers",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "starters:13",
+      "category": "starters",
+      "categoryLabel": "Starters",
+      "index": 13,
+      "name": "Jalapeno cheese poppers",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "soups:0",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 0,
+      "name": "Veg Manchow Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "soups:1",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 1,
+      "name": "Sweet Corn Vegetable Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 120
+        }
+      ]
+    },
+    {
+      "id": "soups:2",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 2,
+      "name": "Lemon & Coriander Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 120
+        }
+      ]
+    },
+    {
+      "id": "soups:3",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 3,
+      "name": "Hot & Sour Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 130
+        }
+      ]
+    },
+    {
+      "id": "soups:4",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 4,
+      "name": "Veg Clear Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 130
+        }
+      ]
+    },
+    {
+      "id": "soups:5",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 5,
+      "name": "Cream of Tomato Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 145
+        }
+      ]
+    },
+    {
+      "id": "soups:6",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 6,
+      "name": "Spinach Soup or Palak Shorba",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 160
+        }
+      ]
+    },
+    {
+      "id": "soups:7",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 7,
+      "name": "Mixed Vegetable Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 160
+        }
+      ]
+    },
+    {
+      "id": "soups:8",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 8,
+      "name": "Mulligatawny Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "soups:9",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 9,
+      "name": "Drumstick Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "soups:10",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 10,
+      "name": "Veg Manchow Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 210
+        }
+      ]
+    },
+    {
+      "id": "soups:11",
+      "category": "soups",
+      "categoryLabel": "Soups",
+      "index": 11,
+      "name": "Veg Cantonese Soup",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 210
+        }
+      ]
+    },
+    {
+      "id": "chinese:0",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 0,
+      "name": "Crispy Vegetable",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:1",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 1,
+      "name": "Veg Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:2",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 2,
+      "name": "Veg Spring Roll",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:3",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 3,
+      "name": "Gobi Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:4",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 4,
+      "name": "Minerva Special Spring Roll",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:5",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 5,
+      "name": "Crispy Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:6",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 6,
+      "name": "Mushroom Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:7",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 7,
+      "name": "Diced Paneer Red Pepper",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:8",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 8,
+      "name": "Baby Corn Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:9",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 9,
+      "name": "Crispy Baby Corn",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:10",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 10,
+      "name": "Crispy Corn",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:11",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 11,
+      "name": "Chilli Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:12",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 12,
+      "name": "Paneer/Gobi/Aloo 65",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:13",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 13,
+      "name": "Paneer Majestic",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:14",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 14,
+      "name": "Veg Gold Coin",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:15",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 15,
+      "name": "Veg Chow with Cashew",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "chinese:16",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 16,
+      "name": "Veg Chow with Almond",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "chinese:17",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 17,
+      "name": "Veg Schezwan",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:18",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 18,
+      "name": "Veg Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:19",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 19,
+      "name": "Gobi Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:20",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 20,
+      "name": "Veggies in Hot Garlic Sauce",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:21",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 21,
+      "name": "Baby Corn Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:22",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 22,
+      "name": "Mushroom Manchurian",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:23",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 23,
+      "name": "Chilli Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "chinese:24",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 24,
+      "name": "Veg Fried Rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 360
+        }
+      ]
+    },
+    {
+      "id": "chinese:25",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 25,
+      "name": "Corn Fried Rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 380
+        }
+      ]
+    },
+    {
+      "id": "chinese:26",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 26,
+      "name": "Baby Corn & Capsicum Fried Rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 385
+        }
+      ]
+    },
+    {
+      "id": "chinese:27",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 27,
+      "name": "Veg Noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 390
+        }
+      ]
+    },
+    {
+      "id": "chinese:28",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 28,
+      "name": "Veg Soft Noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 390
+        }
+      ]
+    },
+    {
+      "id": "chinese:29",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 29,
+      "name": "American Chopsy",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 450
+        }
+      ]
+    },
+    {
+      "id": "chinese:30",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 30,
+      "name": "Chinese Chopsy",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 450
+        }
+      ]
+    },
+    {
+      "id": "chinese:31",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 31,
+      "name": "Chilli Garlic Noodles/Fried Rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 380
+        }
+      ]
+    },
+    {
+      "id": "chinese:32",
+      "category": "chinese",
+      "categoryLabel": "Starters - Chinese(lunch and dinner)",
+      "index": 32,
+      "name": "Veg Schezwan Noodles/Fried Rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 380
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:0",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 0,
+      "name": "Dal Fry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 365
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:1",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 1,
+      "name": "Palak Dal",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 365
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:2",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 2,
+      "name": "Dal Makhani",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 365
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:3",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 3,
+      "name": "Dal Tadka",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:4",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 4,
+      "name": "Plain Palak",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:5",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 5,
+      "name": "Aloo Mutter",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:6",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 6,
+      "name": "Veg Jalfrezi",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:7",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 7,
+      "name": "Aloo Gobi",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:8",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 8,
+      "name": "Gobi Mutter",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:9",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 9,
+      "name": "Green Peas Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:10",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 10,
+      "name": "Aloo Jeera",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:11",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 11,
+      "name": "Aloo Palak",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:12",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 12,
+      "name": "Mixed Veg Curry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:13",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 13,
+      "name": "Veg Kofta Curry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:14",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 14,
+      "name": "Veg Kolhapuri",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:15",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 15,
+      "name": "Palak Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:16",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 16,
+      "name": "Capsicum Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:17",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 17,
+      "name": "Mutter Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:18",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 18,
+      "name": "Kadai Vegetable",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:19",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 19,
+      "name": "Baby Corn Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:20",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 20,
+      "name": "Paneer Butter Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:21",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 21,
+      "name": "Kadai Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:22",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 22,
+      "name": "Paneer Shahi Kurma",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:23",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 23,
+      "name": "Malai Kofta",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:24",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 24,
+      "name": "Stuffed Tomato",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:25",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 25,
+      "name": "Stuffed Capsicum",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:26",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 26,
+      "name": "Paneer Tikka Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:27",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 27,
+      "name": "Mushroom Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:28",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 28,
+      "name": "Adrak Vegetable",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:29",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 29,
+      "name": "Veg Chettinad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:30",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 30,
+      "name": "Veg Chatpat",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:31",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 31,
+      "name": "Paneer Subji Rogan Josh",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:32",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 32,
+      "name": "Methi Chaman Hariyali",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:33",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 33,
+      "name": "Nilgiri Vegetable",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:34",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 34,
+      "name": "Veg Do Pyaza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:35",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 35,
+      "name": "Sabji Bahar",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:36",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 36,
+      "name": "Dum Aloo",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:37",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 37,
+      "name": "Dum Gobi",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:38",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 38,
+      "name": "Kaju Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:39",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 39,
+      "name": "Makki Matar Pasand",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:40",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 40,
+      "name": "Corn Palak",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:41",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 41,
+      "name": "South Indian Thali (12 PM to 3 PM)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 395
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:42",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 42,
+      "name": "Paneer Butter Masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:43",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 43,
+      "name": "Paneer Subji Rogan Josh",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:44",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 44,
+      "name": "Nilgiri Vegetable",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:45",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 45,
+      "name": "Mutter Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:46",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 46,
+      "name": "Palak Paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:47",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 47,
+      "name": "Paneer Shahi Korma",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 415
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:48",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 48,
+      "name": "Roti",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 85
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:49",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 49,
+      "name": "Naan",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 90
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:50",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 50,
+      "name": "Pulka",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 75
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:51",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 51,
+      "name": "Rumali roti",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 135
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:52",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 52,
+      "name": "Butter rumali roti",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:53",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 53,
+      "name": "Butter naan",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:54",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 54,
+      "name": "Garlic naan",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 110
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:55",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 55,
+      "name": "Paratha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 90
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:56",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 56,
+      "name": "Kulcha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 115
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:57",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 57,
+      "name": "Stuffed kulcha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 140
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:58",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 58,
+      "name": "Onion kulcha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 145
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:59",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 59,
+      "name": "Paneer kulcha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 145
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:60",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 60,
+      "name": "Stuffed paratha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 135
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:61",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 61,
+      "name": "Pudina paratha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 145
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:62",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 62,
+      "name": "Veg biryani",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 399
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:63",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 63,
+      "name": "Peas pulao",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 380
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:64",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 64,
+      "name": "Jeera rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 330
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:65",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 65,
+      "name": "Curd rice",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 275
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:66",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 66,
+      "name": "Green salad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 85
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:67",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 67,
+      "name": "Mix raitha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 95
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:68",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 68,
+      "name": "Roasted papad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:69",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 69,
+      "name": "Masala papad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:70",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 70,
+      "name": "Gulab jamun",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 145
+        }
+      ]
+    },
+    {
+      "id": "indian-main-course:71",
+      "category": "indian-main-course",
+      "categoryLabel": "Indian main course(lunch and dinner)",
+      "index": 71,
+      "name": "Gulab jamun with icecream",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 225
+        }
+      ]
+    },
+    {
+      "id": "pastas:0",
+      "category": "pastas",
+      "categoryLabel": "Pastas",
+      "index": 0,
+      "name": "Veg Penne Pasta",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 260
+        }
+      ]
+    },
+    {
+      "id": "pastas:1",
+      "category": "pastas",
+      "categoryLabel": "Pastas",
+      "index": 1,
+      "name": "Mac n Cheese (Plain)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 320
+        }
+      ]
+    },
+    {
+      "id": "pastas:2",
+      "category": "pastas",
+      "categoryLabel": "Pastas",
+      "index": 2,
+      "name": "Mac n Cheese (Paneer Fillet)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 380
+        }
+      ]
+    },
+    {
+      "id": "pastas:3",
+      "category": "pastas",
+      "categoryLabel": "Pastas",
+      "index": 3,
+      "name": "Creamy Spinach Pasta",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 260
+        }
+      ]
+    },
+    {
+      "id": "pastas:4",
+      "category": "pastas",
+      "categoryLabel": "Pastas",
+      "index": 4,
+      "name": "Spaghetti Aglio e Olio with Vegetables",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "desserts:0",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 0,
+      "name": "Apricot fusion",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "desserts:1",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 1,
+      "name": "Rasmalai fusion",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "desserts:2",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 2,
+      "name": "Gulab jamun fusion",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "desserts:3",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 3,
+      "name": "Kunafa cheese cake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "desserts:4",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 4,
+      "name": "Belgian chocolate brownie",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 120
+        }
+      ]
+    },
+    {
+      "id": "desserts:5",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 5,
+      "name": "Chocolate donut",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 120
+        }
+      ]
+    },
+    {
+      "id": "desserts:6",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 6,
+      "name": "Blueberry cold cheese cake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "desserts:7",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 7,
+      "name": "Biscoff baked cheesecake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 190
+        }
+      ]
+    },
+    {
+      "id": "desserts:8",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 8,
+      "name": "Dubai chocolate pistachio opera",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 190
+        }
+      ]
+    },
+    {
+      "id": "desserts:9",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 9,
+      "name": "Brownie with icecream and chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 322
+        }
+      ]
+    },
+    {
+      "id": "desserts:10",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 10,
+      "name": "Dark chocolate cake",
+      "fields": [
+        {
+          "label": "Single slice",
+          "default": 285
+        },
+        {
+          "label": "1 kg",
+          "default": 2000
+        }
+      ]
+    },
+    {
+      "id": "desserts:11",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 11,
+      "name": "Twice baked chocolate cake",
+      "fields": [
+        {
+          "label": "Single slice",
+          "default": 275
+        },
+        {
+          "label": "1 kg",
+          "default": 2000
+        }
+      ]
+    },
+    {
+      "id": "desserts:12",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 12,
+      "name": "Carrot cake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 329
+        }
+      ]
+    },
+    {
+      "id": "desserts:13",
+      "category": "desserts",
+      "categoryLabel": "Desserts",
+      "index": 13,
+      "name": "Banana bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 169
+        }
+      ]
+    },
+    {
+      "id": "pastries:0",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 0,
+      "name": "Pineapple",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 60
+        }
+      ]
+    },
+    {
+      "id": "pastries:1",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 1,
+      "name": "Butterscotch",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 60
+        }
+      ]
+    },
+    {
+      "id": "pastries:2",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 2,
+      "name": "Red velvet",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 70
+        }
+      ]
+    },
+    {
+      "id": "pastries:3",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 3,
+      "name": "Rasmalai",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 75
+        }
+      ]
+    },
+    {
+      "id": "pastries:4",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 4,
+      "name": "Blackforest",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "pastries:5",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 5,
+      "name": "Tiramisu pastry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "pastries:6",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 6,
+      "name": "Chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "pastries:7",
+      "category": "pastries",
+      "categoryLabel": "Pastries",
+      "index": 7,
+      "name": "Death by chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 80
+        }
+      ]
+    },
+    {
+      "id": "cakes:0",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 0,
+      "name": "Pineapple",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 500
+        }
+      ]
+    },
+    {
+      "id": "cakes:1",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 1,
+      "name": "Butterscotch",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 500
+        }
+      ]
+    },
+    {
+      "id": "cakes:2",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 2,
+      "name": "Strawberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 600
+        }
+      ]
+    },
+    {
+      "id": "cakes:3",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 3,
+      "name": "Blackforest",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 600
+        }
+      ]
+    },
+    {
+      "id": "cakes:4",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 4,
+      "name": "Chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 700
+        }
+      ]
+    },
+    {
+      "id": "cakes:5",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 5,
+      "name": "Blueberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 900
+        }
+      ]
+    },
+    {
+      "id": "cakes:6",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 6,
+      "name": "Fresh fruit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 800
+        }
+      ]
+    },
+    {
+      "id": "cakes:7",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 7,
+      "name": "Italian chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1000
+        }
+      ]
+    },
+    {
+      "id": "cakes:8",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 8,
+      "name": "Chocolate truffle",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1000
+        }
+      ]
+    },
+    {
+      "id": "cakes:9",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 9,
+      "name": "Hot chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 850
+        }
+      ]
+    },
+    {
+      "id": "cakes:10",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 10,
+      "name": "Photo cake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 800
+        }
+      ]
+    },
+    {
+      "id": "cakes:11",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 11,
+      "name": "Apple cake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 700
+        }
+      ]
+    },
+    {
+      "id": "cakes:12",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 12,
+      "name": "Litchi cake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 800
+        }
+      ]
+    },
+    {
+      "id": "cakes:13",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 13,
+      "name": "Siniaapple",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 800
+        }
+      ]
+    },
+    {
+      "id": "cakes:14",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 14,
+      "name": "black current",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 900
+        }
+      ]
+    },
+    {
+      "id": "cakes:15",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 15,
+      "name": "Choco blueberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1000
+        }
+      ]
+    },
+    {
+      "id": "cakes:16",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 16,
+      "name": "Choco strawberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 900
+        }
+      ]
+    },
+    {
+      "id": "cakes:17",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 17,
+      "name": "Choco almond",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1200
+        }
+      ]
+    },
+    {
+      "id": "cakes:18",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 18,
+      "name": "Chocolate fresh fruit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 900
+        }
+      ]
+    },
+    {
+      "id": "cakes:19",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 19,
+      "name": "Chocolate chips",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1000
+        }
+      ]
+    },
+    {
+      "id": "cakes:20",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 20,
+      "name": "Designer chocolate cake with gold gel",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1000
+        }
+      ]
+    },
+    {
+      "id": "cakes:21",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 21,
+      "name": "Blackforest",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 650
+        }
+      ]
+    },
+    {
+      "id": "cakes:22",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 22,
+      "name": "Strawberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 675
+        }
+      ]
+    },
+    {
+      "id": "cakes:23",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 23,
+      "name": "Butterscotch",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 695
+        }
+      ]
+    },
+    {
+      "id": "cakes:24",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 24,
+      "name": "Chocolate truffle",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 585
+        }
+      ]
+    },
+    {
+      "id": "cakes:25",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 25,
+      "name": "Blueberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 685
+        }
+      ]
+    },
+    {
+      "id": "cakes:26",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 26,
+      "name": "Darkforest",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 799
+        }
+      ]
+    },
+    {
+      "id": "cakes:27",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 27,
+      "name": "Chocorich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 750
+        }
+      ]
+    },
+    {
+      "id": "cakes:28",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 28,
+      "name": "Whiteforest",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 765
+        }
+      ]
+    },
+    {
+      "id": "cakes:29",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 29,
+      "name": "Rasmalai blast",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 950
+        }
+      ]
+    },
+    {
+      "id": "cakes:30",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 30,
+      "name": "Ferrero rocher",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 900
+        }
+      ]
+    },
+    {
+      "id": "cakes:31",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 31,
+      "name": "Kitkat",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 800
+        }
+      ]
+    },
+    {
+      "id": "cakes:32",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 32,
+      "name": "Oreo",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 785
+        }
+      ]
+    },
+    {
+      "id": "cakes:33",
+      "category": "cakes",
+      "categoryLabel": "Cakes",
+      "index": 33,
+      "name": "Tiramisu",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 979
+        }
+      ]
+    },
+    {
+      "id": "teas:0",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 0,
+      "name": "Minerva Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "teas:1",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 1,
+      "name": "Minerva Special Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "teas:2",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 2,
+      "name": "Minerva Special Black Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "teas:3",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 3,
+      "name": "Lemon Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "teas:4",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 4,
+      "name": "Lemon Tea with Honey",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:5",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 5,
+      "name": "Kahwa Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:6",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 6,
+      "name": "Orange Pekoe",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:7",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 7,
+      "name": "Jaggery Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "teas:8",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 8,
+      "name": "Ginger Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "teas:9",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 9,
+      "name": "Green Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:10",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 10,
+      "name": "Green Tea with Honey",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "teas:11",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 11,
+      "name": "Green Lemon Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:12",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 12,
+      "name": "Green Lemon Tea with Honey",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:13",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 13,
+      "name": "Kesar Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "teas:14",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 14,
+      "name": "Bubble Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "teas:15",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 15,
+      "name": "Masala Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "teas:16",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 16,
+      "name": "Small Kettle with Tea (serves four)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 650
+        }
+      ]
+    },
+    {
+      "id": "teas:17",
+      "category": "teas",
+      "categoryLabel": "Teas",
+      "index": 17,
+      "name": "Large Kettle with Tea (serves 7)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1110
+        }
+      ]
+    },
+    {
+      "id": "coffees:0",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 0,
+      "name": "Minerva Cafe Special Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 220
+        }
+      ]
+    },
+    {
+      "id": "coffees:1",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 1,
+      "name": "Espresso",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 200
+        }
+      ]
+    },
+    {
+      "id": "coffees:2",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 2,
+      "name": "Cafe Americano",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 200
+        }
+      ]
+    },
+    {
+      "id": "coffees:3",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 3,
+      "name": "Cafe Latte",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "coffees:4",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 4,
+      "name": "Cappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "coffees:5",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 5,
+      "name": "Cafe Mocha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 240
+        }
+      ]
+    },
+    {
+      "id": "coffees:6",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 6,
+      "name": "Cinnamon Latte",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 185
+        }
+      ]
+    },
+    {
+      "id": "coffees:7",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 7,
+      "name": "Caramel Macchiato",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 190
+        }
+      ]
+    },
+    {
+      "id": "coffees:8",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 8,
+      "name": "Hazelnut Latte",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 190
+        }
+      ]
+    },
+    {
+      "id": "coffees:9",
+      "category": "coffees",
+      "categoryLabel": "Coffees",
+      "index": 9,
+      "name": "Brownie Mocha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 210
+        }
+      ]
+    },
+    {
+      "id": "iced coffees:0",
+      "category": "iced coffees",
+      "categoryLabel": "Iced coffees",
+      "index": 0,
+      "name": "Iced Ameticano",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 209
+        }
+      ]
+    },
+    {
+      "id": "iced coffees:1",
+      "category": "iced coffees",
+      "categoryLabel": "Iced coffees",
+      "index": 1,
+      "name": "Iced Mocha",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 269
+        }
+      ]
+    },
+    {
+      "id": "iced coffees:2",
+      "category": "iced coffees",
+      "categoryLabel": "Iced coffees",
+      "index": 2,
+      "name": "Iced Latte",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 239
+        }
+      ]
+    },
+    {
+      "id": "iced coffees:3",
+      "category": "iced coffees",
+      "categoryLabel": "Iced coffees",
+      "index": 3,
+      "name": "Shakatetto",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 279
+        }
+      ]
+    },
+    {
+      "id": "iced coffees:4",
+      "category": "iced coffees",
+      "categoryLabel": "Iced coffees",
+      "index": 4,
+      "name": "Vegan Latte",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 259
+        }
+      ]
+    },
+    {
+      "id": "iced coffees:5",
+      "category": "iced coffees",
+      "categoryLabel": "Iced coffees",
+      "index": 5,
+      "name": "Vegan Iced Latte",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 259
+        }
+      ]
+    },
+    {
+      "id": "dark passion coffee:0",
+      "category": "dark passion coffee",
+      "categoryLabel": "Dark (Passion) Coffee",
+      "index": 0,
+      "name": "Espresso Double Shot",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "dark passion coffee:1",
+      "category": "dark passion coffee",
+      "categoryLabel": "Dark (Passion) Coffee",
+      "index": 1,
+      "name": "Black Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 140
+        }
+      ]
+    },
+    {
+      "id": "dark passion coffee:2",
+      "category": "dark passion coffee",
+      "categoryLabel": "Dark (Passion) Coffee",
+      "index": 2,
+      "name": "Irish Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "iced teas and cold coffees:0",
+      "category": "iced teas and cold coffees",
+      "categoryLabel": "Iced Teas and Cold Coffees",
+      "index": 0,
+      "name": "Iced Lemon Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "iced teas and cold coffees:1",
+      "category": "iced teas and cold coffees",
+      "categoryLabel": "Iced Teas and Cold Coffees",
+      "index": 1,
+      "name": "Peach Iced Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "iced teas and cold coffees:2",
+      "category": "iced teas and cold coffees",
+      "categoryLabel": "Iced Teas and Cold Coffees",
+      "index": 2,
+      "name": "Passion Fruit Iced Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "iced teas and cold coffees:3",
+      "category": "iced teas and cold coffees",
+      "categoryLabel": "Iced Teas and Cold Coffees",
+      "index": 3,
+      "name": "Strawberry Iced Tea",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "iced teas and cold coffees:4",
+      "category": "iced teas and cold coffees",
+      "categoryLabel": "Iced Teas and Cold Coffees",
+      "index": 4,
+      "name": "Classic Cold Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 280
+        }
+      ]
+    },
+    {
+      "id": "espresso based infusion:0",
+      "category": "espresso based infusion",
+      "categoryLabel": "Espresso Based Infusion",
+      "index": 0,
+      "name": "Guava Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 299
+        }
+      ]
+    },
+    {
+      "id": "espresso based infusion:1",
+      "category": "espresso based infusion",
+      "categoryLabel": "Espresso Based Infusion",
+      "index": 1,
+      "name": "Espresso Tonic",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 299
+        }
+      ]
+    },
+    {
+      "id": "espresso based infusion:2",
+      "category": "espresso based infusion",
+      "categoryLabel": "Espresso Based Infusion",
+      "index": 2,
+      "name": "Espresso Sunrise",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 299
+        }
+      ]
+    },
+    {
+      "id": "frappes:0",
+      "category": "frappes",
+      "categoryLabel": "Frappes",
+      "index": 0,
+      "name": "Roast Special Frappe",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 299
+        }
+      ]
+    },
+    {
+      "id": "frappes:1",
+      "category": "frappes",
+      "categoryLabel": "Frappes",
+      "index": 1,
+      "name": "Biscoff Coffee Brunch Frappe",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 299
+        }
+      ]
+    },
+    {
+      "id": "frappes:2",
+      "category": "frappes",
+      "categoryLabel": "Frappes",
+      "index": 2,
+      "name": "Brownie Blast Frappe",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 299
+        }
+      ]
+    },
+    {
+      "id": "frappes:3",
+      "category": "frappes",
+      "categoryLabel": "Frappes",
+      "index": 3,
+      "name": "Coffee Rocher Frappe",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 309
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:0",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 0,
+      "name": "Icecream Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 288
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:1",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 1,
+      "name": "Chocolate Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 308
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:2",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 2,
+      "name": "Brownie Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 328
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:3",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 3,
+      "name": "Peanut Butter Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 318
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:4",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 4,
+      "name": "Nutella Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 378
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:5",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 5,
+      "name": "Cookie Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 308
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:6",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 6,
+      "name": "Dark Chocolate Cake Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 405
+        }
+      ]
+    },
+    {
+      "id": "icecream blend cold coffees:7",
+      "category": "icecream blend cold coffees",
+      "categoryLabel": "Icecream Blend Cold Coffees",
+      "index": 7,
+      "name": "Oreo Blend Coffee",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 328
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:0",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 0,
+      "name": "Choco kunafa frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 345
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:1",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 1,
+      "name": "Choco kunafa creme frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 345
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:2",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 2,
+      "name": "White mocha frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 210
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:3",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 3,
+      "name": "Caramel java chip frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 235
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:4",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 4,
+      "name": "Double chocolate chip frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 225
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:5",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 5,
+      "name": "Green tea creme frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 220
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:6",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 6,
+      "name": "Tiramisu frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 360
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:7",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 7,
+      "name": "Espresso frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 385
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:8",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 8,
+      "name": "Caramel frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 375
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:9",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 9,
+      "name": "Strawberry and cream frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 385
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:10",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 10,
+      "name": "Coffee frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 345
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:11",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 11,
+      "name": "Mocha frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 310
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:12",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 12,
+      "name": "Java chip frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 370
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:13",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 13,
+      "name": "Oreo Nutella frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 380
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:14",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 14,
+      "name": "Vanilla creme frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 385
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:15",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 15,
+      "name": "Cold coffee frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 285
+        }
+      ]
+    },
+    {
+      "id": "frappuccino:16",
+      "category": "frappuccino",
+      "categoryLabel": "Frappuccinos",
+      "index": 16,
+      "name": "Kitkat frappuccino",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 375
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:0",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 0,
+      "name": "Salt Biscuits (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:1",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 1,
+      "name": "100% Atta Biscuits (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:2",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 2,
+      "name": "Coconut Biscuits (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:3",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 3,
+      "name": "Chocochiip Osmania Biscuits (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 16
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:4",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 4,
+      "name": "Ragi Biscuits (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 16
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:5",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 5,
+      "name": "Multigrain Cookies (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 18
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:6",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 6,
+      "name": "Palmiers (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:7",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 7,
+      "name": "Oatmeal Cookies (1 pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:8",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 8,
+      "name": "Maska Bun",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:9",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 9,
+      "name": "Khara Bun",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:10",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 10,
+      "name": "Vada Pav",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:11",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 11,
+      "name": "Butter almond cookies (1pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:12",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 12,
+      "name": "Dry fruit biscuits (1pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:13",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 13,
+      "name": "Fruit biscuits (1pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 18
+        }
+      ]
+    },
+    {
+      "id": "tea accompaniments:14",
+      "category": "tea accompaniments",
+      "categoryLabel": "Tea Accompaniments",
+      "index": 14,
+      "name": "Melting moments (1pc)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "id": "cold sandwiches:0",
+      "category": "cold sandwiches",
+      "categoryLabel": "Cold Sandwiches",
+      "index": 0,
+      "name": "Masala Kulcha Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 130
+        }
+      ]
+    },
+    {
+      "id": "cold sandwiches:1",
+      "category": "cold sandwiches",
+      "categoryLabel": "Cold Sandwiches",
+      "index": 1,
+      "name": "Cheese Garlic Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "cold sandwiches:2",
+      "category": "cold sandwiches",
+      "categoryLabel": "Cold Sandwiches",
+      "index": 2,
+      "name": "Mint and Veg Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "cold sandwiches:3",
+      "category": "cold sandwiches",
+      "categoryLabel": "Cold Sandwiches",
+      "index": 3,
+      "name": "Spicy Paneer Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 210
+        }
+      ]
+    },
+    {
+      "id": "cold sandwiches:4",
+      "category": "cold sandwiches",
+      "categoryLabel": "Cold Sandwiches",
+      "index": 4,
+      "name": "Biscoff toffee creame",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 359
+        }
+      ]
+    },
+    {
+      "id": "grilled sandwiches:0",
+      "category": "grilled sandwiches",
+      "categoryLabel": "Grilled Sandwiches",
+      "index": 0,
+      "name": "Corn and Cheese Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 310
+        }
+      ]
+    },
+    {
+      "id": "grilled sandwiches:1",
+      "category": "grilled sandwiches",
+      "categoryLabel": "Grilled Sandwiches",
+      "index": 1,
+      "name": "Veg Grill Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 310
+        }
+      ]
+    },
+    {
+      "id": "grilled sandwiches:2",
+      "category": "grilled sandwiches",
+      "categoryLabel": "Grilled Sandwiches",
+      "index": 2,
+      "name": "Paneer Tikka Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 320
+        }
+      ]
+    },
+    {
+      "id": "grilled sandwiches:3",
+      "category": "grilled sandwiches",
+      "categoryLabel": "Grilled Sandwiches",
+      "index": 3,
+      "name": "Paneer Hyderabadi Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 350
+        }
+      ]
+    },
+    {
+      "id": "grilled sandwiches:4",
+      "category": "grilled sandwiches",
+      "categoryLabel": "Grilled Sandwiches",
+      "index": 4,
+      "name": "Club Sandwich",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 390
+        }
+      ]
+    },
+    {
+      "id": "croissants:0",
+      "category": "croissants",
+      "categoryLabel": "Croissants",
+      "index": 0,
+      "name": "Caprese italiano croissant",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 240
+        }
+      ]
+    },
+    {
+      "id": "croissants:1",
+      "category": "croissants",
+      "categoryLabel": "Croissants",
+      "index": 1,
+      "name": "Peppy paneer croissant",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 240
+        }
+      ]
+    },
+    {
+      "id": "croissants:2",
+      "category": "croissants",
+      "categoryLabel": "Croissants",
+      "index": 2,
+      "name": "Butter croissant",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "croissants:3",
+      "category": "croissants",
+      "categoryLabel": "Croissants",
+      "index": 3,
+      "name": "Belgium chocolate croissant",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "croissants:4",
+      "category": "croissants",
+      "categoryLabel": "Croissants",
+      "index": 4,
+      "name": "Rich almond croissant",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "croissants:5",
+      "category": "croissants",
+      "categoryLabel": "Croissants",
+      "index": 5,
+      "name": "Pista baklava croissant",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
+        }
+      ]
+    },
+    {
+      "id": "juices:0",
+      "category": "juices",
+      "categoryLabel": "Juices",
+      "index": 0,
+      "name": "Pineapple",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "juices:1",
+      "category": "juices",
+      "categoryLabel": "Juices",
+      "index": 1,
+      "name": "Watermelon",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "juices:2",
+      "category": "juices",
+      "categoryLabel": "Juices",
+      "index": 2,
+      "name": "Carrot",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 200
+        }
+      ]
+    },
+    {
+      "id": "juices:3",
+      "category": "juices",
+      "categoryLabel": "Juices",
+      "index": 3,
+      "name": "Apple",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 200
+        }
+      ]
+    },
+    {
+      "id": "juices:4",
+      "category": "juices",
+      "categoryLabel": "Juices",
+      "index": 4,
+      "name": "ABC",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 230
+        }
+      ]
+    },
+    {
+      "id": "snacks:0",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 0,
+      "name": "Vegetable puff",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 50
+        }
+      ]
+    },
+    {
+      "id": "snacks:1",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 1,
+      "name": "Paneer puff",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 60
+        }
+      ]
+    },
+    {
+      "id": "snacks:2",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 2,
+      "name": "Spinach and corn puff",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 60
+        }
+      ]
+    },
+    {
+      "id": "snacks:3",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 3,
+      "name": "Veg cheese puff",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 60
+        }
+      ]
+    },
+    {
+      "id": "snacks:4",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 4,
+      "name": "Aloo samosa (2 pcs)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "snacks:5",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 5,
+      "name": "Veg lukhmi",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 60
+        }
+      ]
+    },
+    {
+      "id": "snacks:6",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 6,
+      "name": "Cheese garlic bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "snacks:7",
+      "category": "snacks",
+      "categoryLabel": "Snacks",
+      "index": 7,
+      "name": "Paneer roll",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 220
+        }
+      ]
+    },
+    {
+      "id": "salads:0",
+      "category": "salads",
+      "categoryLabel": "Salads",
+      "index": 0,
+      "name": "Caesar salad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 250
+        }
+      ]
+    },
+    {
+      "id": "salads:1",
+      "category": "salads",
+      "categoryLabel": "Salads",
+      "index": 1,
+      "name": "Hummus bowl salad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 275
+        }
+      ]
+    },
+    {
+      "id": "salads:2",
+      "category": "salads",
+      "categoryLabel": "Salads",
+      "index": 2,
+      "name": "Apple Orange Carpachio salad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 280
+        }
+      ]
+    },
+    {
+      "id": "salads:3",
+      "category": "salads",
+      "categoryLabel": "Salads",
+      "index": 3,
+      "name": "Pumpkin quinoa avoocado salad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 285
+        }
+      ]
+    },
+    {
+      "id": "pizzas:0",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 0,
+      "name": "Overloaded veggies pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 425
+        }
+      ]
+    },
+    {
+      "id": "pizzas:1",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 1,
+      "name": "Mexican mango habanero",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 229
+        }
+      ]
+    },
+    {
+      "id": "pizzas:2",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 2,
+      "name": "American Nashville",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 199
+        }
+      ]
+    },
+    {
+      "id": "pizzas:3",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 3,
+      "name": "Korean red chilli",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 249
+        }
+      ]
+    },
+    {
+      "id": "pizzas:4",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 4,
+      "name": "Japanese wasabi",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 249
+        }
+      ]
+    },
+    {
+      "id": "pizzas:5",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 5,
+      "name": "Fiery schezwan veggie",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 329
+        }
+      ]
+    },
+    {
+      "id": "pizzas:6",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 6,
+      "name": "Paneer makhani masala",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 359
+        }
+      ]
+    },
+    {
+      "id": "pizzas:7",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 7,
+      "name": "Smoky BBQ veggie",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 329
+        }
+      ]
+    },
+    {
+      "id": "pizzas:8",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 8,
+      "name": "Ultimate veggie pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 399
+        }
+      ]
+    },
+    {
+      "id": "pizzas:9",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 9,
+      "name": "Large half and half pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 549
+        }
+      ]
+    },
+    {
+      "id": "pizzas:10",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 10,
+      "name": "Margherita ultimate cheese pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 188
+        }
+      ]
+    },
+    {
+      "id": "pizzas:11",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 11,
+      "name": "Southern fiery paneer pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 365
+        }
+      ]
+    },
+    {
+      "id": "pizzas:12",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 12,
+      "name": "Kadhai paneer pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 270
+        }
+      ]
+    },
+    {
+      "id": "pizzas:13",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 13,
+      "name": "Spicy sweetcorn onion green chilli pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 170
+        }
+      ]
+    },
+    {
+      "id": "pizzas:14",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 14,
+      "name": "Chilli pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 119
+        }
+      ]
+    },
+    {
+      "id": "pizzas:15",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 15,
+      "name": "Chatpata tomato onion chilli pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 135
+        }
+      ]
+    },
+    {
+      "id": "pizzas:16",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 16,
+      "name": "Cheesy spicy delight",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 155
+        }
+      ]
+    },
+    {
+      "id": "pizzas:17",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 17,
+      "name": "Chilli paneer sizzle",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 179
+        }
+      ]
+    },
+    {
+      "id": "pizzas:18",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 18,
+      "name": "Classic corn",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 89
+        }
+      ]
+    },
+    {
+      "id": "pizzas:19",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 19,
+      "name": "Classic onion capsicum",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 99
+        }
+      ]
+    },
+    {
+      "id": "pizzas:20",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 20,
+      "name": "Loaded veggie BBQ",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 199
+        }
+      ]
+    },
+    {
+      "id": "pizzas:21",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 21,
+      "name": "Cheezy cheese veg",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 179
+        }
+      ]
+    },
+    {
+      "id": "pizzas:22",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 22,
+      "name": "Kadhaai paneer melts",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 215
+        }
+      ]
+    },
+    {
+      "id": "pizzas:23",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 23,
+      "name": "Royal spice paneer melts",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 225
+        }
+      ]
+    },
+    {
+      "id": "pizzas:24",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 24,
+      "name": "Margherita pizza melts",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 109
+        }
+      ]
+    },
+    {
+      "id": "pizzas:25",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 25,
+      "name": "Corn and cheese",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 209
+        }
+      ]
+    },
+    {
+      "id": "pizzas:26",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 26,
+      "name": "Schezwan Margherita",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 169
+        }
+      ]
+    },
+    {
+      "id": "pizzas:27",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 27,
+      "name": "Veggie feast",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 209
+        }
+      ]
+    },
+    {
+      "id": "pizzas:28",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 28,
+      "name": "Spiced paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 289
+        }
+      ]
+    },
+    {
+      "id": "pizzas:29",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 29,
+      "name": "Dhaba de kheema",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 309
+        }
+      ]
+    },
+    {
+      "id": "pizzas:30",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 30,
+      "name": "Bold BBQ veggies",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 289
+        }
+      ]
+    },
+    {
+      "id": "pizzas:31",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 31,
+      "name": "Mexican fiesta",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 289
+        }
+      ]
+    },
+    {
+      "id": "pizzas:32",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 32,
+      "name": "Tandoori paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 398
+        }
+      ]
+    },
+    {
+      "id": "pizzas:33",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 33,
+      "name": "Country feast (large)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 699
+        }
+      ]
+    },
+    {
+      "id": "pizzas:34",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 34,
+      "name": "Ultimate tandoori",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 369
+        }
+      ]
+    },
+    {
+      "id": "pizzas:35",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 35,
+      "name": "Veggies pizza",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 255
+        }
+      ]
+    },
+    {
+      "id": "pizzas:36",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 36,
+      "name": "Veggie supreme",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 398
+        }
+      ]
+    },
+    {
+      "id": "pizzas:37",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 37,
+      "name": "Paneer supreme",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 629
+        }
+      ]
+    },
+    {
+      "id": "pizzas:38",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 38,
+      "name": "Mazedar makhani paneer",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 369
+        }
+      ]
+    },
+    {
+      "id": "pizzas:39",
+      "category": "pizzas",
+      "categoryLabel": "Pizzas",
+      "index": 39,
+      "name": "Double cheese Margherita",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 309
+        }
+      ]
+    },
+    {
+      "id": "breads:0",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 0,
+      "name": "Whole wheat bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:1",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 1,
+      "name": "Multigrain bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:2",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 2,
+      "name": "Brioche",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:3",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 3,
+      "name": "Bagels",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:4",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 4,
+      "name": "Sourdough",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:5",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 5,
+      "name": "Baguettes",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:6",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 6,
+      "name": "Focaccia",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:7",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 7,
+      "name": "Pav & burger buns",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:8",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 8,
+      "name": "Garlic bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:9",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 9,
+      "name": "Fruit bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:10",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 10,
+      "name": "Banana bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:11",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 11,
+      "name": "Ciabatta",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "breads:12",
+      "category": "breads",
+      "categoryLabel": "Breads",
+      "index": 12,
+      "name": "Double ka meeta bread",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "ice creams:1",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 1,
+      "name": "Sitaphal",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:2",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 2,
+      "name": "Belgium chocolate",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 128.57
+        },
+        {
+          "label": "500 ml",
+          "default": 500
+        }
+      ]
+    },
+    {
+      "id": "ice creams:3",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 3,
+      "name": "Alphonso mango",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.76
+        },
+        {
+          "label": "500 ml",
+          "default": 428.57
+        }
+      ]
+    },
+    {
+      "id": "ice creams:4",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 4,
+      "name": "Anjeer",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.76
+        },
+        {
+          "label": "500 ml",
+          "default": 428.57
+        }
+      ]
+    },
+    {
+      "id": "ice creams:5",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 5,
+      "name": "Roasted Almond",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.76
+        },
+        {
+          "label": "500 ml",
+          "default": 428.57
+        }
+      ]
+    },
+    {
+      "id": "ice creams:6",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 6,
+      "name": "Tender coconut",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.76
+        },
+        {
+          "label": "500 ml",
+          "default": 428.57
+        }
+      ]
+    },
+    {
+      "id": "ice creams:7",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 7,
+      "name": "Kesar pista",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.76
+        },
+        {
+          "label": "500 ml",
+          "default": 428.57
+        }
+      ]
+    },
+    {
+      "id": "ice creams:9",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 9,
+      "name": "French vanilla",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.8
+        },
+        {
+          "label": "500 ml",
+          "default": 428.6
+        }
+      ]
+    },
+    {
+      "id": "ice creams:10",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 10,
+      "name": "Anjeer",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 381
+        }
+      ]
+    },
+    {
+      "id": "ice creams:11",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 11,
+      "name": "Tender coconut",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:12",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 12,
+      "name": "Mixed berries",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.8
+        },
+        {
+          "label": "500 ml",
+          "default": 425.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:13",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 13,
+      "name": "Alphonso mango",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:14",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 14,
+      "name": "Choco chip",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:15",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 15,
+      "name": "Madagascar chocolate",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 119
+        },
+        {
+          "label": "500 ml",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:16",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 16,
+      "name": "Sea salt caramel",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 119
+        },
+        {
+          "label": "500 ml",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:17",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 17,
+      "name": "Gulab jamun",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 95.2
+        },
+        {
+          "label": "500 ml",
+          "default": 381
+        }
+      ]
+    },
+    {
+      "id": "ice creams:18",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 18,
+      "name": "Roasted Almond",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:19",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 19,
+      "name": "Dry fruit overload",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 104.8
+        },
+        {
+          "label": "500 ml",
+          "default": 428.6
+        }
+      ]
+    },
+    {
+      "id": "ice creams:20",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 20,
+      "name": "Coffee walnut",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:21",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 21,
+      "name": "Belgian chocolate",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 119
+        },
+        {
+          "label": "500 ml",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:22",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 22,
+      "name": "Strawberry",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:23",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 23,
+      "name": "Biscrunch",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 109.5
+        },
+        {
+          "label": "500 ml",
+          "default": 428.6
+        }
+      ]
+    },
+    {
+      "id": "ice creams:24",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 24,
+      "name": "Paan icecream",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 95.2
+        },
+        {
+          "label": "500 ml",
+          "default": 381
+        }
+      ]
+    },
+    {
+      "id": "ice creams:25",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 25,
+      "name": "Gajar halwa",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 95.2
+        },
+        {
+          "label": "500 ml",
+          "default": 381
+        }
+      ]
+    },
+    {
+      "id": "ice creams:26",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 26,
+      "name": "Chango",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 81
+        },
+        {
+          "label": "500 ml",
+          "default": 381.3
+        }
+      ]
+    },
+    {
+      "id": "ice creams:27",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 27,
+      "name": "Kesar pista",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.75
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:28",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 28,
+      "name": "Velvetty Nutella",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 109.5
+        },
+        {
+          "label": "500 ml",
+          "default": 428.6
+        }
+      ]
+    },
+    {
+      "id": "ice creams:29",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 29,
+      "name": "Cookies & cream",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:30",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 30,
+      "name": "Panjiri icecream",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 38
+        },
+        {
+          "label": "500 ml",
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "ice creams:31",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 31,
+      "name": "Strawberry cheesecake",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": null
+        },
+        {
+          "label": "500 ml",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:32",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 32,
+      "name": "Jaggery almond",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": null
+        },
+        {
+          "label": "500 ml",
+          "default": 381
+        }
+      ]
+    },
+    {
+      "id": "ice creams:33",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 33,
+      "name": "Apricot",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": null
+        },
+        {
+          "label": "500 ml",
+          "default": 428.6
+        }
+      ]
+    },
+    {
+      "id": "ice creams:34",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 34,
+      "name": "Chikoo",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": null
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:35",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 35,
+      "name": "Choco chip",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 271.5
+        }
+      ]
+    },
+    {
+      "id": "ice creams:36",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 36,
+      "name": "Alphonso mango",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 271.5
+        }
+      ]
+    },
+    {
+      "id": "ice creams:37",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 37,
+      "name": "Dry fruit overload",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 314.4
+        }
+      ]
+    },
+    {
+      "id": "ice creams:38",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 38,
+      "name": "Sitaphal",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:39",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 39,
+      "name": "Tender coconut",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:40",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 40,
+      "name": "Alphonso mango",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:41",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 41,
+      "name": "Choco chip",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 476.2
+        }
+      ]
+    },
+    {
+      "id": "ice creams:42",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 42,
+      "name": "Madagascar chocolate",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 576.4
+        }
+      ]
+    },
+    {
+      "id": "ice creams:43",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 43,
+      "name": "Dry fruit overload",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 523.8
+        }
+      ]
+    },
+    {
+      "id": "ice creams:44",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 44,
+      "name": "Stick malai kulfi",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 76.19
+        }
+      ]
+    },
+    {
+      "id": "ice creams:45",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 45,
+      "name": "Stick gulkhand kulfi",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 76.19
+        }
+      ]
+    },
+    {
+      "id": "ice creams:46",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 46,
+      "name": "Stick jaggery almond kulfi",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 76.19
+        }
+      ]
+    },
+    {
+      "id": "ice creams:47",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 47,
+      "name": "Stick kesar pista kulfi",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 80.95
+        }
+      ]
+    },
+    {
+      "id": "ice creams:48",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 48,
+      "name": "Stick paan kulfi",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 76.19
+        }
+      ]
+    },
+    {
+      "id": "ice creams:49",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 49,
+      "name": "Matka dry fruit malai kulfi (Pack of 2)",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 209.52
+        }
+      ]
+    },
+    {
+      "id": "ice creams:50",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 50,
+      "name": "Slice malai kulfi (Pack of 3)",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 257.14
+        }
+      ]
+    },
+    {
+      "id": "ice creams:51",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 51,
+      "name": "Matka malai kulfi (Pack of 2)",
+      "fields": [
+        {
+          "label": "Pack",
+          "default": 190.48
+        }
+      ]
+    },
+    {
+      "id": "chocolates:0",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 0,
+      "name": "Ferrero rocher",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:1",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 1,
+      "name": "Cadbury",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:2",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 2,
+      "name": "Hershey's",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:3",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 3,
+      "name": "Toblerone",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:4",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 4,
+      "name": "KitKat",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:5",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 5,
+      "name": "5 star",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:6",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 6,
+      "name": "Cadbury silk almond",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:7",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 7,
+      "name": "Cadbury silk fruit and nut",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:8",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 8,
+      "name": "Cadbury assorted collection",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:9",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 9,
+      "name": "Lindt Lindor chocolates",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:10",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 10,
+      "name": "Assorted Lindt Lindor truffle",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "chocolates:11",
+      "category": "chocolates",
+      "categoryLabel": "Chocolates",
+      "index": 11,
+      "name": "Lindt truffle luxury selection",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "burgers:0",
+      "category": "burgers",
+      "categoryLabel": "Burgers",
+      "index": 0,
+      "name": "Plain burger",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "burgers:1",
+      "category": "burgers",
+      "categoryLabel": "Burgers",
+      "index": 1,
+      "name": "Cheese burger",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "burgers:2",
+      "category": "burgers",
+      "categoryLabel": "Burgers",
+      "index": 2,
+      "name": "Paneer grill burger",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "burgers:3",
+      "category": "burgers",
+      "categoryLabel": "Burgers",
+      "index": 3,
+      "name": "Veg burger",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "burgers:4",
+      "category": "burgers",
+      "categoryLabel": "Burgers",
+      "index": 4,
+      "name": "Double cheese burger",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "noodles:0",
+      "category": "noodles",
+      "categoryLabel": "Noodles",
+      "index": 0,
+      "name": "Veg noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "noodles:1",
+      "category": "noodles",
+      "categoryLabel": "Noodles",
+      "index": 1,
+      "name": "Schezwan noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "noodles:2",
+      "category": "noodles",
+      "categoryLabel": "Noodles",
+      "index": 2,
+      "name": "Hakka noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "noodles:3",
+      "category": "noodles",
+      "categoryLabel": "Noodles",
+      "index": 3,
+      "name": "Paneer noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "noodles:4",
+      "category": "noodles",
+      "categoryLabel": "Noodles",
+      "index": 4,
+      "name": "Chilli garlic noodles",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "biscuits:0",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 0,
+      "name": "Chai biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 209
+        }
+      ]
+    },
+    {
+      "id": "biscuits:1",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 1,
+      "name": "Osmania biscuits",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 219
+        }
+      ]
+    },
+    {
+      "id": "biscuits:2",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 2,
+      "name": "Almond biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 285
+        }
+      ]
+    },
+    {
+      "id": "biscuits:3",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 3,
+      "name": "Kaju badam biscuits",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 285
+        }
+      ]
+    },
+    {
+      "id": "biscuits:4",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 4,
+      "name": "Fruit biscuits (400 gms) — rectangular box",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 200
+        }
+      ]
+    },
+    {
+      "id": "biscuits:5",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 5,
+      "name": "Fruit biscuits in tiffin box",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 180
+        }
+      ]
+    },
+    {
+      "id": "biscuits:6",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 6,
+      "name": "Badam sticks (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 257
+        }
+      ]
+    },
+    {
+      "id": "biscuits:7",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 7,
+      "name": "Coffee stix (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 266
+        }
+      ]
+    },
+    {
+      "id": "biscuits:8",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 8,
+      "name": "Dry fruit biscuit and nutty delight (300 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 333
+        }
+      ]
+    },
+    {
+      "id": "biscuits:9",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 9,
+      "name": "Cashew biscuit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 219
+        }
+      ]
+    },
+    {
+      "id": "biscuits:10",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 10,
+      "name": "Pista biscuit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 203
+        }
+      ]
+    },
+    {
+      "id": "biscuits:11",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 11,
+      "name": "Fruit Nankhatai (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 161
+        }
+      ]
+    },
+    {
+      "id": "biscuits:12",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 12,
+      "name": "Chand shaped biscuit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 203
+        }
+      ]
+    },
+    {
+      "id": "biscuits:13",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 13,
+      "name": "Coconut macaroons",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 93
+        }
+      ]
+    },
+    {
+      "id": "biscuits:14",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 14,
+      "name": "Jaggery biscuits",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 279
+        }
+      ]
+    },
+    {
+      "id": "biscuits:15",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 15,
+      "name": "Oats and raisins (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 127
+        }
+      ]
+    },
+    {
+      "id": "biscuits:16",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 16,
+      "name": "Sugar free chocochip cookies (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 135
+        }
+      ]
+    },
+    {
+      "id": "biscuits:17",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 17,
+      "name": "Sugar free pista almond biscuits (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 135
+        }
+      ]
+    },
+    {
+      "id": "biscuits:18",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 18,
+      "name": "Sugar free choconut biscuits (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 152
+        }
+      ]
+    },
+    {
+      "id": "biscuits:19",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 19,
+      "name": "2 in 1 fruit and almond (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 276
+        }
+      ]
+    },
+    {
+      "id": "biscuits:20",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 20,
+      "name": "2 in 1 fruit and cashew (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 247
+        }
+      ]
+    },
+    {
+      "id": "biscuits:21",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 21,
+      "name": "2 in 1 fruit and pista almond (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 276
+        }
+      ]
+    },
+    {
+      "id": "biscuits:22",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 22,
+      "name": "2 in 1 fruit and kaju badam (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 276
+        }
+      ]
+    },
+    {
+      "id": "biscuits:23",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 23,
+      "name": "2 in 1 Osmania biscuit (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 247
+        }
+      ]
+    },
+    {
+      "id": "biscuits:24",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 24,
+      "name": "2 in 1 fruit and kesar pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 247
+        }
+      ]
+    },
+    {
+      "id": "biscuits:25",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 25,
+      "name": "2 in 1 fruit and kaju badam pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 228
+        }
+      ]
+    },
+    {
+      "id": "biscuits:26",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 26,
+      "name": "2 in 1 fruit and premium pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 276
+        }
+      ]
+    },
+    {
+      "id": "biscuits:27",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 27,
+      "name": "2 in 1 choconut and cashew (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:28",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 28,
+      "name": "2 in 1 elaichi and pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:29",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 29,
+      "name": "2 in 1 fruit and elaichi (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:30",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 30,
+      "name": "2 in 1 fruit and choconut (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:31",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 31,
+      "name": "2 in 1 fruit and pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:32",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 32,
+      "name": "2 in 1 fruit and chand (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:33",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 33,
+      "name": "2 in 1 chand and pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:34",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 34,
+      "name": "2 in 1 fruit and kaju and pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 247
+        }
+      ]
+    },
+    {
+      "id": "biscuits:35",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 35,
+      "name": "2 in 1 cashew and pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:36",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 36,
+      "name": "2 in 1 choconut and pista (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 214
+        }
+      ]
+    },
+    {
+      "id": "biscuits:37",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 37,
+      "name": "Triple choice pista cashew and fruit biscuit (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 371.43
+        }
+      ]
+    },
+    {
+      "id": "biscuits:38",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 38,
+      "name": "Triple choice chand pista fruit biscuits (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 271.8
+        }
+      ]
+    },
+    {
+      "id": "biscuits:39",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 39,
+      "name": "Triple choice chand cashew fruit biscuits (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 371.43
+        }
+      ]
+    },
+    {
+      "id": "biscuits:40",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 40,
+      "name": "Triple choice delight choconut cashew fruit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 371
+        }
+      ]
+    },
+    {
+      "id": "biscuits:41",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 41,
+      "name": "Triple delight fruit choconut pista almond biscuit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 447
+        }
+      ]
+    },
+    {
+      "id": "biscuits:42",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 42,
+      "name": "3 in 1 cashew and chai biscuit (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 342
+        }
+      ]
+    },
+    {
+      "id": "biscuits:43",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 43,
+      "name": "Triple delight fruit cashew Osmania biscuit (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 342
+        }
+      ]
+    },
+    {
+      "id": "biscuits:44",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 44,
+      "name": "Triple delight pista almond cashew and fruit biscuits (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 409.62
+        }
+      ]
+    },
+    {
+      "id": "biscuits:45",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 45,
+      "name": "Triple delight pista badam kaju and choconut (600 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 447.61
+        }
+      ]
+    },
+    {
+      "id": "biscuits:46",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 46,
+      "name": "Royal delight biscuits (800 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 279.66
+        }
+      ]
+    },
+    {
+      "id": "biscuits:47",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 47,
+      "name": "Blue assorted biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 152.54
+        }
+      ]
+    },
+    {
+      "id": "biscuits:48",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 48,
+      "name": "Gold assorted biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 152.54
+        }
+      ]
+    },
+    {
+      "id": "biscuits:49",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 49,
+      "name": "Red assorted biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 152.54
+        }
+      ]
+    },
+    {
+      "id": "biscuits:50",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 50,
+      "name": "Forever collection gold green (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 457.62
+        }
+      ]
+    },
+    {
+      "id": "biscuits:51",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 51,
+      "name": "Indian delight blue collection (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 169.49
+        }
+      ]
+    },
+    {
+      "id": "biscuits:52",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 52,
+      "name": "Nutty delight rich fruit biscuits collection",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 189.63
+        }
+      ]
+    },
+    {
+      "id": "biscuits:53",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 53,
+      "name": "Celebration assorted biscuits tub (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 211.87
+        }
+      ]
+    },
+    {
+      "id": "biscuits:54",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 54,
+      "name": "Celebration assorted biscuits tub (800 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 449.15
+        }
+      ]
+    },
+    {
+      "id": "biscuits:55",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 55,
+      "name": "Celebration assorted biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 262.71
+        }
+      ]
+    },
+    {
+      "id": "biscuits:56",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 56,
+      "name": "Indian delight gold biscuits (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 262.71
+        }
+      ]
+    },
+    {
+      "id": "biscuits:57",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 57,
+      "name": "Butter cookies (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 118
+        }
+      ]
+    },
+    {
+      "id": "biscuits:58",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 58,
+      "name": "Chocochip cookies (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 127
+        }
+      ]
+    },
+    {
+      "id": "biscuits:59",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 59,
+      "name": "Choco oatmeal cookies (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 134
+        }
+      ]
+    },
+    {
+      "id": "biscuits:60",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 60,
+      "name": "Walnut cookies (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 135
+        }
+      ]
+    },
+    {
+      "id": "biscuits:61",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 61,
+      "name": "Coconut cookies (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 243
+        }
+      ]
+    },
+    {
+      "id": "biscuits:62",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 62,
+      "name": "Nutritional oats cookies (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 118
+        }
+      ]
+    },
+    {
+      "id": "biscuits:63",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 63,
+      "name": "Almond cake rusk (400 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 228
+        }
+      ]
+    },
+    {
+      "id": "biscuits:64",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 64,
+      "name": "Veg chocolate cake rusk (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 110
+        }
+      ]
+    },
+    {
+      "id": "biscuits:65",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 65,
+      "name": "Veg fruit cake rusk (200 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 110
+        }
+      ]
+    },
+    {
+      "id": "biscuits:66",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 66,
+      "name": "Cake rusk",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 110
+        }
+      ]
+    },
+    {
+      "id": "biscuits:67",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 67,
+      "name": "Premium plain rusk (500 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 66
+        }
+      ]
+    },
+    {
+      "id": "biscuits:68",
+      "category": "biscuits",
+      "categoryLabel": "Biscuits",
+      "index": 68,
+      "name": "Premium fruit rusk (500 gms)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 76
+        }
+      ]
+    },
+    {
+      "id": "muffins:0",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 0,
+      "name": "Vanilla",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:1",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 1,
+      "name": "Fruit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:2",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 2,
+      "name": "Choco chip",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:3",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 3,
+      "name": "Banana",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:4",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 4,
+      "name": "Dry fruit",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:5",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 5,
+      "name": "Millet",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:6",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 6,
+      "name": "Blueberry",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:7",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 7,
+      "name": "Mango",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:8",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 8,
+      "name": "Double chocolate",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:9",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 9,
+      "name": "Red velvet",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:10",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 10,
+      "name": "Vanilla custard",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:11",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 11,
+      "name": "Banana oats",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:12",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 12,
+      "name": "Honey and berries",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:13",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 13,
+      "name": "Carrot & cinnamon/apple",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:14",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 14,
+      "name": "Jaggery",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:15",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 15,
+      "name": "Ragi",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:16",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 16,
+      "name": "Cashew",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "muffins:17",
+      "category": "muffins",
+      "categoryLabel": "Muffins",
+      "index": 17,
+      "name": "Banana nut",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "special gift boxes:0",
+      "category": "special gift boxes",
+      "categoryLabel": "Special Gift Boxes",
+      "index": 0,
+      "name": "Minerva special (inclusive of taxes)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1305
+        }
+      ]
+    },
+    {
+      "id": "special gift boxes:1",
+      "category": "special gift boxes",
+      "categoryLabel": "Special Gift Boxes",
+      "index": 1,
+      "name": "Exotic (inclusive of taxes)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 1205
+        }
+      ]
+    },
+    {
+      "id": "special gift boxes:2",
+      "category": "special gift boxes",
+      "categoryLabel": "Special Gift Boxes",
+      "index": 2,
+      "name": "Delight (inclusive of taxes)",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 2074
+        }
+      ]
+    }
+  ]
+}

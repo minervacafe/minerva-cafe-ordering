@@ -20,3 +20,17 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Check browser JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          for (const file of ['public/admin.html', 'public/index.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+            scripts.forEach(([whole, attributes, source], index) => {
+              if (/\bsrc\s*=/.test(attributes) || !source.trim()) return;
+              new vm.Script(source, { filename: file + ' inline script ' + (index + 1) });
+            });
+          }
+          NODE

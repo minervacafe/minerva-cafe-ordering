@@ -1,6 +1,8 @@
 'use strict';
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 const session = require('express-session');
 const PgSession = require('connect-pg-simple')(session);
 const { Pool } = require('pg');
@@ -442,6 +444,77 @@ router.put('/settings', requireOwner, async (req,res)=>{
   }catch(e){console.error('admin settings update:',e.message);res.status(500).json({error:'Could not save settings.'});}
 });
 
+
+const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu-visibility-catalog.json'), 'utf8'));
+const menuVisibilityObject = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+async function readMenuVisibility() {
+  const [row,descriptionRow] = await Promise.all([
+    pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'"),
+    pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'")
+  ]);
+  let saved={},separateDescriptions={};
+  if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+  if(descriptionRow.rowCount) { try { separateDescriptions=JSON.parse(descriptionRow.rows[0].setting_value)||{}; } catch {} }
+  return {
+    categories:menuVisibilityObject(saved.categories),
+    items:menuVisibilityObject(saved.items),
+    names:menuVisibilityObject(saved.names),
+    descriptions:{...menuVisibilityObject(saved.descriptions),...menuVisibilityObject(separateDescriptions)}
+  };
+}
+router.get('/menu-visibility/public', async (_req,res) => {
+  try { res.set('Cache-Control','no-store'); res.json(await readMenuVisibility()); }
+  catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability is temporarily unavailable.'}); }
+});
+router.get('/menu-visibility', requireOwner, async (_req,res) => {
+  try {
+    res.set('Cache-Control','no-store');
+    res.json({catalog:menuVisibilityCatalog,visibility:await readMenuVisibility()});
+  } catch(e) { console.error('admin menu visibility:',e.message); res.status(500).json({error:'Could not load menu visibility.'}); }
+});
+router.put('/menu-visibility', requireOwner, async (req,res) => {
+  const categories=req.body?.categories, items=req.body?.items;
+  const descriptions=req.body?.descriptions||{}, names=req.body?.names||{};
+  const validCategories=new Set(menuVisibilityCatalog.categories.map(c=>c.slug));
+  const validItems=new Set(menuVisibilityCatalog.categories.flatMap(c=>c.items.map(i=>i.key)));
+  if(!categories||typeof categories!=='object'||Array.isArray(categories)||
+     !items||typeof items!=='object'||Array.isArray(items)||
+     !descriptions||typeof descriptions!=='object'||Array.isArray(descriptions)||
+     !names||typeof names!=='object'||Array.isArray(names)||
+     Object.entries(categories).some(([k,v])=>!validCategories.has(k)||typeof v!=='boolean')||
+     Object.entries(items).some(([k,v])=>!validItems.has(k)||typeof v!=='boolean')||
+     Object.entries(descriptions).some(([k,v])=>!validItems.has(k)||typeof v!=='string'||v.length>500)||
+     Object.entries(names).some(([k,v])=>!validItems.has(k)||typeof v!=='string'||v.trim().length>180)) {
+    return res.status(400).json({error:'The menu settings, item names or descriptions are invalid. Refresh and try again.'});
+  }
+  try {
+    const cleanNames={};
+    for(const [key,value] of Object.entries(names)) {
+      const original=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(item=>item.key===key)?.name;
+      const clean=value.trim();
+      if(clean&&clean!==original)cleanNames[key]=clean;
+    }
+    const cleanDescriptions={};
+    for(const [key,value] of Object.entries(descriptions)) {
+      const clean=value.trim();
+      if(clean)cleanDescriptions[key]=clean;
+    }
+    const value={categories,items,names:cleanNames};
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value) VALUES('menu_visibility',$1) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(value)]);
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value) VALUES('menu_item_descriptions',$1) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(cleanDescriptions)]);
+    res.set('Cache-Control','no-store');
+    res.json({ok:true,visibility:{...value,descriptions:cleanDescriptions}});
+  } catch(e) { console.error('save menu visibility:',e.message); res.status(500).json({error:'Could not save menu settings and descriptions.'}); }
+});
+
+router.get('/menu-item-descriptions/public', async (_req,res) => {
+  try {
+    const result=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'");
+    let descriptions={}; try { descriptions=result.rows[0]?JSON.parse(result.rows[0].setting_value):{}; } catch {}
+    res.set('Cache-Control','no-store'); res.json({descriptions});
+  } catch(e) { console.error('public item descriptions:',e.message); res.status(503).json({error:'Item descriptions are temporarily unavailable.'}); }
+});
+
 router.post('/logout', (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Could not sign out.' });
@@ -499,9 +572,78 @@ router.post('/staff/:id/status', requireOwner, async (req, res) => {
     res.status(500).json({ error: 'Could not update staff account.' });
   }
 });
-router.use((req, res) => {
+
+
+// Owner-only image management. Uploads are committed to the TEST GitHub branch,
+// so they survive Render restarts and redeployments. The token stays server-side.
+const IMAGE_ROOT = 'public/images/All pictures';
+function githubConfig() {
+  const token = process.env.GITHUB_TOKEN || '';
+  const repo = process.env.GITHUB_REPO || 'minervacafe/minerva-cafe-ordering';
+  const branch = process.env.GITHUB_BRANCH || 'admin-dashboard-phase-1';
+  if (!token || token.length < 20) throw new Error('Image uploads are not configured. Add a GitHub fine-grained token with Contents read/write permission as GITHUB_TOKEN in the TEST Render service.');
+  if (repo !== 'minervacafe/minerva-cafe-ordering') throw new Error('Image management is restricted to the Minerva Cafe TEST repository.');
+  if (branch !== 'admin-dashboard-phase-1') throw new Error('Image management is restricted to the admin-dashboard-phase-1 TEST branch.');
+  return { token, repo, branch };
+}
+async function githubContents(pathname) {
+  const cfg = githubConfig();
+  const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + pathname.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(cfg.branch);
+  const response = await fetch(url, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || 'GitHub image folder could not be read.');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+router.get('/github-connection', requireOwner, async (_req, res) => {
+  try {
+    const cfg = githubConfig();
+    const entries = await githubContents(IMAGE_ROOT);
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      repository: cfg.repo,
+      branch: cfg.branch,
+      checked: IMAGE_ROOT,
+      entries: Array.isArray(entries) ? entries.length : 0,
+      message: 'GitHub accepted the token for a read-only repository contents request.'
+    });
+  } catch (e) {
+    console.error('GitHub read-only connection check:', e.message);
+    const status = e.status === 401 || e.status === 403 ? 502 : (e.status || 503);
+    res.status(status).json({ ok: false, error: e.status === 401 ? 'GitHub rejected the token.' : e.status === 403 ? 'GitHub denied read access.' : e.message || 'GitHub read-only check failed.' });
+  }
+});
+router.get('/images/categories', requireOwner, async (_req, res) => {
+  try {
+    const entries = await githubContents(IMAGE_ROOT);
+    res.json({ categories: entries.filter(x => x.type === 'dir').map(x => x.name).sort((a,b) => a.localeCompare(b)) });
+  } catch (e) {
+    console.error('image categories:', e.message);
+    res.status(e.status || 503).json({ error: e.message });
+  }
+});
+router.get('/images/files', requireOwner, async (req, res) => {
+  try {
+    const category = String(req.query.category || '');
+    const categories = await githubContents(IMAGE_ROOT);
+    if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
+    const entries = await githubContents(IMAGE_ROOT + '/' + category);
+    res.json({ files: entries.filter(x => x.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name)).map(x => ({ name: x.name, url: x.download_url, size: x.size, sha: x.sha })).sort((a,b) => a.name.localeCompare(b.name)) });
+  } catch (e) {
+    console.error('image files:', e.message);
+    res.status(e.status || 503).json({ error: e.message });
+  }
+});
+// Pass authenticated owner requests for additional /api/admin routes to the
+// parent Express app. Those routes are registered after this router is mounted
+// in server.js and perform their own owner authorization checks.
+router.use((req, res, next) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
   if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Owner permission required.' });
-  return res.status(404).json({ error: 'This admin feature is not available yet.' });
+  return next();
 });
 module.exports = router;
