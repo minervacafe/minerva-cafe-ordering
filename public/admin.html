@@ -453,7 +453,7 @@ $('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#ima
   indicator.style.borderColor='#c58b43';
  }
 }
-$('#refreshImagesButton').addEventListener('click',()=>{loadImageCategories();checkGithubConnection()});
+$('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing GitHub image list and latest image versions…';try{const manifest=await api('/api/menu-images?refresh='+Date.now());if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');await loadImageCategories();await checkGithubConnection();$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked. The customer menu will pick up changed images automatically without a full browser reload.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
  const file=$('#imageFile').files[0],preview=$('#replacementImagePreview');
