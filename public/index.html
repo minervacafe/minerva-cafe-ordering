@@ -5404,10 +5404,9 @@ body{padding-bottom:76px}
   const imageData=await imageResponse.json();
   const settings=settingsResponse.ok?await settingsResponse.json():{};
   const mappingData=mappingResponse.ok?await mappingResponse.json():{};
-  const explicitMappings=mappingData.mappings&&typeof mappingData.mappings==='object'?mappingData.mappings:{};
-  const names=settings.names&&typeof settings.names==='object'?settings.names:{};
-  const mappingData=mappingResponse.ok?await mappingResponse.json():{};
   const explicitMappings=mappingData.mappings&&typeof mappingData.mappings==='object'&&!Array.isArray(mappingData.mappings)?mappingData.mappings:{};
+  const names=settings.names&&typeof settings.names==='object'?settings.names:{};
+
   const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   const imageNameAliases={
    'caramel machiato':'caramel macchiato',
