@@ -151,7 +151,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 
 <p>Choose a category, then use the action on the menu item card. Existing photos are replaced in place; items without a photo can receive one. Uploads are assigned to the selected existing item and never create menu items.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
-<label id="newImageNameLabel" hidden>New photo filename (only when adding a photo)<input id="newImageName" type="text" maxlength="150" placeholder="Enter a descriptive photo filename"></label>
+<label id="newImageNameLabel" hidden>Menu item name (shown below the photo in the gallery)<input id="newImageName" type="text" maxlength="180" placeholder="Enter the menu item name"></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">Select a menu item below to replace or add its photo.</p>
 <label>Selected menu item<select id="imageMapItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"><option value="">Load menu items first</option></select></label>
 
@@ -414,7 +414,7 @@ async function loadImageFiles(keepSelectedName=''){
     const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Current photo for '+itemName;img.loading='lazy';
     img.style.cssText='width:100%;height:130px;object-fit:cover;border-radius:8px;background:#f3eee8';
     card.appendChild(img);
-    const filename=addText(card,'div',file.name);filename.style.cssText='font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:5px';
+    const filename=addText(card,'div','File: '+file.name);filename.style.cssText='font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:5px';
    }else{
     const placeholder=addText(card,'div','No assigned photo');placeholder.style.cssText='height:130px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f7f2ec;border:1px dashed #cdbba8;border-radius:8px;color:var(--muted);font-size:13px';
    }
@@ -425,11 +425,11 @@ async function loadImageFiles(keepSelectedName=''){
     $('#imageMapItem').value=item.key;
     selectedImageName=file?file.name:'';
     imageUploadMode=file?'replace':'add';
-    $('#newImageName').value='';
-    $('#newImageNameLabel').hidden=!!file;
+    $('#newImageName').value=itemName;
+    $('#newImageNameLabel').hidden=false;
     $('#selectedImageItem').textContent=(file?'Replace photo for: ':'Add photo for: ')+itemName;
     $('#uploadImageButton').textContent=file?'Replace selected photo':'Add photo and assign to selected item';
-    $('#imageStatus').textContent=file?'Choose the replacement image file below. It will keep the existing filename and remain assigned to '+itemName+'.':'Choose a new filename and image below. The upload will be assigned to this existing menu item; no menu item will be created.';
+    $('#imageStatus').textContent=file?'Choose the replacement image file below. Its GitHub filename will stay the same. You can edit the menu item name shown in the gallery.':'Choose a photo below and enter the menu item name to show in the gallery. The photo will be assigned to this existing menu item; no menu item will be created.';
     $('#imageFile').focus();
    });
    card.appendChild(action);root.appendChild(card);
@@ -467,7 +467,7 @@ $('#imageFile').addEventListener('change',()=>{
  reader.readAsDataURL(file);
 });
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
-$('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName){selectedImageName='';imageUploadMode='add';$('#uploadImageButton').textContent='Upload new photo and assign to selected item';const itemName=$('#imageMapItem').selectedOptions[0]?.text||'the selected menu item';$('#selectedImageItem').textContent='Upload a new photo for existing menu item: '+itemName;$('#imageStatus').textContent='New filename selected. The uploaded photo will be assigned to this existing menu item. The previous gallery file will be kept.';}else if(imageUploadMode==='add'){ $('#uploadImageButton').textContent='Add photo and assign to selected item';$('#imageStatus').textContent='Enter a new filename or choose an existing gallery photo to assign.';}});
+$('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName)$('#imageStatus').textContent='Gallery display name: '+typedName+'. The actual photo filename is handled separately.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
  const file=$('#imageFile').files[0],category=selectedImageCategory||$('#imageCategory').selectedOptions[0]?.dataset.folder||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
@@ -482,10 +482,8 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   if(!selectedImageName){$('#imageStatus').textContent='Select the existing gallery photo you want to replace first. No new file will be created.';return}
   targetName=selectedImageName;
  }else{
-  const typedName=$('#newImageName').value.trim();
-  const baseName=typedName.replace(/\.(jpe?g|png|webp|gif)$/i,'').replaceAll('/','-').replaceAll('\\\\','-').replace(/[?%*:|"<>]/g,'-').replace(/[. ]+$/,'').trim();
-  if(!baseName){$('#imageStatus').textContent='Enter a filename for the new photo.';$('#newImageName').focus();return}
-  targetName=baseName+extensions[file.type];
+  const originalName=(file.name||'menu-photo').replace(/\.[^.]*$/,'').replace(/[^\p{L}\p{N}_ -]+/gu,'-').replace(/[. ]+$/,'').trim()||'menu-photo';
+  targetName=originalName+extensions[file.type];
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   const existingFiles=await api('/api/admin/images/files?category='+encodeURIComponent(category));
   if((existingFiles.files||[]).some(existing=>normalize(existing.name)===normalize(targetName))){
@@ -512,7 +510,18 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(uploadBlob)});
   const contentBase64=dataUrl.split(',')[1]||'';if(!contentBase64)throw new Error('The selected photo could not be prepared.');
   $('#imageStatus').textContent=(imageUploadMode==='replace'?'Replacing':'Adding photo for')+' '+$('#imageMapItem').selectedOptions[0].text+'…';
-  const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name:targetName,mime:targetMime,contentBase64,itemKey})});
+  const displayName=$('#newImageName').value.trim();
+   if(!displayName)throw new Error('Enter the menu item name to show below the photo.');
+   const nextDraft=normalizeMenuVisibilityDraft(menuVisibilityDraft);
+   const catalogItem=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(item=>item.key===itemKey);
+   if(!catalogItem)throw new Error('The selected menu item is no longer in the catalogue. Refresh the dashboard.');
+   if(displayName===catalogItem.name)delete nextDraft.names[itemKey];else nextDraft.names[itemKey]=displayName;
+   await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(nextDraft)});
+   const savedVisibility=await api('/api/admin/menu-visibility');
+   const verifiedName=savedVisibility.visibility?.names?.[itemKey]||catalogItem.name;
+   if(verifiedName!==displayName)throw new Error('The menu item name could not be verified as saved. The photo was not uploaded.');
+   menuVisibilityDraft=normalizeMenuVisibilityDraft(savedVisibility.visibility);populateImageMapItems();
+   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name:targetName,mime:targetMime,contentBase64,itemKey})});
   if(result.success!==true||result.verified!==true||result.itemKey!==itemKey||!result.imageUrl||!result.fileSha)throw new Error('GitHub did not verify both the replacement image and its assignment to the selected menu item. Refresh the gallery before retrying.');
   $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified on the TEST GitHub branch for: '+$('#imageMapItem').selectedOptions[0].text+'. No menu item was created.';
   $('#imageFile').value='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
