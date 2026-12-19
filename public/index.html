@@ -5406,6 +5406,8 @@ body{padding-bottom:76px}
   const mappingData=mappingResponse.ok?await mappingResponse.json():{};
   const explicitMappings=mappingData.mappings&&typeof mappingData.mappings==='object'?mappingData.mappings:{};
   const names=settings.names&&typeof settings.names==='object'?settings.names:{};
+  const mappingData=mappingResponse.ok?await mappingResponse.json():{};
+  const explicitMappings=mappingData.mappings&&typeof mappingData.mappings==='object'&&!Array.isArray(mappingData.mappings)?mappingData.mappings:{};
   const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   const imageNameAliases={
    'caramel machiato':'caramel macchiato',
@@ -5448,7 +5450,9 @@ body{padding-bottom:76px}
    const display=String(names[key]||original).trim();
    const possibleNames=[original,display];
    const image=row.querySelector('img.item-thumb');
-   const explicitUrl=String(explicitMappings[key]||'');\n    if(explicitUrl&&image){image.src=explicitUrl;image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}\n    const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
+   const explicitUrl=String(explicitMappings[key]||'');
+   if(explicitUrl&&image){image.src=explicitUrl;image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
+   const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
     let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
     fileKey=imageNameAliases[fileKey]||fileKey;
     let score=0;

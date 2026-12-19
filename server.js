@@ -467,7 +467,7 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
     if(!decoded.startsWith(prefix)||decoded.includes('\\')||decoded.split('/').some(part=>part==='..'||part==='.'||!part)) return res.status(400).json({error:'The selected image path is invalid.'});
     const diskPath=path.resolve(__dirname,'public',decoded.slice(1));
     const allowedRoot=path.resolve(menuImageRoot)+path.sep;
-    if(!diskPath.startsWith(allowedRoot)||!fs.existsSync(diskPath)||!fs.statSync(diskPath).isFile()||! /\\.(jpe?g|png|webp|gif)$/i.test(diskPath)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
+    if(!diskPath.startsWith(allowedRoot)||!fs.existsSync(diskPath)||!fs.statSync(diskPath).isFile()||!/\.(jpe?g|png|webp|gif)$/i.test(diskPath)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
     const apiUrl='https://api.github.com/repos/'+repository+'/contents/public/menu-image-map.json';
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
     const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
@@ -478,12 +478,12 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
     }else if(existing.status!==404){throw new Error('GitHub could not read the TEST image mapping file ('+existing.status+').');}
     if(!mappings||typeof mappings!=='object'||Array.isArray(mappings)) mappings={};
     mappings[itemKey]=imageUrl;
-    const payload={message:'Assign gallery photo to menu item: '+itemKey,content:Buffer.from(JSON.stringify(mappings,null,2)+'\\n').toString('base64'),branch:targetBranch};
+    const payload={message:'Assign gallery photo to menu item: '+itemKey,content:Buffer.from(JSON.stringify(mappings,null,2)+'\n').toString('base64'),branch:targetBranch};
     if(fileSha)payload.sha=fileSha;
     const write=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
     const result=await write.json().catch(()=>({}));
     if(!write.ok)throw new Error(result.message||('GitHub image mapping save failed ('+write.status+').'));
-    fs.writeFileSync(menuImageMapPath,JSON.stringify(mappings,null,2)+'\\n','utf8');
+    fs.writeFileSync(menuImageMapPath,JSON.stringify(mappings,null,2)+'\n','utf8');
     res.set('Cache-Control','no-store');
     res.json({success:true,itemKey,imageUrl,commit:result.commit&&result.commit.sha,mappings});
   }catch(error){
