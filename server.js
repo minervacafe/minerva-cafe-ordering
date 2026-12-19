@@ -205,7 +205,7 @@ app.get('/api/menu-visibility/public', async (_req,res) => {
       descriptions:{...object(separateDescriptions),...object(saved.descriptions)}
     };
     res.set('Cache-Control','no-store, max-age=0, must-revalidate');
-    res.json(visibility);
+    res.json({...visibility,catalog:menuVisibilityStructure});
   } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
 });
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
