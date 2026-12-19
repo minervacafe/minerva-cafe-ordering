@@ -15,10 +15,13 @@ app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false 
 app.use(express.json({ limit: '12mb' }));
 app.use((req, res, next) => {
   // Avoid stale checkout/page assets after TEST deployments, especially on Android browsers.
+  const requestPath = req.path.toLowerCase();
   if (req.method === 'GET' && (
-    req.path === '/' ||
-    /\\.html?$/i.test(req.path) ||
-    /\\.(?:js|css)$/i.test(req.path) ||
+    requestPath === '/' ||
+    requestPath.endsWith('.html') ||
+    requestPath.endsWith('.htm') ||
+    requestPath.endsWith('.js') ||
+    requestPath.endsWith('.css') ||
     req.accepts('html')
   )) {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
