@@ -698,12 +698,12 @@ CSS
 <style id="homepage-image-carousel">
 /* Four category cards stay visible; their photos rotate automatically. */
 #menu .menu-carousel-nav{display:none!important}
-#menu #homepageImageCarousel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:260px;align-items:stretch;gap:20px;max-width:1240px;padding:2px;margin:0 auto;overflow:visible}
-#menu #homepageImageCarousel .menu-card{display:block;position:relative;width:100%;height:100%;min-width:0;min-height:0;align-self:stretch;flex:none;overflow:hidden;transform:none}
+#menu #homepageImageCarousel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px;max-width:1240px;padding:2px;margin:0 auto;overflow:visible}
+#menu #homepageImageCarousel .menu-card{min-width:0;min-height:260px;flex:none;overflow:hidden}
 #menu #homepageImageCarousel .menu-card img{opacity:1;transition:opacity .45s ease,transform .5s}
 #menu #homepageImageCarousel .menu-card img.is-changing{opacity:.12}
 @media(max-width:900px){#menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:650px){#menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:190px;gap:12px}#menu #homepageImageCarousel .menu-card{height:100%;min-height:0}}
+@media(max-width:650px){#menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}#menu #homepageImageCarousel .menu-card{min-height:190px}}
 @media(prefers-reduced-motion:reduce){#menu #homepageImageCarousel .menu-card img{transition:none}}
 </style>
 </head>
