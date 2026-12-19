@@ -480,9 +480,26 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const mappingResult=await mappingWrite.json().catch(()=>({}));
     if(!mappingWrite.ok)throw new Error('The photo was uploaded, but its menu assignment failed: '+(mappingResult.message||('GitHub HTTP '+mappingWrite.status+'.')));
 
+    // Read both records back from the TEST branch before telling the admin that
+    // replacement is complete. A successful PUT alone is not proof that the
+    // intended image and its item assignment are both visible to subsequent reads.
+    const [imageCheck,mappingCheck]=await Promise.all([
+      fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers}),
+      fetch(mappingApiUrl+'?ref='+encodeURIComponent(targetBranch),{headers})
+    ]);
+    if(!imageCheck.ok)throw new Error('The image was uploaded, but GitHub could not verify the saved image yet (HTTP '+imageCheck.status+'). Please refresh the gallery before retrying.');
+    const savedImage=await imageCheck.json().catch(()=>({}));
+    if(!savedImage.sha||savedImage.sha!==(result.content&&result.content.sha))throw new Error('The image upload was accepted, but the saved file could not yet be verified as the latest version. Refresh the gallery before retrying.');
+    if(!mappingCheck.ok)throw new Error('The image was uploaded, but GitHub could not verify its menu assignment yet (HTTP '+mappingCheck.status+'). Please refresh the gallery before retrying.');
+    const savedMappingFile=await mappingCheck.json().catch(()=>({}));
+    let savedMappings={};
+    try{savedMappings=JSON.parse(Buffer.from(savedMappingFile.content||'','base64').toString('utf8'))||{};}
+    catch{throw new Error('The image was uploaded, but the saved menu assignment could not be verified. Refresh the gallery before retrying.');}
+    if(savedMappings[itemKey]!==imageUrl)throw new Error('The image was uploaded, but the TEST branch does not yet show the expected menu assignment. Refresh the gallery before retrying.');
+
     publicMenuImageManifestCache={at:0,images:[]};
     res.set('Cache-Control','no-store');
-    res.json({success:true,replaced:!!existingSha,sourceOfTruth:'github-test-branch',fileSha:result.content&&result.content.sha,commit:result.commit&&result.commit.sha,mappingCommit:mappingResult.commit&&mappingResult.commit.sha,itemKey,imageUrl});
+    res.json({success:true,verified:true,replaced:!!existingSha,sourceOfTruth:'github-test-branch',fileSha:savedImage.sha,commit:result.commit&&result.commit.sha,mappingCommit:mappingResult.commit&&mappingResult.commit.sha,itemKey,imageUrl});
   } catch(e) {
     console.error('image upload:',e.message);
     res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
