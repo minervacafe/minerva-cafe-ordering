@@ -360,6 +360,41 @@ app.get('/api/admin/github-connection', async (req,res) => {
     res.status(502).json({ok:false,error:'Could not reach GitHub for the read-only connection check.'});
   }
 });
+app.post('/api/admin/github-write-test', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const targetBranch=process.env.GITHUB_BRANCH||TEST_IMAGE_BRANCH;
+  if(targetBranch!==TEST_IMAGE_BRANCH) return res.status(503).json({ok:false,error:'GitHub write test is restricted to the TEST branch admin-dashboard-phase-1.'});
+  if(!token) return res.status(503).json({ok:false,error:'GITHUB_TOKEN is not configured on the TEST service.'});
+  if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({ok:false,error:'Repository is not the approved TEST repository.'});
+  const relativePath=' .github-write-test-PLACEHOLDER.txt'.trim();
+  const testPath='.github-write-test-'+crypto.randomUUID()+'.txt';
+  const apiUrl='https://api.github.com/repos/'+repository+'/contents/'+encodeURIComponent(testPath);
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+  let createdSha=null;
+  try {
+    const write=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify({message:'Verify TEST admin GitHub write access',content:Buffer.from('Temporary Minerva Cafe TEST write-permission check.\n').toString('base64'),branch:targetBranch})});
+    const writeResult=await write.json().catch(()=>({}));
+    if(!write.ok) {
+      const status=write.status;
+      return res.status(502).json({ok:false,writeVerified:false,error:status===401?'GitHub rejected the Render token.':status===403?'GitHub denied write access for the Render token.':'GitHub write test failed (HTTP '+status+').'});
+    }
+    createdSha=writeResult.content&&writeResult.content.sha;
+    if(!createdSha) throw new Error('GitHub accepted the write but did not return the temporary file SHA.');
+    const remove=await fetch(apiUrl,{method:'DELETE',headers,body:JSON.stringify({message:'Clean up temporary TEST GitHub write-permission check',sha:createdSha,branch:targetBranch})});
+    const removeResult=await remove.json().catch(()=>({}));
+    if(!remove.ok) {
+      console.error('GitHub write test cleanup failed:',remove.status,removeResult.message||'');
+      return res.status(502).json({ok:false,writeVerified:true,cleanupVerified:false,error:'GitHub write access succeeded, but temporary test-file cleanup failed. Contact the site maintainer before retrying.'});
+    }
+    res.set('Cache-Control','no-store');
+    return res.json({ok:true,writeVerified:true,cleanupVerified:true,repository,branch:targetBranch,message:'Render GITHUB_TOKEN successfully created and removed a temporary file on the TEST branch.'});
+  } catch(e) {
+    console.error('GitHub write test:',e.message);
+    return res.status(502).json({ok:false,writeVerified:!!createdSha,cleanupVerified:false,error:'Could not complete the temporary GitHub write test.'});
+  }
+});
 app.post('/api/admin/images/upload', async (req,res) => {
   if(!requireOwner(req,res)) return;
   const token=process.env.GITHUB_TOKEN||'';
