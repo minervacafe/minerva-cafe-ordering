@@ -5778,7 +5778,7 @@
       "name": "Choco chip",
       "fields": [
         {
-          "label": "Pack",
+          "label": "300 ml",
           "default": 271.5
         }
       ]
@@ -5791,7 +5791,7 @@
       "name": "Alphonso mango",
       "fields": [
         {
-          "label": "Pack",
+          "label": "300 ml",
           "default": 271.5
         }
       ]
@@ -5804,7 +5804,7 @@
       "name": "Dry fruit overload",
       "fields": [
         {
-          "label": "Pack",
+          "label": "300 ml",
           "default": 314.4
         }
       ]
@@ -5817,7 +5817,7 @@
       "name": "Sitaphal",
       "fields": [
         {
-          "label": "Pack",
+          "label": "750 ml",
           "default": 476.2
         }
       ]
@@ -5830,7 +5830,7 @@
       "name": "Tender coconut",
       "fields": [
         {
-          "label": "Pack",
+          "label": "750 ml",
           "default": 476.2
         }
       ]
@@ -5843,7 +5843,7 @@
       "name": "Alphonso mango",
       "fields": [
         {
-          "label": "Pack",
+          "label": "750 ml",
           "default": 476.2
         }
       ]
@@ -5856,7 +5856,7 @@
       "name": "Choco chip",
       "fields": [
         {
-          "label": "Pack",
+          "label": "750 ml",
           "default": 476.2
         }
       ]
@@ -5869,7 +5869,7 @@
       "name": "Madagascar chocolate",
       "fields": [
         {
-          "label": "Pack",
+          "label": "750 ml",
           "default": 576.4
         }
       ]
@@ -5882,7 +5882,7 @@
       "name": "Dry fruit overload",
       "fields": [
         {
-          "label": "Pack",
+          "label": "750 ml",
           "default": 523.8
         }
       ]
@@ -5895,7 +5895,7 @@
       "name": "Stick malai kulfi",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 76.19
         }
       ]
@@ -5908,7 +5908,7 @@
       "name": "Stick gulkhand kulfi",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 76.19
         }
       ]
@@ -5921,7 +5921,7 @@
       "name": "Stick jaggery almond kulfi",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 76.19
         }
       ]
@@ -5934,7 +5934,7 @@
       "name": "Stick kesar pista kulfi",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 80.95
         }
       ]
@@ -5947,7 +5947,7 @@
       "name": "Stick paan kulfi",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 76.19
         }
       ]
@@ -5960,7 +5960,7 @@
       "name": "Matka dry fruit malai kulfi (Pack of 2)",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 209.52
         }
       ]
@@ -5973,7 +5973,7 @@
       "name": "Slice malai kulfi (Pack of 3)",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 257.14
         }
       ]
@@ -5986,7 +5986,7 @@
       "name": "Matka malai kulfi (Pack of 2)",
       "fields": [
         {
-          "label": "Pack",
+          "label": "Kulfi",
           "default": 190.48
         }
       ]
