@@ -252,7 +252,7 @@ app.get('/api/menu-prices/public', async (_req,res) => {
     let prices={};
     if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
     res.set('Cache-Control','no-store, max-age=0, must-revalidate');
-    res.json({prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{}});
+    res.json({prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{},catalog:menuPriceCatalog.items});
   } catch(e) { console.error('public menu prices:',e.message); res.status(503).json({error:'Menu prices unavailable.'}); }
 });
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
