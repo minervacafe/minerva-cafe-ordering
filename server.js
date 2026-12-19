@@ -433,6 +433,9 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const name=String(req.body&&req.body.name||'');
     const mime=String(req.body&&req.body.mime||'');
     const contentBase64=String(req.body&&req.body.contentBase64||'');
+    const itemKey=String(req.body&&req.body.itemKey||'');
+    const validItems=new Set(menuVisibilityCatalog.categories.flatMap(category=>category.items.map(item=>item.key)));
+    if(!validItems.has(itemKey)) return res.status(400).json({error:'Choose a valid existing menu item before uploading a photo.'});
     const allowedExtensions=imageMimeExtensions[mime];
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
     if(!name||name.length>180||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!allowedExtensions||!allowedExtensions.includes(path.extname(name).toLowerCase())) return res.status(400).json({error:'Invalid image filename or format.'});
@@ -454,8 +457,32 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const response=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
     const result=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(result.message||('GitHub image upload failed ('+response.status+').'));
+
+    // Save the image-to-menu-item assignment before reporting success. This keeps
+    // the admin UI from claiming completion when only the image file was uploaded.
+    const mappingPath='public/menu-image-map.json';
+    const mappingApiUrl='https://api.github.com/repos/'+repository+'/contents/'+mappingPath;
+    const mappingRead=await fetch(mappingApiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
+    let mappings={},mappingSha=null;
+    if(mappingRead.ok){
+      const current=await mappingRead.json();mappingSha=current.sha;
+      try{mappings=JSON.parse(Buffer.from(current.content||'','base64').toString('utf8'))||{};}
+      catch{throw new Error('The saved menu image mapping file contains invalid JSON. The photo was uploaded, but its menu assignment still needs to be retried.');}
+    }else if(mappingRead.status!==404){
+      throw new Error('The photo was uploaded, but GitHub could not read the menu image mapping file ('+mappingRead.status+').');
+    }
+    if(!mappings||typeof mappings!=='object'||Array.isArray(mappings))mappings={};
+    const imageUrl='/images/All%20pictures/'+encodeURIComponent(category)+'/'+encodeURIComponent(name);
+    mappings[itemKey]=imageUrl;
+    const mappingPayload={message:'Assign uploaded cafe photo to menu item: '+itemKey,content:Buffer.from(JSON.stringify(mappings,null,2)+'\\n').toString('base64'),branch:targetBranch};
+    if(mappingSha)mappingPayload.sha=mappingSha;
+    const mappingWrite=await fetch(mappingApiUrl,{method:'PUT',headers,body:JSON.stringify(mappingPayload)});
+    const mappingResult=await mappingWrite.json().catch(()=>({}));
+    if(!mappingWrite.ok)throw new Error('The photo was uploaded, but its menu assignment failed: '+(mappingResult.message||('GitHub HTTP '+mappingWrite.status+'.')));
+
+    publicMenuImageManifestCache={at:0,images:[]};
     res.set('Cache-Control','no-store');
-    res.json({success:true,replaced:!!existingSha,sourceOfTruth:'github-test-branch',fileSha:result.content&&result.content.sha,commit:result.commit&&result.commit.sha});
+    res.json({success:true,replaced:!!existingSha,sourceOfTruth:'github-test-branch',fileSha:result.content&&result.content.sha,commit:result.commit&&result.commit.sha,mappingCommit:mappingResult.commit&&mappingResult.commit.sha,itemKey,imageUrl});
   } catch(e) {
     console.error('image upload:',e.message);
     res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
