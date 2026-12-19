@@ -5393,7 +5393,7 @@ body{padding-bottom:76px}
 </style>
 
 <script>
-(async function applyLocalMenuImages(){
+window.refreshLocalMenuImages=async function(){
  try{
   const [imageResponse,settingsResponse,mappingResponse]=await Promise.all([
    fetch('/api/menu-images',{cache:'no-store'}),
@@ -5450,7 +5450,7 @@ body{padding-bottom:76px}
    const possibleNames=[original,display];
    const image=row.querySelector('img.item-thumb');
    const explicitUrl=String(explicitMappings[key]||'');
-   if(explicitUrl&&image){image.src=explicitUrl+(explicitUrl.includes('?')?'&':'?')+'v='+Date.now();image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
+   if(explicitUrl&&image){const mappedFile=(Array.isArray(imageData.images)?imageData.images:[]).find(file=>{try{return decodeURIComponent(file.url)===decodeURIComponent(explicitUrl)}catch{return file.url===explicitUrl}});const version=mappedFile?.sha||Date.now();image.src=explicitUrl+(explicitUrl.includes('?')?'&':'?')+'v='+encodeURIComponent(version);image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
    const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
     let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
     fileKey=imageNameAliases[fileKey]||fileKey;
@@ -5482,10 +5482,13 @@ body{padding-bottom:76px}
     });
     chosen=best[0];
    }
-   if(chosen){image.src=chosen.url;image.dataset.localMenuImage='true';}
+   if(chosen){image.src=chosen.url+(chosen.url.includes('?')?'&':'?')+'v='+encodeURIComponent(chosen.sha||Date.now());image.dataset.localMenuImage='true';}
   });
  }catch(error){console.warn('Local menu photos could not be loaded.',error)}
-})();;
+};
+window.refreshLocalMenuImages();
+// Keep already-open customer menu tabs in sync with GitHub image replacements.
+window.setInterval(()=>window.refreshLocalMenuImages(),15000);
 (async function applyMenuSettings(){
  try{
   const response=await fetch('/api/menu-visibility/public',{cache:'no-store'});if(!response.ok)return;
