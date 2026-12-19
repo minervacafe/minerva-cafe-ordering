@@ -673,9 +673,12 @@ router.post('/images/upload', requireOwner, async (req, res) => {
   }
 });
 
-router.use((req, res) => {
+// Pass authenticated owner requests for additional /api/admin routes to the
+// parent Express app. Those routes are registered after this router is mounted
+// in server.js and perform their own owner authorization checks.
+router.use((req, res, next) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
   if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Owner permission required.' });
-  return res.status(404).json({ error: 'This admin feature is not available yet.' });
+  return next();
 });
 module.exports = router;
