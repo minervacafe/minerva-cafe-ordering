@@ -149,13 +149,13 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <h2>Food image management</h2>
 <p id="githubConnectionStatus" role="status" aria-live="polite" style="margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px">Checking GitHub connection to the TEST branch…</p>
 <button id="githubWriteTestButton" type="button" class="secondary">Run safe GitHub write test</button>
-<p>Choose the existing menu item first. To replace its photo, select its current gallery photo and upload the replacement (the existing filename is kept). To add a photo for an item that has none, use “Add photo for item without a photo”; it will be assigned to the selected existing item. Photo uploads never create menu items.</p>
+<p>Choose a menu category to see its actual menu items. Each item has its own photo preview and Replace photo or Add photo for this item action. Files in GitHub folders are matched to menu items only when a mapping or reliable filename match exists. Photo uploads never create menu items.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <label>New photo filename (only used with “Add photo for existing item”)<input id="newImageName" type="text" maxlength="150" placeholder="Enter a descriptive photo filename"></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">Select a menu item below to replace or add its photo.</p>
 <label>Selected menu item<select id="imageMapItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"><option value="">Load menu items first</option></select></label>
 <button id="assignImageButton" type="button" class="secondary" style="margin-top:10px">Save photo-to-item assignment</button>
-<p class="privacy">For a new photo, choose the correct image folder, enter a descriptive filename, and upload a JPG, PNG, WEBP or GIF. After upload, select the intended menu item in the assignment selector and save. The filename does not determine the menu item.</p>
+<p class="privacy">Select an item card first, then upload its replacement or new photo. The selected menu item determines the assignment; filenames do not create menu items.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
 <img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
@@ -313,7 +313,7 @@ function resetImageManager(){
  $('#newImageName').value='';
  $('#imageCategory').replaceChildren(new Option('Choose a menu category',''));
  $('#imageFile').value='';
- $('#selectedImageItem').textContent='No menu item selected. Tap an image below.';
+ $('#selectedImageItem').textContent='Select a menu item below to replace or add its photo.';
  $('#imageGallery').replaceChildren();$('#imageStatus').textContent='';
 }
 $('#logoutButton').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'});$('#dashboardPanel').classList.add('hidden');$('#staffPanel').classList.add('hidden');$('#imagePanel').classList.add('hidden');$('#menuVisibilityPanel').classList.add('hidden');$('#menuVisibilityList').replaceChildren();$('#menuVisibilityStatus').textContent='';$('#logoutButton').classList.add('hidden');$('#loginForm').reset();$('#email').value='';$('#password').value='';resetImageManager();$('#loginPanel').classList.remove('hidden');status.textContent='Signed out. Sign-in fields have been cleared.'}catch(e){status.textContent=e.message}});
