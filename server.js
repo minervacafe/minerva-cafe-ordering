@@ -238,7 +238,7 @@ app.post('/api/payment/verify', async (req, res) => {
     console.log('Razorpay payment status:', payment.status);
     if (payment.status !== 'captured') return res.status(409).json({ error: `Payment status is ${payment.status}, not captured. The order has not been marked paid.` });
     await pool.query(`UPDATE cafe_orders SET status='paid',razorpay_payment_id=$1,paid_at=NOW() WHERE order_id=$2 AND status='payment_pending'`, [razorpay_payment_id,order.order_id]);
-    return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+    return res.json({ verified: true, orderId: order.order_id, status: 'paid', paymentDetails: { method: payment.method || null, wallet: payment.wallet || null, bank: payment.bank || null, card: payment.card ? { type: payment.card.type || null, network: payment.card.network || null } : null } });
   } catch (e) {
     console.error('payment verification error:', e.message);
     return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
