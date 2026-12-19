@@ -26,6 +26,9 @@
 </main>
 <script>
 (function(){
+ // Final safety net: a successful confirmation must never reopen with the previous cart.
+ try{localStorage.setItem('minervaCafeCart','[]');}catch(e){}
+ try{sessionStorage.removeItem('minervaCafeCart');}catch(e){}
  let order=null;try{order=JSON.parse(sessionStorage.getItem('minervaLastOrderConfirmation')||'null')}catch(e){}
  const el=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
  if(!order||!order.orderId){el('heading').textContent='Welcome to Minerva Cafe';el('intro').textContent='Your order confirmation details are not available in this browser session. If you have placed an order, please contact the cafe with your payment reference.';el('order-number').textContent='';el('order-type').textContent='—';el('payment-status').textContent='Check with the cafe';el('total').textContent='—';return;}
