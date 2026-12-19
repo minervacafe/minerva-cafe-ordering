@@ -573,9 +573,10 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
 });
 
 let publicMenuImageManifestCache={at:0,images:[]};
-app.get('/api/menu-images', async (_req, res) => {
+app.get('/api/menu-images', async (req, res) => {
   try {
-    if(Date.now()-publicMenuImageManifestCache.at<30000) {
+    const forceRefresh=req.query.refresh==='1'||Boolean(req.query.refresh);
+    if(!forceRefresh&&Date.now()-publicMenuImageManifestCache.at<30000) {
       res.set('Cache-Control','no-store'); return res.json({images:publicMenuImageManifestCache.images});
     }
     const categories=await githubDirectory('public/images/All pictures');
