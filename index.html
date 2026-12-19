@@ -5191,5 +5191,63 @@ body{padding-bottom:76px}
 })();
 </script>
 
+
+<!-- minerva-public-menu-visibility-v1 -->
+<script>
+(()=>{
+ const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+ const apply=async()=>{
+  try{
+   const response=await fetch('/api/menu-visibility/public',{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)throw new Error('Menu settings are temporarily unavailable.');
+   const data=await response.json(),catalog=data.catalog;
+   if(!catalog||!Array.isArray(catalog.categories))return;
+   document.querySelectorAll('.item-menu .admin-menu-description').forEach(node=>node.remove());
+   for(const category of catalog.categories){
+    const panel=document.getElementById(category.menu);
+    if(!panel)continue;
+    const button=document.querySelector('[aria-controls="'+category.menu+'"]');
+    const categoryEnabled=!data.categories||data.categories[category.slug]!==false;
+    if(button){button.hidden=!categoryEnabled;button.style.display=categoryEnabled?'':'none';}
+    if(!categoryEnabled){panel.hidden=true;panel.style.display='none';continue;}
+    panel.style.display='';
+    const entries=new Map();
+    for(const item of (category.items||[])){
+     const key=normalize(item.name);
+     if(!entries.has(key))entries.set(key,[]);
+     entries.get(key).push(item);
+    }
+    let matched=0,visible=0;
+    for(const row of panel.querySelectorAll('.item-price-row')){
+     const label=Array.from(row.children).find(child=>child.tagName==='SPAN');
+     if(!label)continue;
+     const original=normalize(label.textContent);
+     const candidates=entries.get(original);
+     if(!candidates||!candidates.length)continue;
+     const item=candidates[0],key=item.key;
+     matched++;
+     const enabled=(!data.items||data.items[key]!==false);
+     const renamed=data.names&&data.names[key];
+     if(renamed)label.textContent=renamed;
+     row.hidden=!enabled;row.style.display=enabled?'':'none';
+     if(enabled){
+      visible++;
+      const description=data.descriptions&&data.descriptions[key];
+      if(description){
+       const note=document.createElement('p');
+       note.className='admin-menu-description';
+       note.textContent=description;
+       note.style.cssText='margin:4px 0 10px;color:#796b60;font-size:13px;line-height:1.5';
+       row.insertAdjacentElement('afterend',note);
+      }
+     }
+    }
+    if(button&&matched>0&&visible===0){button.hidden=true;button.style.display='none';panel.hidden=true;panel.style.display='none';}
+   }
+  }catch(error){console.warn('Minerva menu settings could not be applied:',error.message);}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
+})();
+</script>
 </body>
 </html>
