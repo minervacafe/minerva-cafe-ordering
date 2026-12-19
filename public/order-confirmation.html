@@ -18,7 +18,8 @@
 <div class="order-no" id="order-number"></div>
 <div class="details">
 <div class="line"><span>Order type</span><span id="order-type"></span></div>
-<div class="line"><span>Payment</span><span id="payment-status"></span></div>
+<div class="line"><span>Payment type</span><span id="payment-type"></span></div>
+<div class="line"><span>Payment status</span><span id="payment-status"></span></div>
 </div>
 <div class="items" id="items"></div>
 <div class="line total"><span>Order total</span><span id="total"></span></div>
@@ -31,9 +32,17 @@
  try{sessionStorage.removeItem('minervaCafeCart');}catch(e){}
  let order=null;try{order=JSON.parse(sessionStorage.getItem('minervaLastOrderConfirmation')||'null')}catch(e){}
  const el=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
- if(!order||!order.orderId){el('heading').textContent='Welcome to Minerva Cafe';el('intro').textContent='Your order confirmation details are not available in this browser session. If you have placed an order, please contact the cafe with your payment reference.';el('order-number').textContent='';el('order-type').textContent='—';el('payment-status').textContent='Check with the cafe';el('total').textContent='—';return;}
+ if(!order||!order.orderId){el('heading').textContent='Welcome to Minerva Cafe';el('intro').textContent='Your order confirmation details are not available in this browser session. If you have placed an order, please contact the cafe with your payment reference.';el('order-number').textContent='';el('order-type').textContent='—';el('payment-type').textContent='—';el('payment-status').textContent='Check with the cafe';el('total').textContent='—';return;}
  el('order-number').textContent='Order number: '+order.orderId;
  el('order-type').textContent=order.orderType==='delivery'?'Delivery':'Pickup';
+ const paymentMethod=String(order.paymentType||order.paymentMethod||'').toLowerCase();
+ const paymentDetails=order.paymentDetails&&typeof order.paymentDetails==='object'?order.paymentDetails:{};
+ const paymentLabels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
+ let paymentLabel=paymentLabels[paymentMethod]||(paymentMethod==='online'?'Online':String(order.paymentType||order.paymentMethod||'Not available'));
+ if(paymentMethod==='wallet'&&paymentDetails.wallet)paymentLabel='Wallet – '+String(paymentDetails.wallet);
+ if(paymentMethod==='netbanking'&&paymentDetails.bank)paymentLabel='Net Banking – '+String(paymentDetails.bank);
+ if(paymentMethod==='card'&&paymentDetails.card){const cardParts=[paymentDetails.card.network,paymentDetails.card.type].filter(Boolean);if(cardParts.length)paymentLabel='Card – '+cardParts.join(' ');}
+ el('payment-type').textContent=paymentLabel;
  el('payment-status').textContent=order.paymentStatus||'Order received';
  el('total').textContent=money(order.total);
  const box=el('items');(Array.isArray(order.items)?order.items:[]).forEach(item=>{const row=document.createElement('div');row.className='item';const name=document.createElement('span');name.textContent=(item.name||'Menu item')+' × '+Number(item.quantity||1);const price=document.createElement('strong');price.textContent=money(Number(item.price||0)*Number(item.quantity||1));row.append(name,price);box.append(row)});
