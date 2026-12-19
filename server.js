@@ -69,6 +69,7 @@ function buildItems(input, names={}, savedPrices={}) {
     const qty = Number(item && item.quantity);
     const clientPrice = Number(item && item.price);
     if (!name || !Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error('One or more cart items have invalid quantities.');
+    if (!priceKey) throw new Error('The menu has been updated. Refresh the page before placing your order.');
     if (priceKey) {
       const record=menuPriceCatalog.items.find(entry=>entry.id===priceKey);
       if(!record) throw new Error('A menu item price reference is invalid. Refresh the menu and try again.');
