@@ -5450,7 +5450,7 @@ body{padding-bottom:76px}
    const possibleNames=[original,display];
    const image=row.querySelector('img.item-thumb');
    const explicitUrl=String(explicitMappings[key]||'');
-   if(explicitUrl&&image){image.src=explicitUrl;image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
+   if(explicitUrl&&image){image.src=explicitUrl+(explicitUrl.includes('?')?'&':'?')+'v='+Date.now();image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
    const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
     let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
     fileKey=imageNameAliases[fileKey]||fileKey;
