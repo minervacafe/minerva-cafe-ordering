@@ -347,6 +347,7 @@ async function loadImageCategories(){
  }catch(e){$('#imageStatus').textContent=e.message}
 }
 let latestGalleryManifest=null;
+let latestGalleryMap=null;
 async function loadImageFiles(keepSelectedName=''){
  const categorySlug=$('#imageCategory').value,option=$('#imageCategory').selectedOptions[0];
  const folder=option?.dataset.folder||'',root=$('#imageGallery');
@@ -368,8 +369,8 @@ async function loadImageFiles(keepSelectedName=''){
    }
   }
   selectedImageName=keepSelectedName&&files.some(file=>file.name===keepSelectedName)?keepSelectedName:'';
-  const mapResponse=await api('/api/menu-image-map');
-  const mappings=mapResponse.mappings&&typeof mapResponse.mappings==='object'?mapResponse.mappings:{};
+  if(!latestGalleryMap){const mapResponse=await api('/api/menu-image-map');latestGalleryMap=mapResponse.mappings&&typeof mapResponse.mappings==='object'?mapResponse.mappings:{};}
+  const mappings=latestGalleryMap;
   const aliases={
    'caramel machiato':'caramel macchiato','hot and sour soup':'hot sour soup',
    'spinach soup or palak shorbha':'spinach soup or palak shorba','corn cheese balls':'corn and cheese balls',
@@ -460,7 +461,7 @@ $('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#ima
   indicator.style.borderColor='#c58b43';
  }
 }
-$('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing GitHub image list and latest image versions…';try{const manifest=await api('/api/menu-images?refresh='+Date.now());if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');latestGalleryManifest=manifest.images;await loadImageCategories();await checkGithubConnection();$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked. The customer menu will pick up changed images automatically without a full browser reload.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
+$('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing latest image versions…';try{const [manifest,mapResponse]=await Promise.all([api('/api/menu-images?refresh='+Date.now()),api('/api/menu-image-map')]);if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');latestGalleryManifest=manifest.images;latestGalleryMap=mapResponse.mappings&&typeof mapResponse.mappings==='object'?mapResponse.mappings:{};if($('#imageCategory').value)await loadImageFiles(selectedImageName);$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
  const file=$('#imageFile').files[0],preview=$('#replacementImagePreview');
