@@ -5395,7 +5395,7 @@ body{padding-bottom:76px}
 <script>
 (async function applyLocalMenuImages(){
  try{
-  const [imageResponse,settingsResponse]=await Promise.all([
+  const [imageResponse,settingsResponse,mappingResponse]=await Promise.all([
    fetch('/api/menu-images',{cache:'no-store'}),
    fetch('/api/menu-visibility/public',{cache:'no-store'})
   ]);
@@ -5445,7 +5445,7 @@ body{padding-bottom:76px}
    const display=String(names[key]||original).trim();
    const possibleNames=[original,display];
    const image=row.querySelector('img.item-thumb');
-   const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
+   const explicitUrl=String(explicitMappings[key]||'');\n    if(explicitUrl&&image){image.src=explicitUrl;image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}\n    const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
     let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
     fileKey=imageNameAliases[fileKey]||fileKey;
     let score=0;

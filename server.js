@@ -438,6 +438,60 @@ app.post('/api/admin/images/upload', async (req,res) => {
     res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
   }
 });
+
+const menuImageMapPath=path.join(__dirname,'public','menu-image-map.json');
+function readMenuImageMap(){
+  try { const value=JSON.parse(fs.readFileSync(menuImageMapPath,'utf8')); return value&&typeof value==='object'&&!Array.isArray(value)?value:{}; }
+  catch { return {}; }
+}
+app.get('/api/menu-image-map',(_req,res)=>{
+  res.set('Cache-Control','no-store, max-age=0, must-revalidate');
+  res.json({mappings:readMenuImageMap()});
+});
+app.put('/api/admin/menu-image-map',async(req,res)=>{
+  if(!requireOwner(req,res)) return;
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const targetBranch=process.env.GITHUB_BRANCH||TEST_IMAGE_BRANCH;
+  if(targetBranch!==TEST_IMAGE_BRANCH) return res.status(503).json({error:'Image mapping writes are restricted to the TEST branch admin-dashboard-phase-1.'});
+  if(!token||repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'The approved TEST GitHub connection is not configured.'});
+  try{
+    const itemKey=String(req.body&&req.body.itemKey||'');
+    const imageUrl=String(req.body&&req.body.imageUrl||'');
+    const validItems=new Set(menuVisibilityCatalog.categories.flatMap(category=>category.items.map(item=>item.key)));
+    if(!validItems.has(itemKey)) return res.status(400).json({error:'Choose a valid menu item.'});
+    if(!imageUrl.startsWith('/images/All%20pictures/')) return res.status(400).json({error:'Choose an image from the local menu gallery.'});
+    let decoded;
+    try{decoded=decodeURIComponent(imageUrl);}catch{return res.status(400).json({error:'The selected image path is invalid.'});}
+    const prefix='/images/All pictures/';
+    if(!decoded.startsWith(prefix)||decoded.includes('\\')||decoded.split('/').some(part=>part==='..'||part==='.'||!part)) return res.status(400).json({error:'The selected image path is invalid.'});
+    const diskPath=path.resolve(__dirname,'public',decoded.slice(1));
+    const allowedRoot=path.resolve(menuImageRoot)+path.sep;
+    if(!diskPath.startsWith(allowedRoot)||!fs.existsSync(diskPath)||!fs.statSync(diskPath).isFile()||! /\\.(jpe?g|png|webp|gif)$/i.test(diskPath)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
+    const apiUrl='https://api.github.com/repos/'+repository+'/contents/public/menu-image-map.json';
+    const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+    const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
+    let mappings={},fileSha=null;
+    if(existing.ok){
+      const current=await existing.json();fileSha=current.sha;
+      try{mappings=JSON.parse(Buffer.from(current.content||'','base64').toString('utf8'))||{};}catch{throw new Error('The saved menu image mapping file contains invalid JSON.');}
+    }else if(existing.status!==404){throw new Error('GitHub could not read the TEST image mapping file ('+existing.status+').');}
+    if(!mappings||typeof mappings!=='object'||Array.isArray(mappings)) mappings={};
+    mappings[itemKey]=imageUrl;
+    const payload={message:'Assign gallery photo to menu item: '+itemKey,content:Buffer.from(JSON.stringify(mappings,null,2)+'\\n').toString('base64'),branch:targetBranch};
+    if(fileSha)payload.sha=fileSha;
+    const write=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
+    const result=await write.json().catch(()=>({}));
+    if(!write.ok)throw new Error(result.message||('GitHub image mapping save failed ('+write.status+').'));
+    fs.writeFileSync(menuImageMapPath,JSON.stringify(mappings,null,2)+'\\n','utf8');
+    res.set('Cache-Control','no-store');
+    res.json({success:true,itemKey,imageUrl,commit:result.commit&&result.commit.sha,mappings});
+  }catch(error){
+    console.error('menu image mapping save:',error.message);
+    res.status(502).json({error:error.message||'Could not save the image mapping to the TEST branch.'});
+  }
+});
+
 app.get('/api/menu-images', (_req, res) => {
   try {
     const imageRoot = path.join(__dirname, 'public', 'images', 'All pictures');

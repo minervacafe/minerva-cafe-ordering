@@ -152,7 +152,9 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <p>Choose a category, then select an existing menu item in the image gallery. Next, choose a replacement photo from your phone and upload it. The menu item name will remain unchanged.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
 <label>Add a photo for an existing menu item that does not have a photo yet<input id="newImageName" type="text" maxlength="150" placeholder="Enter the exact existing menu item name"></label>
-<p id="selectedImageItem" style="font-weight:700;margin:12px 0">No menu item selected. Tap an image below.</p>
+<p id="selectedImageItem" style="font-weight:700;margin:12px 0">No gallery photo selected. Tap an image below.</p>
+<label>Assign selected gallery photo to this menu item<select id="imageMapItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"><option value="">Load menu items first</option></select></label>
+<button id="assignImageButton" type="button" class="secondary" style="margin-top:10px">Save photo-to-item assignment</button>
 <p class="privacy">For a new photo, choose the correct image folder above, enter the menu item name exactly as it appears on the menu, and choose a JPG, PNG, WEBP or GIF file. The filename will be created automatically.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
@@ -304,6 +306,7 @@ $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
 $('#leaveButton').addEventListener('click',()=>{if(confirm('Record leave for today? You cannot mark attendance on the same day afterwards.'))attendanceAction('leave')});
 $('#refreshButton').addEventListener('click',loadOrders);
 let selectedImageName='',selectedImageCategory='';
+function populateImageMapItems(){const select=$('#imageMapItem');if(!select||!menuVisibilityCatalog)return;const previous=select.value;select.replaceChildren(new Option('Choose the menu item this photo belongs to',''));for(const category of menuVisibilityCatalog.categories){const group=document.createElement('optgroup');group.label=category.label||category.slug;for(const item of category.items){const option=new Option((menuVisibilityDraft?.names?.[item.key]||item.name),item.key);group.appendChild(option)}select.appendChild(group)}if([...select.options].some(option=>option.value===previous))select.value=previous;}
 function resetImageManager(){
  selectedImageName='';selectedImageCategory='';
  $('#newImageName').value='';
@@ -340,6 +343,7 @@ async function loadImageFiles(keepSelectedName=''){
   if(!data.files.length){addText(root,'p','No images in this category.');return}
   if(!menuVisibilityCatalog||!menuVisibilityDraft)await loadMenuVisibility();
   if(!menuVisibilityCatalog||!menuVisibilityDraft)throw new Error('Menu settings could not be loaded. Refresh the dashboard and try again.');
+   populateImageMapItems();
   const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   // Match descriptive filename suffixes and numbered alternate photos without
   // letting a short name (e.g. "Chocolate") steal a longer match.
@@ -398,7 +402,7 @@ async function loadImageFiles(keepSelectedName=''){
     $('#selectedImageItem').textContent='Selected menu item: '+displayName;
     root.querySelectorAll('button').forEach(b=>{b.textContent='Choose this item to replace its photo';b.style.background='';});
     choose.textContent='Selected — photo will be replaced';choose.style.background='#e5f2e7';
-    $('#imageStatus').textContent='Choose a replacement photo from your phone, then tap Upload image.';
+    $('#imageStatus').textContent='You can assign this existing photo to any menu item using the selector above, or upload a replacement photo.';
    };
    choose.addEventListener('click',selectThisImage);img.addEventListener('click',selectThisImage);
    card.appendChild(choose);root.appendChild(card)}
@@ -406,7 +410,8 @@ async function loadImageFiles(keepSelectedName=''){
   else $('#imageStatus').textContent=data.files.length+' menu item images in '+category+'. Tap the item whose photo you want to replace.';
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#newImageName').value='';$('#selectedImageItem').textContent='No menu item selected. Choose an item from the '+selectedImageCategory+' gallery, or use Add photo for item without a photo.';loadImageFiles();});
+$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#newImageName').value='';$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';loadImageFiles();});
+ $('#assignImageButton').addEventListener('click',async()=>{const itemKey=$('#imageMapItem').value,button=$('#assignImageButton');if(!selectedImageName||!selectedImageCategory){$('#imageStatus').textContent='Select a gallery photo first.';return}if(!itemKey){$('#imageStatus').textContent='Choose the menu item that should use this photo.';return}const imageUrl='/images/All%20pictures/'+encodeURIComponent(selectedImageCategory)+'/'+encodeURIComponent(selectedImageName);button.disabled=true;$('#imageStatus').textContent='Saving photo-to-item assignment on the TEST branch…';try{const result=await api('/api/admin/menu-image-map',{method:'PUT',body:JSON.stringify({itemKey,imageUrl})});const item=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(entry=>entry.key===itemKey);$('#imageStatus').textContent='Saved and verified: '+(menuVisibilityDraft.names[itemKey]||item?.name||itemKey)+' now uses '+selectedImageName+'. Refresh the TEST website to see it.';}catch(error){$('#imageStatus').textContent=error.message}finally{button.disabled=false}});
 $('#addNewImageButton').addEventListener('click',()=>{selectedImageName='';$('#newImageName').value='';$('#selectedImageItem').textContent='Add a photo for a menu item that does not have one yet.';$('#imageGallery').querySelectorAll('button').forEach(button=>{button.textContent='Choose this item to replace its photo';button.style.background=''});$('#imageStatus').textContent='Enter the exact menu item name, choose a photo, then tap Upload image. If a matching image already exists, it will be replaced instead of duplicated.';$('#newImageName').focus();});
 async function checkGithubConnection(){
  const indicator=$('#githubConnectionStatus');
