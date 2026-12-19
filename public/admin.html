@@ -489,7 +489,7 @@ $('#imageFile').addEventListener('change',()=>{
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#newImageName').addEventListener('input',()=>{if($('#newImageName').value.trim()){selectedImageName='';$('#selectedImageItem').textContent='New menu item photo: '+$('#newImageName').value.trim();}});
 $('#uploadImageButton').addEventListener('click',async()=>{
- const file=$('#imageFile').files[0],category=$('#imageCategory').value||selectedImageCategory,button=$('#uploadImageButton');
+ const file=$('#imageFile').files[0],category=selectedImageCategory||$('#imageCategory').selectedOptions[0]?.dataset.folder||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
  if(!category){$('#imageStatus').textContent='Choose a menu image folder first.';return}
  if(!itemKey){$('#imageStatus').textContent='Select the existing menu item this photo belongs to. Uploading a photo cannot create a menu item.';$('#imageMapItem').focus();return}
@@ -507,8 +507,9 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   if(!baseName){$('#imageStatus').textContent='Enter a filename for the new photo.';$('#newImageName').focus();return}
   targetName=baseName+extensions[file.type];
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-  if([...$('#imageGallery').children].some(card=>normalize(card.dataset.imageName)===normalize(targetName))){
-   $('#imageStatus').textContent='That photo filename already exists. To replace it, select its gallery tile first, then use Replace selected photo.';
+  const existingFiles=await api('/api/admin/images/files?category='+encodeURIComponent(category));
+  if((existingFiles.files||[]).some(existing=>normalize(existing.name)===normalize(targetName))){
+   $('#imageStatus').textContent='That filename already exists in this image folder. Choose a different filename, or use Replace photo on the menu item that currently uses it.';
    return;
   }
  }
