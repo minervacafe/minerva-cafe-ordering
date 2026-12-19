@@ -7,22 +7,30 @@
 <title>Payment Received | Minerva Cafe</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:32px 22px;background:#f8f1e8;color:#21150f;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{width:min(720px,100%);padding:24px 8px}
+body{margin:0;min-height:100vh;padding:28px 18px;background:#f8f1e8;color:#21150f;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{width:min(620px,100%);padding:26px clamp(18px,4vw,34px);background:#fffaf3;border:1px solid #dfc7a8;border-radius:20px;box-shadow:0 12px 36px #38231912}
 .brand{font-family:Georgia,serif;font-size:clamp(18px,3vw,22px);letter-spacing:.12em;text-transform:uppercase;color:#8a5933;font-weight:700}
-h1{font-family:Georgia,serif;font-size:clamp(32px,7vw,46px);font-weight:600;margin:22px 0 12px}
-.message{font-size:17px;line-height:1.7;color:#66584d;margin:0 auto;max-width:570px}
-.order{font-size:14px;color:#8a5933;font-weight:700;margin:24px 0 0;overflow-wrap:anywhere}
-.next{font-size:13px;color:#78695d;margin-top:30px}
-@media(max-width:480px){body{padding:22px 18px}main{padding:18px 0}.message{font-size:15px}}
+h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,42px);font-weight:600;margin:16px 0 9px}
+.message{font-size:15px;line-height:1.65;color:#66584d;margin:0 auto 20px;max-width:540px}
+.order{font-size:13px;color:#8a5933;font-weight:700;margin:0 0 18px;overflow-wrap:anywhere;padding:12px;background:#f5eadb;border-radius:10px}
+.items{margin:0;text-align:left;border-top:1px solid #eadbc8}
+.item{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 2px;border-bottom:1px solid #eadbc8;color:#51453c;font-size:14px}
+.item-name{min-width:0;overflow-wrap:anywhere}
+.item-qty{white-space:nowrap;font-weight:700;color:#6c4a31}
+.total{display:flex;justify-content:space-between;gap:12px;padding:16px 2px 4px;font-size:18px;font-weight:800}
+.total strong{white-space:nowrap}
+.next{font-size:12px;color:#78695d;margin:20px 0 0}
+@media(max-width:420px){main{padding:22px 16px}.item{font-size:13px}.total{font-size:16px}}
 </style>
 </head>
 <body>
 <main>
 <div class="brand">Minerva Cafe</div>
 <h1>Payment received</h1>
-<p class="message" id="payment-message">Your payment has been successfully verified. Thank you. We are preparing your order confirmation.</p>
+<p class="message" id="payment-message">Your payment has been successfully verified. Here are your order details.</p>
 <p class="order" id="order-number"></p>
+<div class="items" id="payment-items" aria-label="Purchased items"></div>
+<div class="total"><span>Total amount paid</span><strong id="payment-total"></strong></div>
 <p class="next" id="next-step">Taking you to your order confirmation…</p>
 </main>
 <script>
@@ -31,16 +39,34 @@ h1{font-family:Georgia,serif;font-size:clamp(32px,7vw,46px);font-weight:600;marg
  try{order=JSON.parse(sessionStorage.getItem('minervaLastOrderConfirmation')||'null')}catch(e){}
  const params=new URLSearchParams(window.location.search);
  const orderId=params.get('order');
+ const message=document.getElementById('payment-message');
+ const number=document.getElementById('order-number');
+ const next=document.getElementById('next-step');
+ const itemBox=document.getElementById('payment-items');
+ const total=document.getElementById('payment-total');
+ const money=value=>'₹'+Number(value||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
  if(!order||!order.orderId||!orderId||order.orderId!==orderId||order.paymentMethod!=='razorpay'||!String(order.paymentStatus||'').toLowerCase().includes('verified')){
-  document.getElementById('payment-message').textContent='We could not load the verified payment details for this order. Please contact Minerva Cafe before attempting another payment.';
-  document.getElementById('order-number').textContent=orderId?'Order number: '+orderId:'';
-  document.getElementById('next-step').textContent='Your payment status should be checked with the cafe.';
+  message.textContent='We could not load the verified payment details for this order. Please contact Minerva Cafe before attempting another payment.';
+  number.textContent=orderId?'Order number: '+orderId:'';
+  next.textContent='Your payment status should be checked with the cafe.';
   return;
  }
- document.getElementById('order-number').textContent='Order number: '+order.orderId;
+ number.textContent='Order number: '+order.orderId;
+ const items=Array.isArray(order.items)?order.items:[];
+ if(!items.length){
+  const row=document.createElement('div');row.className='item';row.textContent='Item details are unavailable.';itemBox.append(row);
+ }else{
+  items.forEach(item=>{
+   const row=document.createElement('div');row.className='item';
+   const name=document.createElement('span');name.className='item-name';name.textContent=String(item.name||'Menu item');
+   const qty=document.createElement('span');qty.className='item-qty';qty.textContent='Qty: '+Math.max(1,Number(item.quantity)||1);
+   row.append(name,qty);itemBox.append(row);
+  });
+ }
+ total.textContent=money(order.total);
  window.setTimeout(function(){
   window.location.replace('/order-confirmation.html?order='+encodeURIComponent(order.orderId));
- },2500);
+ },5000);
 })();
 </script>
 </body>
