@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;family=Sacramento&amp;display=swap" rel="stylesheet"/>
-  <style id="mc-razorpay-cream-backdrop">.razorpay-backdrop,[class*="razorpay-backdrop"]{background:#fffaf3!important;background-color:#fffaf3!important;opacity:1!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style>
+  <style id="mc-razorpay-cream-backdrop">.razorpay-backdrop,[class*="razorpay-backdrop"]{background:transparent!important;background-color:transparent!important;opacity:0!important;filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style>
 <style id="menu-visibility-hidden-state-fix">
 /* Explicitly honor hidden states despite component display rules. */
 html body .item-price-row[hidden],html body #icecreamsMenu>.item-price-row[hidden],html body .category-item[hidden]{display:none!important}
@@ -5180,6 +5180,36 @@ iframe[src*="razorpay"] {
   -webkit-backdrop-filter: none !important;
 }
 </style>
+<script id="mc-razorpay-live-backdrop-fix">
+(function(){
+  function clearRazorpayBackdrop(node){
+    if(!node || node.nodeType!==1) return;
+    if(node.matches && (node.matches('.razorpay-backdrop') || node.matches('[class*="razorpay-backdrop"]'))){
+      const s=node.style;
+      if(s.getPropertyValue('background-color')!=='transparent' || s.getPropertyPriority('background-color')!=='important') s.setProperty('background-color','transparent','important');
+      if(s.getPropertyValue('opacity')!=='0' || s.getPropertyPriority('opacity')!=='important') s.setProperty('opacity','0','important');
+      if(s.getPropertyValue('filter')!=='none') s.setProperty('filter','none','important');
+      if(s.getPropertyValue('backdrop-filter')!=='none') s.setProperty('backdrop-filter','none','important');
+      if(s.getPropertyValue('-webkit-backdrop-filter')!=='none') s.setProperty('-webkit-backdrop-filter','none','important');
+    }
+    if(node.querySelectorAll) node.querySelectorAll('.razorpay-backdrop,[class*="razorpay-backdrop"]').forEach(clearRazorpayBackdrop);
+  }
+  function start(){
+    clearRazorpayBackdrop(document.documentElement);
+    if(!window.__mcRazorpayBackdropObserver){
+      window.__mcRazorpayBackdropObserver=new MutationObserver(function(records){
+        records.forEach(function(record){
+          if(record.type==='childList') record.addedNodes.forEach(clearRazorpayBackdrop);
+          else if(record.target) clearRazorpayBackdrop(record.target);
+        });
+      });
+      window.__mcRazorpayBackdropObserver.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+})();
+</script>
 
 <div id="mc-payment-processing" role="status" aria-live="polite" aria-busy="true" hidden style="position:fixed;inset:0;z-index:10060;display:none;place-items:center;padding:24px;background:#f8f1e8;color:#21150f;pointer-events:auto;backdrop-filter:none;filter:none;opacity:1"><div style="width:min(420px,100%);padding:26px 22px;border:1px solid #dfc7a8;border-radius:16px;background:#fffaf3;color:#21150f;text-align:center;box-shadow:0 10px 30px #21150f12;font-weight:700"><div aria-hidden="true" style="width:34px;height:34px;margin:0 auto 16px;border:3px solid #eadbc8;border-top-color:#8a5933;border-radius:50%;animation:mc-payment-spin .8s linear infinite"></div><div style="font:600 24px Georgia,serif;margin-bottom:9px">Payment received</div><div style="font-size:14px;line-height:1.6;color:#66584d">Please wait while we securely verify your payment and confirm your order. Do not close this page.</div></div></div><style>@keyframes mc-payment-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#mc-payment-processing [aria-hidden=true]{animation:none}}</style>
 <div id="icecream-size-modal" role="dialog" aria-modal="true" aria-labelledby="ic-modal-title" hidden>
