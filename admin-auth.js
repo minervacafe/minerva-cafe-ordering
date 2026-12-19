@@ -638,47 +638,6 @@ router.get('/images/files', requireOwner, async (req, res) => {
     res.status(e.status || 503).json({ error: e.message });
   }
 });
-router.post('/images/upload', requireOwner, async (req, res) => {
-  try {
-    const category = String(req.body?.category || '');
-    const name = String(req.body?.name || '');
-    const mime = String(req.body?.mime || '').toLowerCase();
-    const content = String(req.body?.contentBase64 || '');
-    const extensions = { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'], 'image/gif': ['.gif'] };
-    if (!name || name.length > 180 || name.includes('/') || name.includes('\\') || !extensions[mime]) {
-      return res.status(400).json({ error: 'Choose a valid menu item and a JPG, PNG, WEBP or GIF image.' });
-    }
-    if (!content || content.length > 10 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)) return res.status(400).json({ error: 'Image is empty or exceeds the 7.5 MB upload limit.' });
-    const categories = await githubContents(IMAGE_ROOT);
-    if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
-    const entries = await githubContents(IMAGE_ROOT + '/' + category);
-    const target = entries.find(x => x.type === 'file' && x.name === name && /\.(jpe?g|png|webp|gif)$/i.test(x.name));
-    const targetExt = name.slice(name.lastIndexOf('.')).toLowerCase();
-    if (!extensions[mime].includes(targetExt)) return res.status(400).json({ error: 'Choose an image format that matches the filename extension (' + targetExt + ').' });
-    const cfg = githubConfig();
-    const filePath = IMAGE_ROOT + '/' + category + '/' + name;
-    const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + filePath.split('/').map(encodeURIComponent).join('/');
-    const payload = { message: (target ? 'Update' : 'Add') + ' cafe menu image: ' + category + '/' + name, content, branch: cfg.branch, ...(target ? { sha: target.sha } : {}) };
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) return res.status(response.status).json({ error: data.message || 'GitHub could not update the menu item image.' });
-    // The admin router handles this endpoint before the parent app's routes.
-    // Mirror the committed image into the running TEST instance so menu URLs
-    // work immediately, without waiting for a redeploy.
-    const localFolder = path.join(__dirname, 'public', 'images', 'All pictures', category);
-    fs.mkdirSync(localFolder, { recursive: true });
-    fs.writeFileSync(path.join(localFolder, name), Buffer.from(content, 'base64'));
-    res.json({ ok: true, replaced: Boolean(target), name, category, url: data.content?.html_url || '', updatedOnTestInstance: true });
-  } catch (e) {
-    console.error('image upload:', e.message);
-    res.status(e.status || 503).json({ error: e.message || 'Image upload failed.' });
-  }
-});
-
 // Pass authenticated owner requests for additional /api/admin routes to the
 // parent Express app. Those routes are registered after this router is mounted
 // in server.js and perform their own owner authorization checks.
