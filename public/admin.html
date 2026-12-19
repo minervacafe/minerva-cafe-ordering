@@ -346,6 +346,7 @@ async function loadImageCategories(){
   }
  }catch(e){$('#imageStatus').textContent=e.message}
 }
+let latestGalleryManifest=null;
 async function loadImageFiles(keepSelectedName=''){
  const categorySlug=$('#imageCategory').value,option=$('#imageCategory').selectedOptions[0];
  const folder=option?.dataset.folder||'',root=$('#imageGallery');
@@ -359,7 +360,13 @@ async function loadImageFiles(keepSelectedName=''){
  }
  let files=[];
  try{
-  if(folder){const data=await api('/api/admin/images/files?category='+encodeURIComponent(folder));files=data.files||[];}
+  if(folder){
+   if(Array.isArray(latestGalleryManifest)){
+    files=latestGalleryManifest.filter(file=>imageManagerNormalize(file.category)===imageManagerNormalize(folder));
+   }else{
+    const data=await api('/api/admin/images/files?category='+encodeURIComponent(folder));files=data.files||[];
+   }
+  }
   selectedImageName=keepSelectedName&&files.some(file=>file.name===keepSelectedName)?keepSelectedName:'';
   const mapResponse=await api('/api/menu-image-map');
   const mappings=mapResponse.mappings&&typeof mapResponse.mappings==='object'?mapResponse.mappings:{};
@@ -411,7 +418,7 @@ async function loadImageFiles(keepSelectedName=''){
    card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;background:#fff';
    card.dataset.menuItemKey=item.key;
    if(file){
-    const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Current photo for '+itemName;img.loading='lazy';
+    const img=document.createElement('img');img.src=file.url+(file.url.includes('?')?'&':'?')+'v='+encodeURIComponent(file.sha||Date.now());img.alt='Current photo for '+itemName;img.loading='lazy';
     img.style.cssText='width:100%;height:130px;object-fit:cover;border-radius:8px;background:#f3eee8';
     card.appendChild(img);
     const filename=addText(card,'div','File: '+file.name);filename.style.cssText='font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:5px';
@@ -453,7 +460,7 @@ $('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#ima
   indicator.style.borderColor='#c58b43';
  }
 }
-$('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing GitHub image list and latest image versions…';try{const manifest=await api('/api/menu-images?refresh='+Date.now());if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');await loadImageCategories();await checkGithubConnection();$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked. The customer menu will pick up changed images automatically without a full browser reload.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
+$('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing GitHub image list and latest image versions…';try{const manifest=await api('/api/menu-images?refresh='+Date.now());if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');latestGalleryManifest=manifest.images;await loadImageCategories();await checkGithubConnection();$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked. The customer menu will pick up changed images automatically without a full browser reload.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
  const file=$('#imageFile').files[0],preview=$('#replacementImagePreview');
