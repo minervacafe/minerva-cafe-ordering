@@ -151,13 +151,13 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <button id="githubWriteTestButton" type="button" class="secondary">Run safe GitHub write test</button>
 <p>Choose a menu category to see its actual menu items. Each item has its own photo preview and Replace photo or Add photo for this item action. Files in GitHub folders are matched to menu items only when a mapping or reliable filename match exists. Photo uploads never create menu items.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
-<label>New photo filename (only used with “Add photo for existing item”)<input id="newImageName" type="text" maxlength="150" placeholder="Enter a descriptive photo filename"></label>
+<label>New photo filename (optional; enter one to use a different filename)<input id="newImageName" type="text" maxlength="150" placeholder="Enter a descriptive photo filename"></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">Select a menu item below to replace or add its photo.</p>
 <label>Selected menu item<select id="imageMapItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"><option value="">Load menu items first</option></select></label>
 <button id="assignImageButton" type="button" class="secondary" style="margin-top:10px">Save photo-to-item assignment</button>
 <p class="privacy">Select an item card first, then upload its replacement or new photo. The selected menu item determines the assignment; filenames do not create menu items.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
-<p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
+<p class="privacy">Maximum file size: 7.5 MB. To replace an item with a photo that has a different filename, enter the new filename above. It will be assigned to the selected existing menu item; the old gallery file will be kept.</p>
 <img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="uploadImageButton" type="button">Replace selected photo</button><button id="addNewImageButton" type="button" class="secondary">Add photo for existing menu item</button></div>
 <button id="refreshImagesButton" type="button" class="secondary">Refresh images</button>
@@ -487,7 +487,7 @@ $('#imageFile').addEventListener('change',()=>{
  reader.readAsDataURL(file);
 });
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
-$('#newImageName').addEventListener('input',()=>{if($('#newImageName').value.trim()){selectedImageName='';$('#selectedImageItem').textContent='New menu item photo: '+$('#newImageName').value.trim();}});
+$('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName){selectedImageName='';imageUploadMode='add';$('#uploadImageButton').textContent='Upload new photo and assign to selected item';const itemName=$('#imageMapItem').selectedOptions[0]?.text||'the selected menu item';$('#selectedImageItem').textContent='Upload a new photo for existing menu item: '+itemName;$('#imageStatus').textContent='New filename selected. The uploaded photo will be assigned to this existing menu item. The previous gallery file will be kept.';}else if(imageUploadMode==='add'){ $('#uploadImageButton').textContent='Add photo and assign to selected item';$('#imageStatus').textContent='Enter a new filename or choose an existing gallery photo to assign.';}});
 $('#uploadImageButton').addEventListener('click',async()=>{
  const file=$('#imageFile').files[0],category=selectedImageCategory||$('#imageCategory').selectedOptions[0]?.dataset.folder||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
