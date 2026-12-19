@@ -61,20 +61,45 @@ function resolveMenuName(name, names={}) {
   const matches=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>entry.name));
   return matches.length===1?matches[0]+suffix:name;
 }
-function buildItems(input, names={}) {
+function buildItems(input, names={}, savedPrices={}) {
   if (!Array.isArray(input) || input.length < 1 || input.length > 100) throw new Error('Your cart is empty or contains too many different items.');
   const items = input.map((item) => {
     const name = cleanText(item && item.name, 180);
-    const canonicalName=resolveMenuName(name,names);
+    const priceKey = cleanText(item && item.priceKey, 140);
     const qty = Number(item && item.quantity);
     const clientPrice = Number(item && item.price);
     if (!name || !Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error('One or more cart items have invalid quantities.');
+    if (priceKey) {
+      const record=menuPriceCatalog.items.find(entry=>entry.id===priceKey);
+      if(!record) throw new Error('A menu item price reference is invalid. Refresh the menu and try again.');
+      const category=menuVisibilityStructure.categories.find(entry=>entry.slug===record.category);
+      const visibilityItem=category&&category.items[record.index];
+      if(!visibilityItem) throw new Error('A menu item could not be matched to its menu section.');
+      const sizeMatch=name.match(/^(.*?)(?:\s+\((single slice|1 kg|\d+\s*ml)\))$/i);
+      const baseName=sizeMatch?sizeMatch[1]:name;
+      const expectedName=names[visibilityItem.key]||visibilityItem.name;
+      if(normalizeMenuName(baseName)!==normalizeMenuName(expectedName)) throw new Error('A cart item no longer matches its menu section. Refresh the menu and try again.');
+      let fieldIndex=0;
+      if(record.fields.length>1) {
+        if(!sizeMatch) throw new Error('Choose a size for “'+name+'” before adding it to the cart.');
+        fieldIndex=record.fields.findIndex(field=>normalizeMenuName(field.label)===normalizeMenuName(sizeMatch[2]));
+        if(fieldIndex<0) throw new Error('The selected size for “'+name+'” is invalid.');
+      }
+      const configured=Array.isArray(savedPrices[priceKey])?savedPrices[priceKey]:record.fields.map(field=>field.default);
+      const allowedPrice=configured[fieldIndex];
+      if(allowedPrice===null||allowedPrice===undefined||!Number.isFinite(Number(allowedPrice))||Math.round(Number(allowedPrice)*100)!==Math.round(clientPrice*100)) {
+        throw new Error('The price for “'+name+'” has changed. Refresh the menu and try again.');
+      }
+      const price=Number(allowedPrice);
+      return {name,price,quantity:qty,priceKey,priceField:record.fields[fieldIndex].label,lineTotal:Math.round(price*100)*qty};
+    }
+    const canonicalName=resolveMenuName(name,names);
     const allowedPrices = catalog[canonicalName] || catalog[name];
     if (!Array.isArray(allowedPrices) || !allowedPrices.some(p => Math.round(Number(p)*100) === Math.round(clientPrice*100))) {
-      throw new Error(`The price for “${name}” could not be validated against the cafe menu. Refresh the menu and try again.`);
+      throw new Error('The price for “'+name+'” could not be validated against the cafe menu. Refresh the menu and try again.');
     }
     const price = Number(allowedPrices.find(p => Math.round(Number(p)*100) === Math.round(clientPrice*100)));
-    return { name, price, quantity: qty, lineTotal: Math.round(price * 100) * qty };
+    return { name, price, quantity: qty, priceKey:null, lineTotal: Math.round(price * 100) * qty };
   });
   const amountPaise = items.reduce((sum, item) => sum + item.lineTotal, 0);
   if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 50000000) throw new Error('Order total is outside the permitted range.');
@@ -104,13 +129,25 @@ app.post('/api/checkout', async (req, res) => {
       names: asObject(savedVisibility.names)
     };
     const names=visibility.names;
-    const { items, amountPaise } = buildItems(body.items,names);
+    const pricesRow=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
+    let savedPrices={};
+    if(pricesRow.rowCount) { try { savedPrices=JSON.parse(pricesRow.rows[0].setting_value)||{}; } catch {} }
+    const { items, amountPaise } = buildItems(body.items,names,savedPrices);
     for (const item of items) {
-      const sizeMatch=item.name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
-      const base=sizeMatch?sizeMatch[1]:item.name;
-      const memberships=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>({category:category.slug,key:entry.key})));
-      if (memberships.length && !memberships.some(entry=>visibility.categories[entry.category]!==false && visibility.items[entry.key]!==false)) {
-        throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
+      if(item.priceKey) {
+        const record=menuPriceCatalog.items.find(entry=>entry.id===item.priceKey);
+        const category=record&&menuVisibilityStructure.categories.find(entry=>entry.slug===record.category);
+        const entry=category&&category.items[record.index];
+        if(entry&&(visibility.categories[record.category]===false||visibility.items[entry.key]===false)) {
+          throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
+        }
+      } else {
+        const sizeMatch=item.name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
+        const base=sizeMatch?sizeMatch[1]:item.name;
+        const memberships=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>({category:category.slug,key:entry.key})));
+        if (memberships.length && !memberships.some(entry=>visibility.categories[entry.category]!==false && visibility.items[entry.key]!==false)) {
+          throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
+        }
       }
     }
     const orderId = 'MVC-' + crypto.randomUUID();
