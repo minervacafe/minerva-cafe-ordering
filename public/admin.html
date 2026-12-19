@@ -531,9 +531,11 @@ $('#uploadImageButton').addEventListener('click',async()=>{
    menuVisibilityDraft=normalizeMenuVisibilityDraft(savedVisibility.visibility);populateImageMapItems();
    const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name:targetName,mime:targetMime,contentBase64,itemKey})});
   if(result.success!==true||result.verified!==true||result.itemKey!==itemKey||!result.imageUrl||!result.fileSha)throw new Error('GitHub did not verify both the replacement image and its assignment to the selected menu item. Refresh the gallery before retrying.');
-  latestGalleryManifest=null;latestGalleryMap=null;
-  $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified on the TEST GitHub branch for: '+$('#imageMapItem').selectedOptions[0].text+'. No menu item was created.';
+  $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified on the TEST GitHub branch for: '+$('#imageMapItem').selectedOptions[0].text+'. Updating the gallery from the latest verified image data…';
   $('#imageFile').value='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
+  const [freshManifest,freshMap]=await Promise.all([api('/api/menu-images?refresh='+Date.now()),api('/api/menu-image-map')]);
+  if(!Array.isArray(freshManifest.images))throw new Error('Photo was saved and verified, but the latest gallery image list could not be refreshed. Use Refresh Images.');
+  latestGalleryManifest=freshManifest.images;latestGalleryMap=freshMap.mappings&&typeof freshMap.mappings==='object'?freshMap.mappings:{};
   await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
 });
