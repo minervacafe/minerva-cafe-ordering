@@ -549,10 +549,12 @@ app.get('/api/menu-images', async (_req, res) => {
     res.status(503).json({ error: 'Menu images are temporarily unavailable.' });
   }
 });
-app.get('/images/All pictures/:category/:name', async (req,res) => {
+app.get(/^\/images\/All%20pictures\/([^/]+)\/([^/]+)$/i, async (req,res) => {
   try {
-    const category=safeImageCategory(req.params.category);
-    const name=String(req.params.name||'');
+    let category,name;
+    try { category=decodeURIComponent(req.params[0]); name=decodeURIComponent(req.params[1]); }
+    catch { return res.status(400).end(); }
+    category=safeImageCategory(category);
     if(!category||!name||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!/\.(jpe?g|png|webp|gif)$/i.test(name)) return res.status(400).end();
     const {token,repository,branch}=testGitHubConfig();
     const relativePath='public/images/All pictures/'+category+'/'+name;
