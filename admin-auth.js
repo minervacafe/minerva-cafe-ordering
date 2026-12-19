@@ -666,7 +666,13 @@ router.post('/images/upload', requireOwner, async (req, res) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) return res.status(response.status).json({ error: data.message || 'GitHub could not update the menu item image.' });
-    res.json({ ok: true, replaced: Boolean(target), name, category, url: data.content?.html_url || '' });
+    // The admin router handles this endpoint before the parent app's routes.
+    // Mirror the committed image into the running TEST instance so menu URLs
+    // work immediately, without waiting for a redeploy.
+    const localFolder = path.join(__dirname, 'public', 'images', 'All pictures', category);
+    fs.mkdirSync(localFolder, { recursive: true });
+    fs.writeFileSync(path.join(localFolder, name), Buffer.from(content, 'base64'));
+    res.json({ ok: true, replaced: Boolean(target), name, category, url: data.content?.html_url || '', updatedOnTestInstance: true });
   } catch (e) {
     console.error('image upload:', e.message);
     res.status(e.status || 503).json({ error: e.message || 'Image upload failed.' });
