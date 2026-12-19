@@ -159,7 +159,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Use the same image format shown for the selected menu item so the website image address remains unchanged.</p>
 <img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="uploadImageButton" type="button">Upload image</button><button id="addNewImageButton" type="button" class="secondary">Add photo for item without a photo</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="uploadImageButton" type="button">Replace selected photo</button><button id="addNewImageButton" type="button" class="secondary">Add photo for existing menu item</button></div>
 <button id="refreshImagesButton" type="button" class="secondary">Refresh images</button>
 <div id="imageStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
 <div id="imageGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px"></div>
@@ -479,7 +479,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   targetName=selectedImageName;
  }else{
   const typedName=$('#newImageName').value.trim();
-  const baseName=typedName.replace(/\.(jpe?g|png|webp|gif)$/i,'').replace(/[\\/?%*:|"<>]/g,'-').replace(/[. ]+$/,'').trim();
+  const baseName=typedName.replace(/\.(jpe?g|png|webp|gif)$/i,'').replaceAll('/','-').replaceAll('\\\\','-').replace(/[?%*:|"<>]/g,'-').replace(/[. ]+$/,'').trim();
   if(!baseName){$('#imageStatus').textContent='Enter a filename for the new photo.';$('#newImageName').focus();return}
   targetName=baseName+extensions[file.type];
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
