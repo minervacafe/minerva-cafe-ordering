@@ -148,18 +148,18 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <section id="imagePanel" class="panel hidden" style="margin:18px 0">
 <h2>Food image management</h2>
 <p id="githubConnectionStatus" role="status" aria-live="polite" style="margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px">Checking GitHub connection to the TEST branch…</p>
-<button id="githubWriteTestButton" type="button" class="secondary">Run safe GitHub write test</button>
-<p>Choose a menu category to see its actual menu items. Each item has its own photo preview and Replace photo or Add photo for this item action. Files in GitHub folders are matched to menu items only when a mapping or reliable filename match exists. Photo uploads never create menu items.</p>
+
+<p>Choose a category, then use the action on the menu item card. Existing photos are replaced in place; items without a photo can receive one. Uploads are assigned to the selected existing item and never create menu items.</p>
 <label>Menu category (where the item is listed)<select id="imageCategory" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"></select></label>
-<label>New photo filename (optional; enter one to use a different filename)<input id="newImageName" type="text" maxlength="150" placeholder="Enter a descriptive photo filename"></label>
+<label id="newImageNameLabel" hidden>New photo filename (only when adding a photo)<input id="newImageName" type="text" maxlength="150" placeholder="Enter a descriptive photo filename"></label>
 <p id="selectedImageItem" style="font-weight:700;margin:12px 0">Select a menu item below to replace or add its photo.</p>
 <label>Selected menu item<select id="imageMapItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"><option value="">Load menu items first</option></select></label>
-<button id="assignImageButton" type="button" class="secondary" style="margin-top:10px">Save photo-to-item assignment</button>
-<p class="privacy">Select an item card first, then upload its replacement or new photo. The selected menu item determines the assignment; filenames do not create menu items.</p>
+
+<p class="privacy">Select a menu item card first. The card controls whether this upload replaces its existing photo or adds a first photo.</p>
 <label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
-<p class="privacy">Maximum file size: 7.5 MB. To replace an item with a photo that has a different filename, enter the new filename above. It will be assigned to the selected existing menu item; the old gallery file will be kept.</p>
+<p class="privacy">Maximum file size: 7.5 MB. Replacements keep the existing GitHub filename. A new filename is required only for an item that does not yet have a photo.</p>
 <img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="uploadImageButton" type="button">Replace selected photo</button><button id="addNewImageButton" type="button" class="secondary">Add photo for existing menu item</button></div>
+<button id="uploadImageButton" type="button">Replace selected photo</button>
 <button id="refreshImagesButton" type="button" class="secondary">Refresh images</button>
 <div id="imageStatus" role="status" aria-live="polite" style="margin-top:10px"></div>
 <div id="imageGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px"></div>
@@ -426,6 +426,7 @@ async function loadImageFiles(keepSelectedName=''){
     selectedImageName=file?file.name:'';
     imageUploadMode=file?'replace':'add';
     $('#newImageName').value='';
+    $('#newImageNameLabel').hidden=!!file;
     $('#selectedImageItem').textContent=(file?'Replace photo for: ':'Add photo for: ')+itemName;
     $('#uploadImageButton').textContent=file?'Replace selected photo':'Add photo and assign to selected item';
     $('#imageStatus').textContent=file?'Choose the replacement image file below. It will keep the existing filename and remain assigned to '+itemName+'.':'Choose a new filename and image below. The upload will be assigned to this existing menu item; no menu item will be created.';
@@ -437,17 +438,8 @@ async function loadImageFiles(keepSelectedName=''){
   $('#imageStatus').textContent=(folder?'Showing ':'Showing ')+count+' actual menu items in '+(category.label||category.slug)+'. '+files.length+' image files found in the linked folder; unmatched files are not shown as menu items.';
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#newImageName').value='';$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';loadImageFiles();});
- $('#assignImageButton').addEventListener('click',async()=>{const itemKey=$('#imageMapItem').value,button=$('#assignImageButton');if(!selectedImageName||!selectedImageCategory){$('#imageStatus').textContent='Select a gallery photo first.';return}if(!itemKey){$('#imageStatus').textContent='Choose the menu item that should use this photo.';return}const imageUrl='/images/All%20pictures/'+encodeURIComponent(selectedImageCategory)+'/'+encodeURIComponent(selectedImageName);button.disabled=true;$('#imageStatus').textContent='Saving photo-to-item assignment on the TEST branch…';try{const result=await api('/api/admin/menu-image-map',{method:'PUT',body:JSON.stringify({itemKey,imageUrl})});const item=menuVisibilityCatalog.categories.flatMap(c=>c.items).find(entry=>entry.key===itemKey);$('#imageStatus').textContent='Saved and verified: '+(menuVisibilityDraft.names[itemKey]||item?.name||itemKey)+' now uses '+selectedImageName+'. Refresh the TEST website to see it.';}catch(error){$('#imageStatus').textContent=error.message}finally{button.disabled=false}});
-$('#addNewImageButton').addEventListener('click',()=>{
- imageUploadMode='add';selectedImageName='';$('#newImageName').value='';
- $('#selectedImageItem').textContent='Add a photo for an existing menu item (this does not create a menu item).';
- $('#imageGallery').querySelectorAll('button').forEach(button=>{button.textContent='Select this photo to replace';button.style.background=''});
- $('#uploadImageButton').textContent='Add photo and assign to selected item';
- $('#imageStatus').textContent='Select the existing menu item from the dropdown, enter a new photo filename, choose the image and upload. The new photo will be assigned to that existing item automatically.';
- $('#imageMapItem').focus();
-});
-async function checkGithubConnection(){
+$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';loadImageFiles();});
+ async function checkGithubConnection(){
  const indicator=$('#githubConnectionStatus');
  if(!indicator)return;
  indicator.textContent='Checking GitHub connection to TEST…';
@@ -461,19 +453,6 @@ async function checkGithubConnection(){
   indicator.style.borderColor='#c58b43';
  }
 }
-$('#githubWriteTestButton').addEventListener('click',async()=>{
- const button=$('#githubWriteTestButton'),indicator=$('#githubConnectionStatus');
- button.disabled=true;button.textContent='Testing GitHub write access…';
- indicator.textContent='Testing write and cleanup on TEST branch…';indicator.style.borderColor='var(--line)';
- try{
-  const result=await api('/api/admin/github-write-test',{method:'POST',body:'{}'});
-  indicator.textContent='Write access verified · '+result.repository+' · '+result.branch+'. Temporary test file was removed successfully.';
-  indicator.style.borderColor='#4c9b67';
- }catch(error){
-  indicator.textContent='Write test result: '+error.message;
-  indicator.style.borderColor='#c58b43';
- }finally{button.disabled=false;button.textContent='Run safe GitHub write test'}
-});
 $('#refreshImagesButton').addEventListener('click',()=>{loadImageCategories();checkGithubConnection()});
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
 $('#imageFile').addEventListener('change',()=>{
@@ -536,7 +515,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name:targetName,mime:targetMime,contentBase64,itemKey})});
   if(result.success!==true||result.verified!==true||result.itemKey!==itemKey||!result.imageUrl||!result.fileSha)throw new Error('GitHub did not verify both the replacement image and its assignment to the selected menu item. Refresh the gallery before retrying.');
   $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified on the TEST GitHub branch for: '+$('#imageMapItem').selectedOptions[0].text+'. No menu item was created.';
-  $('#imageFile').value='';$('#newImageName').value='';imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
+  $('#imageFile').value='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
   await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
 });
