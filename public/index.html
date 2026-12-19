@@ -5397,7 +5397,8 @@ body{padding-bottom:76px}
  try{
   const [imageResponse,settingsResponse,mappingResponse]=await Promise.all([
    fetch('/api/menu-images',{cache:'no-store'}),
-   fetch('/api/menu-visibility/public',{cache:'no-store'})
+   fetch('/api/menu-visibility/public',{cache:'no-store'}),
+   fetch('/api/menu-image-map',{cache:'no-store'})
   ]);
   if(!imageResponse.ok)return;
   const imageData=await imageResponse.json();
