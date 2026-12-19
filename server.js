@@ -239,8 +239,31 @@ const imageMimeExtensions = {'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],
 const TEST_IMAGE_BRANCH = 'admin-dashboard-phase-1';
 function safeImageCategory(value) {
   const category=String(value||'');
-  if (!category || category==='.' || category==='..' || category.includes('/') || category.includes('\\') || !fs.existsSync(path.join(menuImageRoot,category)) || !fs.statSync(path.join(menuImageRoot,category)).isDirectory()) return null;
+  if (!category || category==='.' || category==='..' || category.includes('/') || category.includes('\\') || category.length>180) return null;
   return category;
+}
+function testGitHubConfig() {
+  const token=process.env.GITHUB_TOKEN||'';
+  const repository=process.env.GITHUB_REPO||'minervacafe/minerva-cafe-ordering';
+  const branch=process.env.GITHUB_BRANCH||TEST_IMAGE_BRANCH;
+  if (!token || repository!=='minervacafe/minerva-cafe-ordering' || branch!==TEST_IMAGE_BRANCH) throw new Error('The approved TEST GitHub connection is not configured.');
+  return {token,repository,branch};
+}
+function githubContentsUrl(repository,relativePath,branch) {
+  const encoded=relativePath.split('/').map(encodeURIComponent).join('/');
+  return 'https://api.github.com/repos/'+repository+'/contents/'+encoded+'?ref='+encodeURIComponent(branch);
+}
+async function githubDirectory(relativePath) {
+  const {token,repository,branch}=testGitHubConfig();
+  const response=await fetch(githubContentsUrl(repository,relativePath,branch),{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+  if(!response.ok) throw new Error('GitHub image listing failed ('+response.status+').');
+  const entries=await response.json();
+  if(!Array.isArray(entries)) throw new Error('GitHub returned an invalid image folder listing.');
+  return entries;
+}
+async function githubImageExists(category,name) {
+  const entries=await githubDirectory('public/images/All pictures/'+category);
+  return entries.some(entry=>entry.type==='file'&&entry.name===name&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name));
 }
 app.get('/api/admin/menu-visibility', async (req,res) => {
   if(!requireOwner(req,res)) return;
@@ -315,25 +338,27 @@ app.put('/api/admin/menu-visibility', async (req,res) => {
     res.json({saved:true,visibility});
   } catch(e) { console.error('menu visibility save:',e.message); res.status(500).json({error:'Could not save menu availability.'}); }
 });
-app.get('/api/admin/images/categories', (req,res) => {
+app.get('/api/admin/images/categories', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const categories=fs.readdirSync(menuImageRoot,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort((a,b)=>a.localeCompare(b));
+    const entries=await githubDirectory('public/images/All pictures');
+    const categories=entries.filter(entry=>entry.type==='dir').map(entry=>entry.name).sort((a,b)=>a.localeCompare(b));
     res.set('Cache-Control','no-store'); res.json({categories});
-  } catch(e) { console.error('image categories:',e.message); res.status(503).json({error:'Menu image folders are unavailable.'}); }
+  } catch(e) { console.error('image categories:',e.message); res.status(503).json({error:'Could not load menu image folders from the TEST GitHub branch.'}); }
 });
-app.get('/api/admin/images/files', (req,res) => {
+app.get('/api/admin/images/files', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
     const category=safeImageCategory(req.query.category);
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
-    const folder=path.join(menuImageRoot,category);
-    const files=fs.readdirSync(folder,{withFileTypes:true}).filter(entry=>entry.isFile()&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>{
-      const fullPath=path.join(folder,entry.name);
-      return {name:entry.name,url:'/images/All%20pictures/'+encodeURIComponent(category)+'/'+encodeURIComponent(entry.name),sha:String(fs.statSync(fullPath).mtimeMs)};
-    }).sort((a,b)=>a.name.localeCompare(b.name));
+    const entries=await githubDirectory('public/images/All pictures/'+category);
+    const files=entries.filter(entry=>entry.type==='file'&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>({
+      name:entry.name,
+      url:'/images/All%20pictures/'+encodeURIComponent(category)+'/'+encodeURIComponent(entry.name),
+      sha:entry.sha
+    })).sort((a,b)=>a.name.localeCompare(b.name));
     res.set('Cache-Control','no-store'); res.json({files});
-  } catch(e) { console.error('image files:',e.message); res.status(503).json({error:'Could not load menu images.'}); }
+  } catch(e) { console.error('image files:',e.message); res.status(503).json({error:'Could not load menu images from the TEST GitHub branch.'}); }
 });
 app.get('/api/admin/github-connection', async (req,res) => {
   if(!requireOwner(req,res)) return;
@@ -418,21 +443,19 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const encodedPath=relativePath.split('/').map(encodeURIComponent).join('/');
     const apiUrl='https://api.github.com/repos/'+repository+'/contents/'+encodedPath;
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+    const categoryEntries=await githubDirectory('public/images/All pictures');
+    if(!categoryEntries.some(entry=>entry.type==='dir'&&entry.name===category)) return res.status(400).json({error:'Choose a valid menu image category.'});
     const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
     let existingSha=null;
     if(existing.ok) { const current=await existing.json(); existingSha=current.sha; }
     else if(existing.status!==404) { const detail=await existing.text(); throw new Error('GitHub could not check the image file ('+existing.status+'). '+detail.slice(0,180)); }
-    const payload={message:(existingSha?'Replace':'Add')+' cafe menu image: '+name,content:bytes.toString('base64'),branch:targetBranch};
+    const payload={message:(existingSha?'Replace':'Add')+' cafe menu image: '+category+'/'+name,content:bytes.toString('base64'),branch:targetBranch};
     if(existingSha) payload.sha=existingSha;
     const response=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
     const result=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(result.message||('GitHub image upload failed ('+response.status+').'));
-    // Keep the running TEST instance in sync immediately; the GitHub commit remains the durable source for the next deploy.
-    const localFolder=path.join(menuImageRoot,category);
-    fs.mkdirSync(localFolder,{recursive:true});
-    fs.writeFileSync(path.join(localFolder,name),bytes);
     res.set('Cache-Control','no-store');
-    res.json({success:true,replaced:!!existingSha,updatedOnTestInstance:true,commit:result.commit&&result.commit.sha});
+    res.json({success:true,replaced:!!existingSha,sourceOfTruth:'github-test-branch',fileSha:result.content&&result.content.sha,commit:result.commit&&result.commit.sha});
   } catch(e) {
     console.error('image upload:',e.message);
     res.status(502).json({error:e.message||'Could not upload the image to the TEST repository.'});
@@ -444,9 +467,20 @@ function readMenuImageMap(){
   try { const value=JSON.parse(fs.readFileSync(menuImageMapPath,'utf8')); return value&&typeof value==='object'&&!Array.isArray(value)?value:{}; }
   catch { return {}; }
 }
-app.get('/api/menu-image-map',(_req,res)=>{
-  res.set('Cache-Control','no-store, max-age=0, must-revalidate');
-  res.json({mappings:readMenuImageMap()});
+app.get('/api/menu-image-map',async(_req,res)=>{
+  try {
+    const {token,repository,branch}=testGitHubConfig();
+    const response=await fetch(githubContentsUrl(repository,'public/menu-image-map.json',branch),{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+    if(response.status===404) return res.json({mappings:{}});
+    if(!response.ok) throw new Error('GitHub image mapping read failed ('+response.status+').');
+    const file=await response.json();
+    const mappings=JSON.parse(Buffer.from(file.content||'','base64').toString('utf8'));
+    res.set('Cache-Control','no-store, max-age=0, must-revalidate');
+    res.json({mappings:mappings&&typeof mappings==='object'&&!Array.isArray(mappings)?mappings:{}});
+  } catch(e) {
+    console.error('menu image mapping load:',e.message);
+    res.status(503).json({error:'Could not load menu image mappings from the TEST GitHub branch.'});
+  }
 });
 app.put('/api/admin/menu-image-map',async(req,res)=>{
   if(!requireOwner(req,res)) return;
@@ -467,9 +501,10 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
     catch{return res.status(400).json({error:'The selected image path is invalid.'});}
     if(pathParts.length!==2||pathParts.some(part=>!part||part==='.'||part==='..'||part.includes('/')||part.includes('\\\\'))) return res.status(400).json({error:'The selected image path is invalid.'});
     const [imageCategory,imageName]=pathParts;
-    const diskPath=path.resolve(menuImageRoot,imageCategory,imageName);
-    const allowedRoot=path.resolve(menuImageRoot)+path.sep;
-    if(!diskPath.startsWith(allowedRoot)||!fs.existsSync(diskPath)||!fs.statSync(diskPath).isFile()||! /\.(jpe?g|png|webp|gif)$/i.test(diskPath)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
+    if(!/\.(jpe?g|png|webp|gif)$/i.test(imageName)) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
+    const categoryEntries=await githubDirectory('public/images/All pictures');
+    if(!categoryEntries.some(entry=>entry.type==='dir'&&entry.name===imageCategory)) return res.status(400).json({error:'The selected image category is not available in the TEST gallery.'});
+    if(!(await githubImageExists(imageCategory,imageName))) return res.status(400).json({error:'The selected image is not available in the TEST gallery.'});
     const apiUrl='https://api.github.com/repos/'+repository+'/contents/public/menu-image-map.json';
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
     const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
@@ -485,7 +520,6 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
     const write=await fetch(apiUrl,{method:'PUT',headers,body:JSON.stringify(payload)});
     const result=await write.json().catch(()=>({}));
     if(!write.ok)throw new Error(result.message||('GitHub image mapping save failed ('+write.status+').'));
-    fs.writeFileSync(menuImageMapPath,JSON.stringify(mappings,null,2)+'\n','utf8');
     res.set('Cache-Control','no-store');
     res.json({success:true,itemKey,imageUrl,commit:result.commit&&result.commit.sha,mappings});
   }catch(error){
@@ -494,28 +528,50 @@ app.put('/api/admin/menu-image-map',async(req,res)=>{
   }
 });
 
-app.get('/api/menu-images', (_req, res) => {
+let publicMenuImageManifestCache={at:0,images:[]};
+app.get('/api/menu-images', async (_req, res) => {
   try {
-    const imageRoot = path.join(__dirname, 'public', 'images', 'All pictures');
-    const allowed = /\.(jpe?g|png|webp|gif)$/i;
-    const images = [];
-    for (const category of fs.readdirSync(imageRoot, { withFileTypes: true })) {
-      if (!category.isDirectory()) continue;
-      const folder = path.join(imageRoot, category.name);
-      for (const file of fs.readdirSync(folder, { withFileTypes: true })) {
-        if (!file.isFile() || !allowed.test(file.name)) continue;
-        images.push({
-          name: file.name,
-          category: category.name,
-          url: '/images/All%20pictures/' + encodeURIComponent(category.name) + '/' + encodeURIComponent(file.name)
-        });
-      }
+    if(Date.now()-publicMenuImageManifestCache.at<30000) {
+      res.set('Cache-Control','no-store'); return res.json({images:publicMenuImageManifestCache.images});
     }
-    res.set('Cache-Control', 'no-store');
-    res.json({ images });
+    const categories=await githubDirectory('public/images/All pictures');
+    const folders=categories.filter(entry=>entry.type==='dir');
+    const listings=await Promise.all(folders.map(async category=>({category:category.name,files:await githubDirectory('public/images/All pictures/'+category.name)})));
+    const images=[];
+    for(const listing of listings) for(const file of listing.files) {
+      if(file.type!=='file'||!/\.(jpe?g|png|webp|gif)$/i.test(file.name)) continue;
+      images.push({name:file.name,category:listing.category,url:'/images/All%20pictures/'+encodeURIComponent(listing.category)+'/'+encodeURIComponent(file.name),sha:file.sha});
+    }
+    publicMenuImageManifestCache={at:Date.now(),images};
+    res.set('Cache-Control','no-store'); res.json({images});
   } catch (e) {
     console.error('menu image manifest:', e.message);
     res.status(503).json({ error: 'Menu images are temporarily unavailable.' });
+  }
+});
+app.get('/images/All pictures/:category/:name', async (req,res) => {
+  try {
+    const category=safeImageCategory(req.params.category);
+    const name=String(req.params.name||'');
+    if(!category||!name||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!/\.(jpe?g|png|webp|gif)$/i.test(name)) return res.status(400).end();
+    const {token,repository,branch}=testGitHubConfig();
+    const relativePath='public/images/All pictures/'+category+'/'+name;
+    const encodedPath=relativePath.split('/').map(encodeURIComponent).join('/');
+    const upstream=await fetch('https://api.github.com/repos/'+repository+'/contents/'+encodedPath+'?ref='+encodeURIComponent(branch),{
+      headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}
+    });
+    if(!upstream.ok) return res.status(upstream.status===404?404:502).end();
+    const bytes=Buffer.from(await upstream.arrayBuffer());
+    const ext=path.extname(name).toLowerCase();
+    const mime={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif'}[ext];
+    res.set('Content-Type',mime);
+    res.set('Content-Length',String(bytes.length));
+    res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('X-Content-Type-Options','nosniff');
+    res.end(bytes);
+  } catch(e) {
+    console.error('GitHub image delivery:',e.message);
+    if(!res.headersSent) res.status(502).end();
   }
 });
 app.use(express.static(path.join(__dirname, 'public'), {
