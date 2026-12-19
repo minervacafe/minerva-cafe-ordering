@@ -534,7 +534,8 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   const contentBase64=dataUrl.split(',')[1]||'';if(!contentBase64)throw new Error('The selected photo could not be prepared.');
   $('#imageStatus').textContent=(imageUploadMode==='replace'?'Replacing':'Adding photo for')+' '+$('#imageMapItem').selectedOptions[0].text+'…';
   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name:targetName,mime:targetMime,contentBase64,itemKey})});
-  $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified as assigned to existing menu item: '+$('#imageMapItem').selectedOptions[0].text+'. No menu item was created.';
+  if(result.success!==true||result.verified!==true||result.itemKey!==itemKey||!result.imageUrl||!result.fileSha)throw new Error('GitHub did not verify both the replacement image and its assignment to the selected menu item. Refresh the gallery before retrying.');
+  $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified on the TEST GitHub branch for: '+$('#imageMapItem').selectedOptions[0].text+'. No menu item was created.';
   $('#imageFile').value='';$('#newImageName').value='';imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
   await loadImageFiles(targetName);
  }catch(e){$('#imageStatus').textContent=e.message}finally{button.disabled=false}
