@@ -7,29 +7,37 @@
 <title>Payment Received | Minerva Cafe</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:28px 18px;background:#f8f1e8;color:#21150f;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{width:min(620px,100%);padding:26px clamp(18px,4vw,34px);background:#fffaf3;border:1px solid #dfc7a8;border-radius:20px;box-shadow:0 12px 36px #38231912}
-.brand{font-family:Georgia,serif;font-size:clamp(18px,3vw,22px);letter-spacing:.12em;text-transform:uppercase;color:#8a5933;font-weight:700}
-h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,42px);font-weight:600;margin:16px 0 9px}
-.message{font-size:15px;line-height:1.65;color:#66584d;margin:0 auto 20px;max-width:540px}
-.order{font-size:13px;color:#8a5933;font-weight:700;margin:0 0 12px;overflow-wrap:anywhere;padding:12px;background:#f5eadb;border-radius:10px}.method{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 16px;margin-bottom:4px;border-bottom:1px solid #eadbc8;color:#51453c;font-size:14px}.method strong{text-align:right;color:#6c4a31}
-.items{margin:0;text-align:left;border-top:1px solid #eadbc8}
-.item{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 2px;border-bottom:1px solid #eadbc8;color:#51453c;font-size:14px}
+body{margin:0;min-height:100vh;padding:clamp(24px,5vw,56px) 18px;background:#f8f1e8;color:#2b1d15;font-family:Arial,sans-serif}
+main{width:min(720px,100%);margin:0 auto}
+header{text-align:center;padding:8px 0 28px;border-bottom:1px solid #d9c2a4}
+h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,44px);font-weight:600;color:#754b2d;margin:0 0 12px}
+.message{font-size:15px;line-height:1.65;color:#66584d;margin:0 auto;max-width:560px}
+h2{font-family:Georgia,serif;font-size:21px;font-weight:600;color:#754b2d;margin:28px 0 12px}
+.order-details{margin-top:24px;border-top:1px solid #d9c2a4}
+.detail-row{display:flex;justify-content:space-between;gap:18px;padding:15px 4px;border-bottom:1px solid #e5d6c4;font-size:15px}
+.detail-row span{color:#6d5b4d}
+.detail-row strong{text-align:right;color:#35251b;overflow-wrap:anywhere}
+.items{border-top:1px solid #d9c2a4}
+.item{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:15px 4px;border-bottom:1px solid #e5d6c4;font-size:15px}
 .item-name{min-width:0;overflow-wrap:anywhere}
-.item-qty{white-space:nowrap;font-weight:700;color:#6c4a31}
-.total{display:flex;justify-content:space-between;gap:12px;padding:16px 2px 4px;font-size:18px;font-weight:800}
+.item-qty{white-space:nowrap;color:#6c4a31;font-weight:700}
+.total{display:flex;justify-content:space-between;gap:16px;margin-top:8px;padding:18px 4px;border-top:2px solid #b78b5b;font-size:19px;font-weight:700;color:#754b2d}
 .total strong{white-space:nowrap}
-.next{font-size:12px;color:#78695d;margin:20px 0 0}
-@media(max-width:420px){body{align-items:flex-start;padding:18px 12px}main{padding:22px 16px;margin:auto 0}.item{font-size:13px}.total{font-size:16px}}
+.next{text-align:center;font-size:13px;color:#78695d;margin:32px 0 0}
+@media(max-width:480px){body{padding:28px 18px}.detail-row,.item{font-size:14px;padding:13px 2px}.total{font-size:17px}}
 </style>
 </head>
 <body>
 <main>
-<div class="brand">Minerva Cafe</div>
-<h1>Payment received</h1>
+<header>
+<h1>Payment Received</h1>
 <p class="message" id="payment-message">Your payment has been successfully verified. Here are your order details.</p>
-<p class="order" id="order-number"></p>
-<div class="method"><span>Payment type</span><strong id="payment-type">Online</strong></div>
+</header>
+<section class="order-details" aria-label="Order details">
+<div class="detail-row"><span>Order ID</span><strong id="order-number"></strong></div>
+<div class="detail-row"><span>Payment type</span><strong id="payment-type">Online</strong></div>
+</section>
+<h2>Order Details</h2>
 <div class="items" id="payment-items" aria-label="Purchased items"></div>
 <div class="total"><span>Total amount paid</span><strong id="payment-total"></strong></div>
 <p class="next" id="next-step">Taking you to your order confirmation…</p>
@@ -53,7 +61,7 @@ h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,42px);font-weight:600;marg
   next.textContent='Your payment status should be checked with the cafe.';
   return;
  }
- number.textContent='Order number: '+order.orderId;
+ number.textContent=order.orderId;
  const method=String(order.paymentType||order.paymentMethod||'').toLowerCase();
  const details=order.paymentDetails&&typeof order.paymentDetails==='object'?order.paymentDetails:{};
  const methodLabels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
