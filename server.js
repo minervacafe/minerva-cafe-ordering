@@ -707,6 +707,7 @@ app.get(/^\/images\/All%20pictures\/([^/]+)\/([^/]+)$/i, async (req,res) => {
     if(!res.headersSent) res.status(502).end();
   }
 });
+app.get('/order-confirmation.html', (_req,res) => res.sendFile(path.join(__dirname,'public','order-confirmation.html')));
 app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'],
   setHeaders(res, filePath) {
