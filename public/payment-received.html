@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f1e8">
+<title>Payment Received | Minerva Cafe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:32px 22px;background:#f8f1e8;color:#21150f;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{width:min(720px,100%);padding:24px 8px}
+.brand{font-family:Georgia,serif;font-size:clamp(18px,3vw,22px);letter-spacing:.12em;text-transform:uppercase;color:#8a5933;font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(32px,7vw,46px);font-weight:600;margin:22px 0 12px}
+.message{font-size:17px;line-height:1.7;color:#66584d;margin:0 auto;max-width:570px}
+.order{font-size:14px;color:#8a5933;font-weight:700;margin:24px 0 0;overflow-wrap:anywhere}
+.next{font-size:13px;color:#78695d;margin-top:30px}
+@media(max-width:480px){body{padding:22px 18px}main{padding:18px 0}.message{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">Minerva Cafe</div>
+<h1>Payment received</h1>
+<p class="message" id="payment-message">Your payment has been successfully verified. Thank you. We are preparing your order confirmation.</p>
+<p class="order" id="order-number"></p>
+<p class="next" id="next-step">Taking you to your order confirmation…</p>
+</main>
+<script>
+(function(){
+ let order=null;
+ try{order=JSON.parse(sessionStorage.getItem('minervaLastOrderConfirmation')||'null')}catch(e){}
+ const params=new URLSearchParams(window.location.search);
+ const orderId=params.get('order');
+ if(!order||!order.orderId||!orderId||order.orderId!==orderId||order.paymentMethod!=='razorpay'||!String(order.paymentStatus||'').toLowerCase().includes('verified')){
+  document.getElementById('payment-message').textContent='We could not load the verified payment details for this order. Please contact Minerva Cafe before attempting another payment.';
+  document.getElementById('order-number').textContent=orderId?'Order number: '+orderId:'';
+  document.getElementById('next-step').textContent='Your payment status should be checked with the cafe.';
+  return;
+ }
+ document.getElementById('order-number').textContent='Order number: '+order.orderId;
+ window.setTimeout(function(){
+  window.location.replace('/order-confirmation.html?order='+encodeURIComponent(order.orderId));
+ },2500);
+})();
+</script>
+</body>
+</html>
