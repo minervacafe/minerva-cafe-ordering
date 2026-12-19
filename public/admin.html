@@ -411,7 +411,7 @@ async function loadImageFiles(keepSelectedName=''){
    card.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;background:#fff';
    card.dataset.menuItemKey=item.key;
    if(file){
-    const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha)+'&galleryRefresh='+Date.now():'?galleryRefresh='+Date.now());img.alt='Current photo for '+itemName;img.loading='lazy';
+    const img=document.createElement('img');img.src=file.url+(file.sha?'?v='+encodeURIComponent(file.sha):'');img.alt='Current photo for '+itemName;img.loading='lazy';
     img.style.cssText='width:100%;height:130px;object-fit:cover;border-radius:8px;background:#f3eee8';
     card.appendChild(img);
     const filename=addText(card,'div','File: '+file.name);filename.style.cssText='font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:5px';
