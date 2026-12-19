@@ -474,7 +474,7 @@ app.post('/api/admin/images/upload', async (req,res) => {
     if(!mappings||typeof mappings!=='object'||Array.isArray(mappings))mappings={};
     const imageUrl='/images/All%20pictures/'+encodeURIComponent(category)+'/'+encodeURIComponent(name);
     mappings[itemKey]=imageUrl;
-    const mappingPayload={message:'Assign uploaded cafe photo to menu item: '+itemKey,content:Buffer.from(JSON.stringify(mappings,null,2)+'\\n').toString('base64'),branch:targetBranch};
+    const mappingPayload={message:'Assign uploaded cafe photo to menu item: '+itemKey,content:Buffer.from(JSON.stringify(mappings,null,2)+'\n').toString('base64'),branch:targetBranch};
     if(mappingSha)mappingPayload.sha=mappingSha;
     const mappingWrite=await fetch(mappingApiUrl,{method:'PUT',headers,body:JSON.stringify(mappingPayload)});
     const mappingResult=await mappingWrite.json().catch(()=>({}));
