@@ -54,6 +54,7 @@ app.get('/api/health', async (_req, res) => {
 function cleanText(v, max=500) { return typeof v === 'string' ? v.trim().slice(0,max) : ''; }
 function normalizeMenuName(value) { return String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' '); }
 const menuVisibilityStructure = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
+const menuPriceCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-price-catalog.json'),'utf8'));
 function resolveMenuName(name, names={}) {
   const sizeMatch=name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
   const base=sizeMatch?sizeMatch[1]:name, suffix=sizeMatch?sizeMatch[2]:'';
@@ -208,6 +209,15 @@ app.get('/api/menu-visibility/public', async (_req,res) => {
     res.json({...visibility,catalog:menuVisibilityStructure});
   } catch(e) { console.error('public menu visibility:',e.message); res.status(503).json({error:'Menu availability unavailable.'}); }
 });
+app.get('/api/menu-prices/public', async (_req,res) => {
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
+    let prices={};
+    if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    res.set('Cache-Control','no-store, max-age=0, must-revalidate');
+    res.json({prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{}});
+  } catch(e) { console.error('public menu prices:',e.message); res.status(503).json({error:'Menu prices unavailable.'}); }
+});
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
   try {
     const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
@@ -285,6 +295,44 @@ app.get('/api/admin/menu-visibility', async (req,res) => {
     res.set('Cache-Control','no-store');
     res.json({catalog:menuVisibilityCatalog,visibility});
   } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
+});
+app.get('/api/admin/menu-prices', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
+    let prices={};
+    if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    res.set('Cache-Control','no-store');
+    res.json({catalog:menuPriceCatalog.items,prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{}});
+  } catch(e) { console.error('menu prices load:',e.message); res.status(500).json({error:'Could not load menu prices.'}); }
+});
+app.put('/api/admin/menu-prices/:id', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const id=String(req.params.id||'');
+    const item=menuPriceCatalog.items.find(entry=>entry.id===id);
+    if(!item) return res.status(400).json({error:'Unknown menu item price record.'});
+    const input=req.body&&req.body.prices;
+    if(!Array.isArray(input)||input.length!==item.fields.length) return res.status(400).json({error:'Enter a price for every size of this item.'});
+    const values=input.map(value=>{
+      if(value===null||value==='') return null;
+      const n=Number(value);
+      if(!Number.isFinite(n)||n<=0||n>500000) throw new Error('Prices must be greater than zero and no more than ₹500,000.');
+      return Math.round(n*100)/100;
+    });
+    if(values.every(value=>value===null)) return res.status(400).json({error:'At least one size must have a price.'});
+    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
+    let prices={};
+    if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    if(!prices||typeof prices!=='object'||Array.isArray(prices)) prices={};
+    prices[id]=values;
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_prices',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(prices)]);
+    const check=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
+    const verified=check.rowCount?JSON.parse(check.rows[0].setting_value||'{}'):{};
+    if(JSON.stringify(verified[id])!==JSON.stringify(values)) throw new Error('Saved prices could not be verified. Please retry.');
+    res.set('Cache-Control','no-store');
+    res.json({saved:true,id,prices:values});
+  } catch(e) { console.error('menu price save:',e.message); res.status(400).json({error:e.message||'Could not save menu prices.'}); }
 });
 app.put('/api/admin/menu-visibility', async (req,res) => {
   if(!requireOwner(req,res)) return;
