@@ -55,8 +55,13 @@ h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,42px);font-weight:600;marg
  }
  number.textContent='Order number: '+order.orderId;
  const method=String(order.paymentType||order.paymentMethod||'').toLowerCase();
- const methodLabels={upi:'Online – UPI',card:'Online – Card',netbanking:'Online – Net Banking',wallet:'Online – Wallet',emi:'Online – EMI',paylater:'Online – Pay Later',cod:'Cash on Delivery',pickup:'Pay at Pickup',razorpay:'Online'};
- paymentType.textContent=methodLabels[method]|| (method==='online'?'Online':String(order.paymentType||order.paymentMethod||'Online'));
+ const details=order.paymentDetails&&typeof order.paymentDetails==='object'?order.paymentDetails:{};
+ const methodLabels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
+ let methodLabel=methodLabels[method]||(method==='online'?'Online':String(order.paymentType||order.paymentMethod||'Online'));
+ if(method==='wallet'&&details.wallet)methodLabel='Wallet – '+String(details.wallet);
+ if(method==='netbanking'&&details.bank)methodLabel='Net Banking – '+String(details.bank);
+ if(method==='card'&&details.card){const cardParts=[details.card.network,details.card.type].filter(Boolean);if(cardParts.length)methodLabel='Card – '+cardParts.join(' ');}
+ paymentType.textContent=methodLabel;
  const items=Array.isArray(order.items)?order.items:[];
  if(!items.length){
   const row=document.createElement('div');row.className='item';row.textContent='Item details are unavailable.';itemBox.append(row);
