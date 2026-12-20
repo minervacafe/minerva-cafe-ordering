@@ -268,12 +268,25 @@ app.get('/api/orders/:orderId/receipt', async (req,res) => {
     const result=await pool.query('SELECT order_id,status,payment_method,amount_paise,currency,order_type,items,payment_details,created_at,paid_at FROM cafe_orders WHERE order_id=$1',[orderId]);
     if(!result.rowCount) return res.status(404).json({error:'Order was not found.'});
     const order=result.rows[0];
+    let paymentDetails=order.payment_details||{};
+    // Backfill the payment instrument for older paid orders created before receipt recovery was added.
+    if(order.status==='paid'&&order.payment_method==='razorpay'&&!paymentDetails.method&&order.razorpay_payment_id){
+      try {
+        const payment=await getRazorpay().payments.fetch(order.razorpay_payment_id);
+        if(payment.status==='captured'&&payment.currency==='INR'&&Number(payment.amount)===Number(order.amount_paise)){
+          paymentDetails={method:payment.method||null,wallet:payment.wallet||null,bank:payment.bank||null,card:payment.card?{type:payment.card.type||null,network:payment.card.network||null}:null};
+          await pool.query('UPDATE cafe_orders SET payment_details=$1 WHERE order_id=$2',[JSON.stringify(paymentDetails),order.order_id]);
+        }
+      } catch(paymentLookupError) {
+        console.error('receipt payment instrument lookup:',paymentLookupError.message);
+      }
+    }
     res.set('Cache-Control','no-store');
     return res.json({
       orderId:order.order_id,
       status:order.status,
       paymentMethod:order.payment_method,
-      paymentDetails:order.payment_details||{},
+      paymentDetails,
       orderType:order.order_type,
       items:Array.isArray(order.items)?order.items:[],
       total:Number(order.amount_paise)/100,
