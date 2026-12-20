@@ -41,7 +41,6 @@ const sessionMiddleware=session({
   secret:sessionSecret,resave:false,saveUninitialized:false,
   cookie:{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',maxAge:30*24*60*60*1000}
 });
-router.use(sessionMiddleware);
 router.use(async(req,res,next)=>{
   if(!req.session.customer)return next();
   try{
@@ -102,13 +101,19 @@ router.post('/reset-password',async(req,res)=>{
     const token=clean(req.body?.token,200),password=String(req.body?.password||'');
     if(!/^[a-f0-9]{64}$/.test(token))return res.status(400).json({error:'This password reset link is invalid or expired.'});
     if(password.length<12||password.length>200)return res.status(400).json({error:'Your password must be at least 12 characters.'});
-    const hash=tokenHash(token),passwordHash=await bcrypt.hash(password,12);
-    const result=await pool.query(\`UPDATE customer_accounts c SET password_hash=$1,updated_at=NOW()
-      FROM customer_password_resets r WHERE r.customer_id=c.id AND r.token_hash=$2 AND r.used_at IS NULL AND r.expires_at>NOW() AND c.active=TRUE
-      RETURNING c.id\`,[passwordHash,hash]);
-    if(!result.rowCount)return res.status(400).json({error:'This password reset link is invalid or expired.'});
-    await pool.query('UPDATE customer_password_resets SET used_at=NOW() WHERE token_hash=$1',[hash]);
-    await pool.query("DELETE FROM customer_sessions WHERE sess->'customer'->>'id'=$1",[String(result.rows[0].id)]).catch(()=>{});
+    const hash=tokenHash(token),passwordHash=await bcrypt.hash(password,12),client=await pool.connect();
+    let customerId;
+    try{
+      await client.query('BEGIN');
+      const found=await client.query('SELECT customer_id FROM customer_password_resets WHERE token_hash=$1 AND used_at IS NULL AND expires_at>NOW() FOR UPDATE',[hash]);
+      if(!found.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'This password reset link is invalid or expired.'});}
+      customerId=found.rows[0].customer_id;
+      const updated=await client.query('UPDATE customer_accounts SET password_hash=$1,updated_at=NOW() WHERE id=$2 AND active=TRUE RETURNING id',[passwordHash,customerId]);
+      if(!updated.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'This password reset link is invalid or expired.'});}
+      await client.query('UPDATE customer_password_resets SET used_at=NOW() WHERE customer_id=$1 AND used_at IS NULL',[customerId]);
+      await client.query("DELETE FROM customer_sessions WHERE sess->'customer'->>'id'=$1",[String(customerId)]);
+      await client.query('COMMIT');
+    }catch(error){await client.query('ROLLBACK').catch(()=>{});throw error;}finally{client.release();}
     res.json({ok:true,message:'Password updated. You can now sign in.'});
   }catch(e){console.error('customer password reset:',e.message);res.status(500).json({error:'Could not reset your password.'})}
 });
