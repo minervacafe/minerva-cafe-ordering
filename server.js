@@ -74,6 +74,7 @@ async function initDb() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await pool.query("ALTER TABLE admin_menu_items ADD COLUMN IF NOT EXISTS size_options JSONB NOT NULL DEFAULT '[]'::jsonb");
   await pool.query("CREATE INDEX IF NOT EXISTS admin_menu_items_active_idx ON admin_menu_items(category_slug) WHERE deleted_at IS NULL");
 }
 let dbInitError = null;
@@ -104,14 +105,23 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}) {
     if (!priceKey) throw new Error('The menu has been updated. Refresh the page before placing your order.');
     if (priceKey.startsWith('new:')) {
       const id=priceKey.slice(4);
-      const found=await pool.query("SELECT id,category_slug,name,price,is_available,deleted_at FROM admin_menu_items WHERE id=$1",[id]);
+      const found=await pool.query("SELECT id,category_slug,name,price,size_options,is_available,deleted_at FROM admin_menu_items WHERE id=$1",[id]);
       const record=found.rows[0];
       if(!record||record.deleted_at||!record.is_available) throw new Error('“'+name+'” is currently unavailable. Please refresh the menu.');
       if(savedVisibility.categories&&savedVisibility.categories[record.category_slug]===false) throw new Error('“'+name+'” is currently unavailable. Please refresh the menu.');
-      if(normalizeMenuName(name)!==normalizeMenuName(record.name)) throw new Error('A cart item no longer matches the menu. Refresh and try again.');
-      const price=Number(record.price);
+      const options=Array.isArray(record.size_options)?record.size_options:[];
+      let price=Number(record.price),storedName=record.name,priceField='Price';
+      if(options.length){
+        const prefix=record.name+' (', suffix=')';
+        if(!name.startsWith(prefix)||!name.endsWith(suffix)) throw new Error('Choose a size for “'+record.name+'” before adding it to the cart.');
+        const selectedLabel=name.slice(prefix.length,-suffix.length);
+        const selected=options.find(option=>normalizeMenuName(option.label)===normalizeMenuName(selectedLabel));
+        if(!selected) throw new Error('The selected size for “'+record.name+'” is invalid.');
+        price=Number(selected.price);storedName=record.name+' ('+selected.label+')';priceField=selected.label;
+        if(normalizeMenuName(name)!==normalizeMenuName(storedName)) throw new Error('A cart item no longer matches the menu. Refresh and try again.');
+      }else if(normalizeMenuName(name)!==normalizeMenuName(record.name)) throw new Error('A cart item no longer matches the menu. Refresh and try again.');
       if(!Number.isFinite(price)||Math.round(price*100)!==Math.round(clientPrice*100)) throw new Error('The price for “'+name+'” has changed. Refresh the menu and try again.');
-      return {name:record.name,price,quantity:qty,priceKey,priceField:'Price',lineTotal:Math.round(price*100)*qty};
+      return {name:storedName,price,quantity:qty,priceKey,priceField,lineTotal:Math.round(price*100)*qty};
     }
     if (priceKey) {
       const record=menuPriceCatalog.items.find(entry=>entry.id===priceKey);
@@ -390,7 +400,7 @@ const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'me
 app.get('/api/admin/menu-items', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,image_url,is_available,created_at FROM admin_menu_items WHERE deleted_at IS NULL ORDER BY category_slug,name");
+    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,size_options,image_url,is_available,created_at FROM admin_menu_items WHERE deleted_at IS NULL ORDER BY category_slug,name");
     res.set('Cache-Control','no-store'); res.json({items:result.rows});
   } catch(e) { console.error('admin menu items:',e.message); res.status(500).json({error:'Could not load added menu items.'}); }
 });
@@ -399,15 +409,19 @@ app.post('/api/admin/menu-items', async (req,res) => {
   try {
     const body=req.body||{}, category=menuVisibilityCatalog.categories.find(x=>x.slug===String(body.categorySlug||''));
     const name=cleanText(body.name,180), description=cleanText(body.description,500);
-    const price=Number(body.price), imageUrl=cleanText(body.imageUrl,1000)||null;
+    const sizes=Array.isArray(body.sizes)?body.sizes:[];
     if(!category) return res.status(400).json({error:'Choose an existing menu category.'});
     if(name.length<2) return res.status(400).json({error:'Enter a valid menu item name.'});
-    if(!Number.isFinite(price)||price<=0||price>500000) return res.status(400).json({error:'Enter a price greater than zero and no more than ₹500,000.'});
+    if(sizes.length<1||sizes.length>12) return res.status(400).json({error:'Add between 1 and 12 size and price entries.'});
+    const cleanSizes=sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
+    const labels=cleanSizes.map(size=>normalizeMenuName(size.label));
+    if(cleanSizes.some(size=>size.label.length<1||!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels).size!==labels.length)
+      return res.status(400).json({error:'Each size needs a unique name and a price greater than zero and no more than ₹500,000.'});
     const existing=await pool.query("SELECT name FROM admin_menu_items WHERE category_slug=$1 AND deleted_at IS NULL",[category.slug]);
     const duplicate=existing.rows.some(row=>normalizeMenuName(row.name)===normalizeMenuName(name));
     const staticDuplicate=category.items.some(x=>normalizeMenuName(x.name)===normalizeMenuName(name));
     if(duplicate||staticDuplicate) return res.status(409).json({error:'An item with this name already exists in the selected category.'});
-    const inserted=await pool.query("INSERT INTO admin_menu_items(category_slug,name,description,price,image_url,is_available) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,category_slug,name,description,price::float AS price,image_url,is_available",[category.slug,name,description,price,imageUrl,body.isAvailable!==false]);
+    const inserted=await pool.query("INSERT INTO admin_menu_items(category_slug,name,description,price,size_options,image_url,is_available) VALUES($1,$2,$3,$4,$5::jsonb,NULL,$6) RETURNING id,category_slug,name,description,price::float AS price,size_options,image_url,is_available",[category.slug,name,description,cleanSizes[0].price,JSON.stringify(cleanSizes),body.isAvailable!==false]);
     res.status(201).json({saved:true,item:inserted.rows[0]});
   } catch(e) { console.error('admin menu item create:',e.message); res.status(400).json({error:e.message||'Could not add menu item.'}); }
 });
@@ -415,10 +429,19 @@ app.put('/api/admin/menu-items/:id', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
     const id=cleanText(req.params.id,80),body=req.body||{};
-    const price=Number(body.price);
-    if(!Number.isFinite(price)||price<=0||price>500000) return res.status(400).json({error:'Enter a valid price greater than zero and no more than ₹500,000.'});
     if(typeof body.isAvailable!=='boolean') return res.status(400).json({error:'Choose whether this item is available.'});
-    const result=await pool.query("UPDATE admin_menu_items SET price=$2,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,is_available",[id,price,body.isAvailable]);
+    let result;
+    if(Array.isArray(body.sizes)){
+      const sizes=body.sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
+      const labels=sizes.map(size=>normalizeMenuName(size.label));
+      if(sizes.length<1||sizes.length>12||sizes.some(size=>!size.label||!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels).size!==labels.length)
+        return res.status(400).json({error:'Each size needs a unique name and a valid price.'});
+      result=await pool.query("UPDATE admin_menu_items SET price=$2,size_options=$3::jsonb,is_available=$4,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,size_options,is_available",[id,sizes[0].price,JSON.stringify(sizes),body.isAvailable]);
+    }else{
+      const price=Number(body.price);
+      if(!Number.isFinite(price)||price<=0||price>500000) return res.status(400).json({error:'Enter a valid price greater than zero and no more than ₹500,000.'});
+      result=await pool.query("UPDATE admin_menu_items SET price=$2,size_options='[]'::jsonb,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,size_options,is_available",[id,price,body.isAvailable]);
+    }
     if(!result.rowCount) return res.status(404).json({error:'Menu item was not found or is deleted.'});
     res.json({saved:true,item:result.rows[0]});
   } catch(e) { console.error('admin menu item update:',e.message); res.status(400).json({error:'Could not update this menu item.'}); }
@@ -434,7 +457,7 @@ app.delete('/api/admin/menu-items/:id', async (req,res) => {
 });
 app.get('/api/menu-items/public', async (_req,res) => {
   try {
-    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,image_url FROM admin_menu_items WHERE deleted_at IS NULL AND is_available=TRUE ORDER BY created_at,id");
+    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,size_options,image_url FROM admin_menu_items WHERE deleted_at IS NULL AND is_available=TRUE ORDER BY created_at,id");
     const visibilityRow=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
     let visibility={}; if(visibilityRow.rowCount){try{visibility=JSON.parse(visibilityRow.rows[0].setting_value)||{}}catch{}}
     const categories=visibility.categories&&typeof visibility.categories==='object'?visibility.categories:{};
