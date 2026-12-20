@@ -1,0 +1,26 @@
+name: Minerva Chromium browser tests
+
+on:
+  push:
+    branches:
+      - admin-dashboard-phase-1
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  confirmation-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test runner
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run confirmation page browser tests
+        run: node tests/browser-confirmation.js
