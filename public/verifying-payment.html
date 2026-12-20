@@ -35,7 +35,25 @@
  let pending;
  try{pending=JSON.parse(sessionStorage.getItem('minervaPendingPaymentVerification')||'null');}
  catch(e){failed('The saved payment verification details could not be read.');return;}
- if(!pending||pending.orderId!==orderId||!pending.payment){failed('The payment verification details are unavailable in this browser session.');return;}
+ if(!pending||pending.orderId!==orderId||!pending.payment){
+  // Recover safely if the browser lost its pending callback after Razorpay returned.
+  // Only a server-confirmed paid receipt may proceed to the confirmation page.
+  try{
+   const receiptResponse=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/receipt',{credentials:'same-origin',cache:'no-store'});
+   const receipt=await receiptResponse.json().catch(()=>({}));
+   if(receiptResponse.ok&&receipt.status==='paid'){
+    el('spinner').hidden=true;
+    el('heading').textContent='Payment verified';
+    el('message').className='';
+    el('message').textContent='Your payment was already verified. Opening your order confirmation…';
+    document.querySelector('main').setAttribute('aria-busy','false');
+    window.location.replace('/order-confirmation.html?order='+encodeURIComponent(orderId));
+    return;
+   }
+  }catch(recoveryError){}
+  failed('The payment verification details are unavailable in this browser session.');
+  return;
+ }
  try{
   const response=await fetch('/api/payment/verify',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,...pending.payment})});
   const result=await response.json().catch(()=>({}));
