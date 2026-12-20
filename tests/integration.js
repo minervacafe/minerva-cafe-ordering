@@ -209,6 +209,29 @@ async function run() {
   assert.equal(ownerOrder.customer.phone, '9876543210', 'owner should see full phone number');
   assert.equal(ownerOrder.customer.email, 'private.customer@example.test', 'owner should see full email');
   assert.equal(ownerOrder.deliveryAddress, '12 Test Street, Warangal', 'owner should see full delivery address');
+  assert.equal(ownerOrder.paymentStatus, 'due_on_delivery', 'COD orders should show payment due on delivery');
+
+  // Failed/cancelled payment states must take precedence over COD/pickup due labels.
+  const { Client } = require('pg');
+  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  try {
+    await db.query("UPDATE cafe_orders SET status='payment_failed' WHERE order_id=$1", [createdOrderId]);
+    response = await request('/api/admin/orders', {}, ownerCookie);
+    assert.equal(response.status, 200);
+    body = await json(response);
+    assert.equal(body.orders.find(order => order.orderId === createdOrderId).paymentStatus, 'failed',
+      'failed COD payment must not be displayed as due on delivery');
+
+    await db.query("UPDATE cafe_orders SET status='cancelled' WHERE order_id=$1", [createdOrderId]);
+    response = await request('/api/admin/orders', {}, ownerCookie);
+    assert.equal(response.status, 200);
+    body = await json(response);
+    assert.equal(body.orders.find(order => order.orderId === createdOrderId).paymentStatus, 'cancelled',
+      'cancelled COD payment must not be displayed as due on delivery');
+  } finally {
+    await db.end();
+  }
 
   response = await request('/api/admin/orders/' + createdOrderId + '/status', {
     method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'out_for_delivery' })
