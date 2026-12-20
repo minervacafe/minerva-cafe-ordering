@@ -722,7 +722,12 @@ app.post('/api/admin/images/upload', async (req,res) => {
   if(!token) return res.status(503).json({error:'Image uploads need a GitHub token. Add GITHUB_TOKEN to the TEST website environment settings.'});
   if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'Image uploads are restricted to the Minerva Cafe test repository.'});
   try {
-    const category=await resolveImageCategory(req.body&&req.body.category);
+    const requestedCategory=String(req.body&&req.body.category||'');
+    const selectedMenuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===requestedCategory)||null;
+    // The add-item form sends the stable category slug, while GitHub image
+    // folders are named with the human-readable category label. Accept either
+    // and resolve to the canonical folder name returned by GitHub.
+    const category=await resolveImageCategory(requestedCategory) || (selectedMenuCategory ? await resolveImageCategory(selectedMenuCategory.label) : null);
     const name=String(req.body&&req.body.name||'');
     const mime=String(req.body&&req.body.mime||'');
     const contentBase64=String(req.body&&req.body.contentBase64||'');
@@ -737,7 +742,7 @@ app.post('/api/admin/images/upload', async (req,res) => {
     if(!menuCategory) return res.status(400).json({error:'Choose a valid menu item before uploading a photo.'});
     const allowedExtensions=imageMimeExtensions[mime];
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
-    if(normalizeImageCategoryName(menuCategory.slug)!==normalizeImageCategoryName(category)) return res.status(400).json({error:'The selected menu item does not belong to the chosen image category. Choose an item from the selected category.'});
+    if(![menuCategory.slug,menuCategory.label].some(value=>normalizeImageCategoryName(value)===normalizeImageCategoryName(category))) return res.status(400).json({error:'The selected menu item does not belong to the chosen image category. Choose an item from the selected category.'});
     if(!name||name.length>180||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!allowedExtensions||!allowedExtensions.includes(path.extname(name).toLowerCase())) return res.status(400).json({error:'Invalid image filename or format.'});
     if(!/^[A-Za-z0-9+/]+={0,2}$/.test(contentBase64)) return res.status(400).json({error:'The uploaded image data is invalid.'});
     const bytes=Buffer.from(contentBase64,'base64');
