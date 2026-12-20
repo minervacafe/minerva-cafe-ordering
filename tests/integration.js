@@ -295,6 +295,99 @@ async function run() {
   response = await request('/api/admin/menu-prices', {}, staffCookie);
   assert.equal(response.status, 403, 'staff must not access owner-only menu price editing');
 
+  // Owner-managed menu items: creation, pricing, availability, soft deletion and checkout validation.
+  const addedMenuItemName = 'Integration Added Item ' + Date.now();
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', price: 123.45, isAvailable: true })
+  }, staffCookie);
+  assert.equal(response.status, 403, 'staff must not create menu items');
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', price: 123.45, isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 201, 'owner should create a menu item');
+  body = await json(response);
+  const addedMenuItem = body.item;
+  assert.ok(addedMenuItem.id);
+  assert.equal(addedMenuItem.name, addedMenuItemName);
+  assert.equal(addedMenuItem.price, 123.45);
+  response = await request('/api/admin/menu-items', {}, staffCookie);
+  assert.equal(response.status, 403, 'staff must not list owner-managed menu items');
+  response = await request('/api/admin/menu-items', {}, ownerCookie);
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.ok(body.items.some(item => item.id === addedMenuItem.id), 'owner menu list should include the new item');
+  response = await request('/api/menu-items/public');
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.ok(body.items.some(item => item.id === addedMenuItem.id), 'available added items should appear on the public menu');
+
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName.toUpperCase(), price: 99, isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 409, 'normalized duplicate menu item names must be rejected');
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Invalid Price Item', price: 0, isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'zero-priced menu items must be rejected');
+  response = await request('/api/admin/menu-items/not-a-real-id', {
+    method: 'PUT', body: JSON.stringify({ price: 150, isAvailable: true })
+  }, staffCookie);
+  assert.equal(response.status, 403, 'staff must not edit added menu items');
+
+  response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
+    method: 'PUT', body: JSON.stringify({ price: 145.67, isAvailable: false })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should update price and availability');
+  response = await request('/api/menu-items/public');
+  body = await json(response);
+  assert.ok(!body.items.some(item => item.id === addedMenuItem.id), 'unavailable added items must be hidden from the public menu');
+  response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
+    method: 'PUT', body: JSON.stringify({ price: 145.67, isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should reactivate an added menu item');
+  response = await request('/api/menu-items/public');
+  body = await json(response);
+  assert.equal(body.items.find(item => item.id === addedMenuItem.id).price, 145.67, 'public menu should show the owner-saved price');
+
+  const addedItemCheckout = {
+    customer: { name: 'Added Menu Test', phone: '9876543210' },
+    orderType: 'pickup', paymentMethod: 'pickup',
+    items: [{ name: addedMenuItemName, price: 145.67, quantity: 1, priceKey: 'new:' + addedMenuItem.id }]
+  };
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(addedItemCheckout) });
+  assert.equal(response.status, 200, 'checkout should accept a currently available owner-managed item at its saved price');
+  const addedItemOrderId = (await json(response)).orderId;
+  response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
+    method: 'PUT', body: JSON.stringify({ price: 146.67, isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 200);
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(addedItemCheckout) });
+  assert.equal(response.status, 400, 'checkout must reject a stale client price for an owner-managed item');
+  response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
+    method: 'DELETE'
+  }, staffCookie);
+  assert.equal(response.status, 403, 'staff must not delete menu items');
+  response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
+    method: 'DELETE'
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should soft-delete a menu item');
+  body = await json(response);
+  assert.equal(body.deleted, true);
+  response = await request('/api/menu-items/public');
+  body = await json(response);
+  assert.ok(!body.items.some(item => item.id === addedMenuItem.id), 'soft-deleted items must never appear on the public menu');
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(addedItemCheckout) });
+  assert.equal(response.status, 400, 'checkout must reject a soft-deleted menu item');
+  response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
+    method: 'DELETE'
+  }, ownerCookie);
+  assert.equal(response.status, 404, 'soft deletion must not be applied twice');
+  assert.ok(addedItemOrderId, 'the valid checkout order should be created before the menu item is deleted');
+
   const deliveryOrder = {
     customer: { name: 'Private Customer', phone: '9876543210', email: 'private.customer@example.test' },
     orderType: 'delivery',
