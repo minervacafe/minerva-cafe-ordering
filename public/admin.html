@@ -680,10 +680,18 @@ async function loadAddedMenuItems(){
   status.textContent='Loaded '+items.length+' added menu item'+(items.length===1?'':'s')+'.';
  }catch(e){status.textContent=e.message}
 }
+function normalizeAddedItemName(value){return String(value||'').normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ')}
 $('#addMenuItemForm').addEventListener('submit',async e=>{
- e.preventDefault();const button=$('#addMenuItemButton');button.disabled=true;$('#addedMenuItemsStatus').textContent='Saving menu item…';
+ e.preventDefault();const button=$('#addMenuItemButton');button.disabled=true;$('#addedMenuItemsStatus').textContent='Checking for an existing item…';
  try{
-  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug:$('#addMenuCategory').value,name:$('#addMenuName').value.trim(),description:$('#addMenuDescription').value.trim(),price:Number($('#addMenuPrice').value),imageUrl:$('#addMenuImageUrl').value.trim(),isAvailable:$('#addMenuAvailable').checked})});
+  const categorySlug=$('#addMenuCategory').value,name=$('#addMenuName').value.trim(),normalizedName=normalizeAddedItemName(name);
+  const [catalogData,addedData]=await Promise.all([api('/api/admin/menu-visibility'),api('/api/admin/menu-items')]);
+  const category=(catalogData.catalog?.categories||[]).find(item=>item.slug===categorySlug);
+  const inOriginalMenu=(category?.items||[]).some(item=>normalizeAddedItemName(item.name)===normalizedName);
+  const inAddedMenu=(addedData.items||[]).some(item=>item.category_slug===categorySlug&&normalizeAddedItemName(item.name)===normalizedName);
+  if(inOriginalMenu||inAddedMenu){$('#addedMenuItemsStatus').textContent='This item already exists in the selected category. Please edit the existing menu item instead of adding a duplicate.';return;}
+  $('#addedMenuItemsStatus').textContent='Saving menu item…';
+  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),price:Number($('#addMenuPrice').value),imageUrl:$('#addMenuImageUrl').value.trim(),isAvailable:$('#addMenuAvailable').checked})});
   if(!result.saved||!result.item?.id)throw new Error('The server did not confirm the new menu item.');
   $('#addMenuItemForm').reset();$('#addMenuAvailable').checked=true;$('#addedMenuItemsStatus').textContent='Menu item added. Refresh the customer menu to see it.';await loadAddedMenuItems();
  }catch(e){$('#addedMenuItemsStatus').textContent=e.message}finally{button.disabled=false}
