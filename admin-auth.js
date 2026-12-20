@@ -39,6 +39,15 @@ const ready = (async () => {
     );
   }
   await pool.query("CREATE INDEX IF NOT EXISTS admin_users_active_role_idx ON admin_users(active,role)");
+  await pool.query(\`CREATE TABLE IF NOT EXISTS admin_password_resets (
+    id BIGSERIAL PRIMARY KEY,
+    admin_id BIGINT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )\`);
+  await pool.query('CREATE INDEX IF NOT EXISTS admin_password_resets_admin_idx ON admin_password_resets(admin_id,created_at DESC)');
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admin_attendance (
       id BIGSERIAL PRIMARY KEY,
@@ -144,6 +153,48 @@ router.post('/login', async (req, res) => {
       });
     });
   } catch (e) { console.error('admin login:', e.message); res.status(500).json({ error: 'Sign-in failed. Please try again.' }); }
+});
+function resetTokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
+async function sendAdminReset(email, url) {
+  const key=process.env.RESEND_API_KEY||'', from=process.env.PASSWORD_RESET_FROM||'';
+  if(!key||!from) throw new Error('Password recovery email is not configured.');
+  const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from,to:[email],subject:'Reset your Minerva Cafe admin password',html:'<p>We received a request to reset your Minerva Cafe administrator password.</p><p><a href="'+url+'">Reset your password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, ignore this email.</p>'})});
+  if(!response.ok) throw new Error('Reset email delivery failed with status '+response.status);
+}
+router.post('/forgot-password',async(req,res)=>{
+  const email=String(req.body?.email||'').trim().toLowerCase();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({error:'Enter a valid email address.'});
+  try {
+    const result=await pool.query('SELECT id,email FROM admin_users WHERE email=$1 AND active=TRUE',[email]);
+    if(result.rowCount) {
+      const token=crypto.randomBytes(32).toString('hex'),hash=resetTokenHash(token);
+      await pool.query('UPDATE admin_password_resets SET used_at=NOW() WHERE admin_id=$1 AND used_at IS NULL',[result.rows[0].id]);
+      await pool.query("INSERT INTO admin_password_resets(admin_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '30 minutes')",[result.rows[0].id,hash]);
+      const base=(process.env.APP_BASE_URL||'https://minerva-cafe-test.onrender.com').replace(/\\/+$/,'');
+      await sendAdminReset(email,base+'/admin-reset.html?token='+encodeURIComponent(token));
+    }
+    res.json({message:'If an active account exists for that email and recovery is enabled, reset instructions will be sent.'});
+  } catch(e) { console.error('admin password reset request:',e.message); res.status(503).json({error:'Password recovery email is not configured or could not be sent. Please contact the cafe owner.'}); }
+});
+router.post('/reset-password',async(req,res)=>{
+  try {
+    const token=String(req.body?.token||''),password=String(req.body?.password||'');
+    if(!/^[a-f0-9]{64}$/.test(token)) return res.status(400).json({error:'This password reset link is invalid or expired.'});
+    if(password.length<14||password.length>200) return res.status(400).json({error:'Admin passwords must be at least 14 characters.'});
+    const hash=resetTokenHash(token),passwordHash=await bcrypt.hash(password,12);
+    const client=await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const found=await client.query("SELECT id,admin_id FROM admin_password_resets WHERE token_hash=$1 AND used_at IS NULL AND expires_at>NOW() FOR UPDATE",[hash]);
+      if(!found.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'This password reset link is invalid or expired.'});}
+      const updated=await client.query('UPDATE admin_users SET password_hash=$1,updated_at=NOW() WHERE id=$2 AND active=TRUE RETURNING id',[passwordHash,found.rows[0].admin_id]);
+      if(!updated.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'This password reset link is invalid or expired.'});}
+      await client.query('UPDATE admin_password_resets SET used_at=NOW() WHERE admin_id=$1 AND used_at IS NULL',[found.rows[0].admin_id]);
+      await client.query('COMMIT');
+      await pool.query('DELETE FROM admin_sessions').catch(()=>{});
+      res.json({ok:true,message:'Password updated. Please sign in again.'});
+    } catch(e) { await client.query('ROLLBACK').catch(()=>{}); throw e; } finally { client.release(); }
+  } catch(e) { console.error('admin password reset:',e.message); res.status(500).json({error:'Could not reset your password.'}); }
 });
 router.get('/me', (req, res) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Not signed in.' });
