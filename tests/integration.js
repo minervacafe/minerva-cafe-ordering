@@ -193,7 +193,11 @@ async function run() {
 
   response = await request('/api/admin/orders', {}, staffCookie);
   assert.equal(response.status, 200);
-  body = await json(response);
+  response = await request('/api/admin/orders/' + createdOrderId + '/status', {
+    method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'heading_to_restaurant' })
+  }, staffCookie);
+  assert.equal(response.status, 403, 'staff order access must remain view-only');
+  body = await json(await request('/api/admin/orders', {}, staffCookie));
   assert.equal(body.role, 'staff');
   const staffOrder = body.orders.find(order => order.orderId === createdOrderId);
   assert.ok(staffOrder, 'staff should see the new order');
