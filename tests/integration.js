@@ -226,6 +226,10 @@ async function run() {
     body = await json(response);
     assert.equal(body.orders.find(order => order.orderId === createdOrderId).paymentStatus, 'failed',
       'failed COD payment must not be displayed as due on delivery');
+    response = await request('/api/orders/' + createdOrderId + '/receipt');
+    assert.equal(response.status, 200);
+    body = await json(response);
+    assert.equal(body.paymentStatus, 'Payment failed', 'failed COD receipt must show payment failure, not payment due');
 
     await db.query("UPDATE cafe_orders SET status='cancelled' WHERE order_id=$1", [createdOrderId]);
     response = await request('/api/admin/orders', {}, ownerCookie);
@@ -233,6 +237,10 @@ async function run() {
     body = await json(response);
     assert.equal(body.orders.find(order => order.orderId === createdOrderId).paymentStatus, 'cancelled',
       'cancelled COD payment must not be displayed as due on delivery');
+    response = await request('/api/orders/' + createdOrderId + '/receipt');
+    assert.equal(response.status, 200);
+    body = await json(response);
+    assert.equal(body.paymentStatus, 'Payment cancelled', 'cancelled COD receipt must show cancellation, not payment due');
   } finally {
     await db.end();
   }
