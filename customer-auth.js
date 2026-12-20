@@ -122,7 +122,7 @@ router.get('/orders',async(req,res)=>{
   try{
     const r=await pool.query(\`SELECT order_id AS id,created_at,order_type,status AS order_status,amount_paise,items,
       CASE WHEN status='paid' THEN 'paid' WHEN payment_method='pickup' THEN 'pay_at_pickup' WHEN payment_method='cod' THEN 'pay_on_delivery' ELSE 'pending' END AS payment_status
-      FROM cafe_orders WHERE lower(COALESCE(customer->>'email',''))=$1 ORDER BY created_at DESC LIMIT 50\`,[req.session.customer.email.toLowerCase()]);
+      FROM cafe_orders WHERE customer_account_id=$1 ORDER BY created_at DESC LIMIT 50\`,[req.session.customer.id]);
     res.json(r.rows);
   }catch(e){console.error('customer orders:',e.message);res.status(503).json({error:'Could not load your bills.'})}
 });
