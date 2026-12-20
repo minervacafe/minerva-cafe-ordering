@@ -13,7 +13,7 @@ const sessionSecret = process.env.SESSION_SECRET || '';
 const ready = (async () => {
   if (!pool) throw new Error('DATABASE_URL is required for customer accounts.');
   if (sessionSecret.length < 32) throw new Error('SESSION_SECRET must contain at least 32 characters.');
-  await pool.query(\`CREATE TABLE IF NOT EXISTS customer_accounts (
+  await pool.query(`CREATE TABLE IF NOT EXISTS customer_accounts (
     id BIGSERIAL PRIMARY KEY,
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
@@ -22,16 +22,16 @@ const ready = (async () => {
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )\`);
+  )`);
   await pool.query('CREATE INDEX IF NOT EXISTS customer_accounts_active_idx ON customer_accounts(active)');
-  await pool.query(\`CREATE TABLE IF NOT EXISTS customer_password_resets (
+  await pool.query(`CREATE TABLE IF NOT EXISTS customer_password_resets (
     id BIGSERIAL PRIMARY KEY,
     customer_id BIGINT NOT NULL REFERENCES customer_accounts(id) ON DELETE CASCADE,
     token_hash TEXT NOT NULL UNIQUE,
     expires_at TIMESTAMPTZ NOT NULL,
     used_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  )\`);
+  )`);
   await pool.query('CREATE INDEX IF NOT EXISTS customer_password_resets_customer_idx ON customer_password_resets(customer_id,created_at DESC)');
 })();
 router.use(async (_req,res,next)=>{try{await ready;next()}catch(e){console.error('customer account initialization:',e.message);res.status(503).json({error:'Customer accounts are temporarily unavailable.'})}});
@@ -90,7 +90,7 @@ router.post('/forgot-password',async(req,res)=>{
     if(r.rowCount){
       const token=crypto.randomBytes(32).toString('hex'),hash=tokenHash(token);
       await pool.query('UPDATE customer_password_resets SET used_at=NOW() WHERE customer_id=$1 AND used_at IS NULL',[r.rows[0].id]);
-      await pool.query('INSERT INTO customer_password_resets(customer_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL \\'30 minutes\\')',[r.rows[0].id,hash]);
+      await pool.query("INSERT INTO customer_password_resets(customer_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '30 minutes')",[r.rows[0].id,hash]);
       await sendReset(email,baseUrl()+'/customer-reset.html?token='+encodeURIComponent(token));
     }
     res.json({message:'If an account exists for that email and recovery is enabled, reset instructions will be sent.'});
@@ -120,9 +120,9 @@ router.post('/reset-password',async(req,res)=>{
 router.get('/orders',async(req,res)=>{
   if(!req.session.customer)return res.status(401).json({error:'Please sign in to view your bills.'});
   try{
-    const r=await pool.query(\`SELECT order_id AS id,created_at,order_type,status AS order_status,amount_paise,items,
+    const r=await pool.query(`SELECT order_id AS id,created_at,order_type,status AS order_status,amount_paise,items,
       CASE WHEN status='paid' THEN 'paid' WHEN payment_method='pickup' THEN 'pay_at_pickup' WHEN payment_method='cod' THEN 'pay_on_delivery' ELSE 'pending' END AS payment_status
-      FROM cafe_orders WHERE customer_account_id=$1 ORDER BY created_at DESC LIMIT 50\`,[req.session.customer.id]);
+      FROM cafe_orders WHERE customer_account_id=$1 ORDER BY created_at DESC LIMIT 50`,[req.session.customer.id]);
     res.json(r.rows);
   }catch(e){console.error('customer orders:',e.message);res.status(503).json({error:'Could not load your bills.'})}
 });
