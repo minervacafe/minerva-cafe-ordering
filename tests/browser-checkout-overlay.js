@@ -53,9 +53,12 @@ window.Razorpay = function(options) {
 async function createPage(browser, mode) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addInitScript(() => {
-    localStorage.setItem('minervaCafeCart', JSON.stringify([
-      { name: 'Browser Test Item', price: 100, qty: 1, priceKey: 'browser:test' }
-    ]));
+    if (!localStorage.getItem('browserCartSeeded')) {
+      localStorage.setItem('minervaCafeCart', JSON.stringify([
+        { name: 'Browser Test Item', price: 100, qty: 1, priceKey: 'browser:test' }
+      ]));
+      localStorage.setItem('browserCartSeeded', 'yes');
+    }
     window.addEventListener('beforeunload', () => {
       const modal = document.getElementById('minerva-checkout-modal');
       const overlay = document.querySelector('.razorpay-container');
@@ -166,7 +169,7 @@ async function createPage(browser, mode) {
         razorpay_payment_id: 'pay_browser_test',
         razorpay_signature: 'browser-test-signature'
       }));
-      await page.waitForURL('**/order-confirmation.html?order=MVC-browser-razorpay');
+      await page.waitForURL(url => url.pathname === '/order-confirmation.html' && url.searchParams.get('order') === 'MVC-browser-razorpay');
       assert.equal(await page.locator('#payment-status').textContent(), 'Payment received');
       const cleanup = await page.evaluate(() => JSON.parse(sessionStorage.getItem('browserCheckoutCleanup') || 'null'));
       assert.ok(cleanup, 'navigation should capture checkout cleanup state');
