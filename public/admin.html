@@ -74,10 +74,22 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 @media(max-width:520px){header{align-items:flex-start}header button{padding:9px 12px}}
 </style>
 <style id="menu-dashboard-layout-fixes">
-#menuVisibilityPanel .menu-visibility-actions{justify-content:center!important;align-items:center!important}
+#menuVisibilityPanel .menu-visibility-actions{justify-content:flex-start!important;align-items:center!important}
 #menuVisibilityPanel .menu-visibility-actions button{min-width:132px;text-align:center}
 #menuVisibilityPanel #reloadMenuVisibilityButton{margin-left:0!important}
 #imageGallery img{cursor:pointer}
+#addMenuItemForm{align-items:stretch}
+#addMenuItemForm>button{justify-self:start;min-width:170px}
+#addMenuItemForm>label:not(:has(input[type="checkbox"])){width:100%;margin:8px 0 2px}
+#addMenuItemForm>label input:not([type="checkbox"]){margin-top:7px}
+#addMenuItemForm>label:has(input[type="checkbox"]){display:flex;align-items:center;justify-self:start;gap:9px;margin:8px 0}
+#addMenuItemForm>label:has(input[type="checkbox"]) input{width:18px;height:18px;margin:0}
+.add-menu-size-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 84px;gap:8px;align-items:center;width:100%}
+.add-menu-size-actions{display:flex;gap:6px;justify-content:flex-end}
+.add-menu-size-actions button{width:38px;height:42px;padding:0;font-size:20px;line-height:1}
+#addedMenuItemsList article{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px}
+#addedMenuItemsList article button{white-space:nowrap}
+@media(max-width:560px){.add-menu-size-row{grid-template-columns:minmax(0,1fr) minmax(90px,120px) 78px;gap:6px}#addedMenuItemsList article{grid-template-columns:1fr 1fr!important}#addedMenuItemsList article>div:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -176,8 +188,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <form id="addMenuItemForm" style="display:grid;gap:10px">
 <label>Category<select id="addMenuCategory" required style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
 <label>Item name<input id="addMenuName" type="text" maxlength="180" required></label>
-<label>Description<textarea id="addMenuDescription" maxlength="500" rows="2"></textarea></label>
-<div><strong>Sizes and prices</strong><div id="addMenuSizes" style="display:grid;gap:8px;margin-top:8px"></div><button id="addMenuSizeButton" class="secondary" type="button">+ Add another size</button></div>
+<div><strong>Sizes and prices</strong><div id="addMenuSizes" style="display:grid;gap:8px;margin-top:8px"></div><small>Use + to add a size and − to remove one.</small></div>
 <label>Item image (optional)<input id="addMenuImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
 <small>Image uploads are saved to the TEST GitHub branch and linked to this item. Maximum 7.5 MB.</small>
 <label style="display:flex;align-items:center;gap:8px"><input id="addMenuAvailable" type="checkbox" checked> Available on customer menu</label>
@@ -730,14 +741,15 @@ async function loadMenuPrices(){
 }
 function addMenuSizeRow(label='',price=''){
  const root=$('#addMenuSizes');if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
- const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) auto;gap:8px;align-items:center';
+ const row=document.createElement('div');row.className='add-menu-size-row';
  const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=true;name.placeholder='Size name';name.value=label;name.setAttribute('aria-label','Size name');
  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=true;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
- const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
- row.append(name,amount,remove);root.append(row);
+ const actions=document.createElement('div');actions.className='add-menu-size-actions';
+ const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>addMenuSizeRow());
+ const remove=document.createElement('button');remove.type='button';remove.className='secondary size-remove';remove.textContent='−';remove.title='Remove this size';remove.setAttribute('aria-label','Remove this size');remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
+ actions.append(add,remove);row.append(name,amount,actions);root.append(row);
 }
-$('#addMenuSizeButton').addEventListener('click',()=>addMenuSizeRow());
-addMenuSizeRow('Regular','');
+addMenuSizeRow('','');
 async function loadAddedMenuItems(){
  const status=$('#addedMenuItemsStatus'),root=$('#addedMenuItemsList'),select=$('#addMenuCategory');
  try{
@@ -774,7 +786,7 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   const file=$('#addMenuImageFile').files[0]||null;
   if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
-  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),sizes,isAvailable:$('#addMenuAvailable').checked})});
+  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:'',sizes,isAvailable:$('#addMenuAvailable').checked})});
   if(!result.saved||!result.item?.id)throw new Error('The server did not confirm the new menu item.');
   createdItem=result.item;
   if(file){
@@ -783,7 +795,7 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
    const contentBase64=dataUrl.split(',')[1];if(!contentBase64)throw new Error('Could not encode the selected image.');
    await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category:categorySlug,itemKey:'new:'+createdItem.id,name:file.name,mime:file.type,contentBase64})});
   }
-  $('#addMenuItemForm').reset();$('#addMenuSizes').replaceChildren();addMenuSizeRow('Regular','');$('#addMenuAvailable').checked=true;
+  $('#addMenuItemForm').reset();$('#addMenuSizes').replaceChildren();addMenuSizeRow('','');$('#addMenuAvailable').checked=true;
   $('#addedMenuItemsStatus').textContent='Menu item added'+(file?' with its image':'')+'.';await loadAddedMenuItems();
  }catch(e){
   if(createdItem){
