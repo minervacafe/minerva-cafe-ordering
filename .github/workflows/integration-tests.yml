@@ -1,0 +1,41 @@
+name: Minerva integration tests
+
+on:
+  push:
+    branches:
+      - admin-dashboard-phase-1
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: minerva_integration
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d minerva_integration"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run API and database integration tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/minerva_integration
+          TEST_PORT: 18765
+        run: node tests/integration.js
