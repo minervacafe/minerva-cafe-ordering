@@ -207,6 +207,7 @@ function maskEmail(value) {
 const ORDER_PROGRESS = ['order_received','heading_to_restaurant','picking_up_order','preparing_order','out_for_delivery','order_delivered'];
 router.put('/orders/:orderId/status', async (req, res) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  if (req.session.admin.role !== 'owner') return res.status(403).json({ error: 'Owner permission required.' });
   const orderId = String(req.params.orderId || '');
   const nextStatus = String(req.body?.fulfillmentStatus || '');
   if (!/^MVC-[0-9a-f-]{36}$/i.test(orderId) || !ORDER_PROGRESS.includes(nextStatus)) {
