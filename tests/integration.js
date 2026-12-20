@@ -146,7 +146,7 @@ async function run() {
   const storedCustomer = await testPool.query('SELECT name,email,phone,password_hash,active FROM customer_accounts WHERE email=$1', [customerEmail]);
   assert.equal(storedCustomer.rowCount, 1, 'customer details should be persisted in PostgreSQL');
   assert.notEqual(storedCustomer.rows[0].password_hash, customerPassword, 'customer passwords must never be stored in plaintext');
-  assert.match(storedCustomer.rows[0].password_hash, /^\\$2[aby]\\$/, 'customer password should be bcrypt hashed');
+  assert.match(storedCustomer.rows[0].password_hash, /^\$2[aby]\$/, 'customer password should be bcrypt hashed');
   response = await request('/api/customer/me', {}, customerCookie);
   assert.equal(response.status, 200, 'customer session should survive across requests');
   body = await json(response);
