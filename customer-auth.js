@@ -187,4 +187,129 @@ router.get('/orders',async(req,res)=>{
   }catch(e){console.error('customer orders:',e.message);res.status(503).json({error:'Could not load your bills.'})}
 });
 module.exports=router;
+module.exports.sessionMiddleware=sessionMiddleware;let googleSigningKeys = { expiresAt: 0, keys: [] };
+async function verifyGoogleCredential(credential) {
+  const clientId = process.env.GOOGLE_CLIENT_ID || '';
+  if (!clientId) throw Object.assign(new Error('Google sign-in is not configured yet.'), { status: 503 });
+  if (typeof credential !== 'string' || credential.length < 100 || credential.length > 10000) throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 });
+  const parts = credential.split('.');
+  if (parts.length !== 3) throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 });
+  let header, claims;
+  try {
+    header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch { throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 }); }
+  if (header.alg !== 'RS256' || !header.kid) throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 });
+  try {
+    if (Date.now() >= googleSigningKeys.expiresAt || !googleSigningKeys.keys.length) {
+      const response = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+      if (!response.ok) throw new Error('Google signing certificates are unavailable.');
+      const cacheControl = response.headers.get('cache-control') || '';
+      const maxAge = Number((cacheControl.match(/max-age=(\\d+)/i) || [])[1] || 300);
+      const body = await response.json();
+      googleSigningKeys = { keys: Array.isArray(body.keys) ? body.keys : [], expiresAt: Date.now() + Math.max(60, Math.min(maxAge, 3600)) * 1000 };
+    }
+    const jwk = googleSigningKeys.keys.find(key => key.kid === header.kid && key.kty === 'RSA' && key.use === 'sig');
+    if (!jwk) throw new Error('Google signing key was not found.');
+    const publicKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+    const validSignature = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), publicKey, Buffer.from(parts[2], 'base64url'));
+    const now = Math.floor(Date.now() / 1000);
+    const audienceValid = claims.aud === clientId || (Array.isArray(claims.aud) && claims.aud.includes(clientId));
+    if (!validSignature || !audienceValid || !['accounts.google.com','https://accounts.google.com'].includes(claims.iss) ||
+        !(claims.email_verified === true || claims.email_verified === 'true') || !claims.sub || !claims.email ||
+        !Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now ||
+        (claims.iat && Number(claims.iat) > now + 300)) throw new Error('Google ID token validation failed.');
+    return { sub: String(claims.sub), email: String(claims.email).trim().toLowerCase(), name: String(claims.name || '').trim().slice(0,120) };
+  } catch (error) {
+    if (error.status) throw error;
+    throw Object.assign(new Error('Google sign-in could not be verified. Please try again.'), { status: 401 });
+  }
+}
+
+router.get('/google-config', (_req,res) => res.json({ clientId: process.env.GOOGLE_CLIENT_ID || '' }));
+router.post('/google', async (req,res) => {
+  try {
+    const identity = await verifyGoogleCredential(req.body?.credential);
+    let found = await pool.query('SELECT id,name,email,phone,active,google_sub FROM customer_accounts WHERE email=$1', [identity.email]);
+    let customer = found.rows[0];
+    if (customer && !customer.active) return res.status(403).json({ error: 'Your customer account is inactive. Please contact Minerva Cafe.' });
+    if (customer && customer.google_sub && customer.google_sub !== identity.sub) return res.status(409).json({ error: 'This email is already linked to a different Google account. Please sign in using your existing method.' });
+    if (!customer) {
+      const generatedHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
+      const displayName = identity.name.length >= 2 ? identity.name : identity.email.split('@')[0];
+      try {
+        const created = await pool.query('INSERT INTO customer_accounts(name,email,phone,password_hash,google_sub) VALUES($1,$2,$3,$4,$5) RETURNING id,name,email,phone', [displayName,identity.email,'',generatedHash,identity.sub]);
+        customer = created.rows[0];
+      } catch (insertError) {
+        if (insertError.code !== '23505') throw insertError;
+        found = await pool.query('SELECT id,name,email,phone,active,google_sub FROM customer_accounts WHERE email=$1', [identity.email]);
+        customer = found.rows[0];
+        if (!customer || !customer.active || (customer.google_sub && customer.google_sub !== identity.sub)) return res.status(409).json({ error: 'This Google account could not be linked to the existing customer account.' });
+      }
+    }
+    if (!customer.google_sub) {
+      const linked = await pool.query('UPDATE customer_accounts SET google_sub=$1,updated_at=NOW() WHERE id=$2 AND (google_sub IS NULL OR google_sub=$1) RETURNING id,name,email,phone', [identity.sub,customer.id]);
+      if (!linked.rowCount) return res.status(409).json({ error: 'This customer account is already linked to another Google account.' });
+      customer = linked.rows[0];
+    }
+    customer = { id: customer.id, name: customer.name, email: customer.email, phone: customer.phone || '' };
+    req.session.regenerate(err => {
+      if (err) return res.status(500).json({ error: 'Could not start a secure session.' });
+      req.session.customer = customer;
+      req.session.save(saveErr => saveErr ? res.status(500).json({ error: 'Could not save your sign-in session.' }) : res.json({ customer }));
+    });
+  } catch (e) {
+    if (e.status) return res.status(e.status).json({ error: e.message });
+    console.error('customer Google sign-in:', e.message);
+    res.status(503).json({ error: 'Google sign-in is temporarily unavailable. Please try again.' });
+  }
+});
+
+router.get('/me',(req,res)=>res.json({customer:req.session.customer||null}));
+router.post('/logout',(req,res)=>req.session.destroy(err=>{if(err)return res.status(500).json({error:'Could not sign out.'});res.clearCookie('minerva_customer',{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'});res.json({ok:true})}));
+router.post('/forgot-password',async(req,res)=>{
+  const email=clean(req.body?.email,254).toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:'Enter a valid email address.'});
+  try{
+    const r=await pool.query('SELECT id,email FROM customer_accounts WHERE email=$1 AND active=TRUE',[email]);
+    if(r.rowCount){
+      const token=crypto.randomBytes(32).toString('hex'),hash=tokenHash(token);
+      await pool.query('UPDATE customer_password_resets SET used_at=NOW() WHERE customer_id=$1 AND used_at IS NULL',[r.rows[0].id]);
+      await pool.query("INSERT INTO customer_password_resets(customer_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '30 minutes')",[r.rows[0].id,hash]);
+      await sendReset(email,baseUrl()+'/customer-reset.html?token='+encodeURIComponent(token));
+    }
+    res.json({message:'If an account exists for that email and recovery is enabled, reset instructions will be sent.'});
+  }catch(e){console.error('customer password reset request:',e.message);res.status(503).json({error:'Password recovery email is not configured or could not be sent. Please contact Minerva Cafe.'})}
+});
+router.post('/reset-password',async(req,res)=>{
+  try{
+    const token=clean(req.body?.token,200),password=String(req.body?.password||'');
+    if(!/^[a-f0-9]{64}$/.test(token))return res.status(400).json({error:'This password reset link is invalid or expired.'});
+    if(password.length<12||password.length>200)return res.status(400).json({error:'Your password must be at least 12 characters.'});
+    const hash=tokenHash(token),passwordHash=await bcrypt.hash(password,12),client=await pool.connect();
+    let customerId;
+    try{
+      await client.query('BEGIN');
+      const found=await client.query('SELECT customer_id FROM customer_password_resets WHERE token_hash=$1 AND used_at IS NULL AND expires_at>NOW() FOR UPDATE',[hash]);
+      if(!found.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'This password reset link is invalid or expired.'});}
+      customerId=found.rows[0].customer_id;
+      const updated=await client.query('UPDATE customer_accounts SET password_hash=$1,updated_at=NOW() WHERE id=$2 AND active=TRUE RETURNING id',[passwordHash,customerId]);
+      if(!updated.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'This password reset link is invalid or expired.'});}
+      await client.query('UPDATE customer_password_resets SET used_at=NOW() WHERE customer_id=$1 AND used_at IS NULL',[customerId]);
+      await client.query("DELETE FROM admin_sessions WHERE sess->'customer'->>'id'=$1",[String(customerId)]);
+      await client.query('COMMIT');
+    }catch(error){await client.query('ROLLBACK').catch(()=>{});throw error;}finally{client.release();}
+    res.json({ok:true,message:'Password updated. You can now sign in.'});
+  }catch(e){console.error('customer password reset:',e.message);res.status(500).json({error:'Could not reset your password.'})}
+});
+router.get('/orders',async(req,res)=>{
+  if(!req.session.customer)return res.status(401).json({error:'Please sign in to view your bills.'});
+  try{
+    const r=await pool.query(`SELECT order_id AS id,created_at,order_type,status AS order_status,amount_paise,items,
+      CASE WHEN status='paid' THEN 'paid' WHEN payment_method='pickup' THEN 'pay_at_pickup' WHEN payment_method='cod' THEN 'pay_on_delivery' ELSE 'pending' END AS payment_status
+      FROM cafe_orders WHERE customer_account_id=$1 ORDER BY created_at DESC LIMIT 50`,[req.session.customer.id]);
+    res.json(r.rows);
+  }catch(e){console.error('customer orders:',e.message);res.status(503).json({error:'Could not load your bills.'})}
+});
+module.exports=router;
 module.exports.sessionMiddleware=sessionMiddleware;
