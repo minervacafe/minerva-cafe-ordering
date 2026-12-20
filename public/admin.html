@@ -90,6 +90,10 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
 <button id="loginButton" type="submit">Sign in</button>
 </form>
+<form id="adminForgotForm" style="margin-top:12px">
+<label>Forgot your password? Enter your admin email<input id="adminForgotEmail" type="email" required maxlength="254"></label>
+<button id="adminForgotButton" class="secondary" type="submit">Send password reset link</button>
+</form>
 </section>
 <section id="dashboardPanel" class="hidden">
 <div class="toolbar"><div><h2>Orders</h2><p id="welcome" style="margin:5px 0"></p></div><button id="refreshButton" type="button">Refresh orders</button></div>
@@ -328,6 +332,7 @@ if(role==='owner'){const progress=document.createElement('div');progress.style.c
 async function loadOrders(){const button=$('#refreshButton');button.disabled=true;status.textContent='Loading orders…';try{const data=await api('/api/admin/orders?limit=50');renderOrders(data.orders||[],data.role);status.textContent='Showing the latest '+(data.orders||[]).length+' orders.'}catch(e){status.textContent=e.message}finally{button.disabled=false}}
 async function checkSession(){try{const data=await api('/api/admin/me');showDashboard(data.user)}catch{$('#loginPanel').classList.remove('hidden')}}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginButton').disabled=true;status.textContent='Signing in…';try{const data=await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#password').value})});showDashboard(data.user);$('#loginForm').reset();status.textContent='Signed in. Sign-in fields have been cleared.'}catch(err){status.textContent=err.message}finally{$('#loginButton').disabled=false}});
+$('#adminForgotForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#adminForgotButton');b.disabled=true;try{const result=await api('/api/admin/forgot-password',{method:'POST',body:JSON.stringify({email:$('#adminForgotEmail').value.trim()})});status.textContent=result.message||'If the account exists, reset instructions will be sent.'}catch(err){status.textContent=err.message}finally{b.disabled=false}});
 $('#staffForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#createStaffButton');button.disabled=true;try{await api('/api/admin/staff',{method:'POST',body:JSON.stringify({email:$('#staffEmail').value.trim(),password:$('#staffPassword').value})});$('#staffForm').reset();status.textContent='Staff account created.';loadStaff()}catch(err){status.textContent=err.message}finally{button.disabled=false}});
 $('#timeInButton').addEventListener('click',()=>attendanceAction('time-in'));
 $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
