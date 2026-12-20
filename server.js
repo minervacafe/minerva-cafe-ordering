@@ -62,6 +62,19 @@ async function initDb() {
   )`);
   await pool.query(`ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS payment_details JSONB`);
   await pool.query("ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'order_received'");
+  await pool.query(`CREATE TABLE IF NOT EXISTS admin_menu_items (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    category_slug TEXT NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    price NUMERIC(10,2) NOT NULL CHECK (price > 0 AND price <= 500000),
+    image_url TEXT,
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await pool.query("CREATE INDEX IF NOT EXISTS admin_menu_items_active_idx ON admin_menu_items(category_slug) WHERE deleted_at IS NULL");
 }
 let dbInitError = null;
 const ready = initDb().then(() => true).catch((e) => { dbInitError = e; console.error('database initialization failed:', e.message); return false; });
@@ -80,15 +93,26 @@ function resolveMenuName(name, names={}) {
   const matches=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>entry.name));
   return matches.length===1?matches[0]+suffix:name;
 }
-function buildItems(input, names={}, savedPrices={}) {
+async function buildItems(input, names={}, savedPrices={}, savedVisibility={}) {
   if (!Array.isArray(input) || input.length < 1 || input.length > 100) throw new Error('Your cart is empty or contains too many different items.');
-  const items = input.map((item) => {
+  const items = await Promise.all(input.map(async (item) => {
     const name = cleanText(item && item.name, 180);
     const priceKey = cleanText(item && item.priceKey, 140);
     const qty = Number(item && item.quantity);
     const clientPrice = Number(item && item.price);
     if (!name || !Number.isInteger(qty) || qty < 1 || qty > 50) throw new Error('One or more cart items have invalid quantities.');
     if (!priceKey) throw new Error('The menu has been updated. Refresh the page before placing your order.');
+    if (priceKey.startsWith('new:')) {
+      const id=priceKey.slice(4);
+      const found=await pool.query("SELECT id,category_slug,name,price,is_available,deleted_at FROM admin_menu_items WHERE id=$1",[id]);
+      const record=found.rows[0];
+      if(!record||record.deleted_at||!record.is_available) throw new Error('“'+name+'” is currently unavailable. Please refresh the menu.');
+      if(savedVisibility.categories&&savedVisibility.categories[record.category_slug]===false) throw new Error('“'+name+'” is currently unavailable. Please refresh the menu.');
+      if(normalizeMenuName(name)!==normalizeMenuName(record.name)) throw new Error('A cart item no longer matches the menu. Refresh and try again.');
+      const price=Number(record.price);
+      if(!Number.isFinite(price)||Math.round(price*100)!==Math.round(clientPrice*100)) throw new Error('The price for “'+name+'” has changed. Refresh the menu and try again.');
+      return {name:record.name,price,quantity:qty,priceKey,priceField:'Price',lineTotal:Math.round(price*100)*qty};
+    }
     if (priceKey) {
       const record=menuPriceCatalog.items.find(entry=>entry.id===priceKey);
       if(!record) throw new Error('A menu item price reference is invalid. Refresh the menu and try again.');
@@ -120,7 +144,7 @@ function buildItems(input, names={}, savedPrices={}) {
     }
     const price = Number(allowedPrices.find(p => Math.round(Number(p)*100) === Math.round(clientPrice*100)));
     return { name, price, quantity: qty, priceKey:null, lineTotal: Math.round(price * 100) * qty };
-  });
+  }));
   const amountPaise = items.reduce((sum, item) => sum + item.lineTotal, 0);
   if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 50000000) throw new Error('Order total is outside the permitted range.');
   return { items, amountPaise };
@@ -152,7 +176,7 @@ app.post('/api/checkout', async (req, res) => {
     const pricesRow=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
     let savedPrices={};
     if(pricesRow.rowCount) { try { savedPrices=JSON.parse(pricesRow.rows[0].setting_value)||{}; } catch {} }
-    const { items, amountPaise } = buildItems(body.items,names,savedPrices);
+    const { items, amountPaise } = await buildItems(body.items,names,savedPrices,visibility);
     for (const item of items) {
       if(item.priceKey) {
         const record=menuPriceCatalog.items.find(entry=>entry.id===item.priceKey);
@@ -362,6 +386,50 @@ function requireOwner(req,res) {
   return true;
 }
 const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
+
+app.get('/api/admin/menu-items', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,image_url,is_available,created_at FROM admin_menu_items WHERE deleted_at IS NULL ORDER BY category_slug,name");
+    res.set('Cache-Control','no-store'); res.json({items:result.rows});
+  } catch(e) { console.error('admin menu items:',e.message); res.status(500).json({error:'Could not load added menu items.'}); }
+});
+app.post('/api/admin/menu-items', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const body=req.body||{}, category=menuVisibilityCatalog.categories.find(x=>x.slug===String(body.categorySlug||''));
+    const name=cleanText(body.name,180), description=cleanText(body.description,500);
+    const price=Number(body.price), imageUrl=cleanText(body.imageUrl,1000)||null;
+    if(!category) return res.status(400).json({error:'Choose an existing menu category.'});
+    if(name.length<2) return res.status(400).json({error:'Enter a valid menu item name.'});
+    if(!Number.isFinite(price)||price<=0||price>500000) return res.status(400).json({error:'Enter a price greater than zero and no more than ₹500,000.'});
+    const duplicate=await pool.query("SELECT id FROM admin_menu_items WHERE category_slug=$1 AND lower(regexp_replace(name,'[^a-zA-Z0-9]+','','g'))=lower(regexp_replace($2,'[^a-zA-Z0-9]+','','g')) AND deleted_at IS NULL",[category.slug,name]);
+    const staticDuplicate=category.items.some(x=>normalizeMenuName(x.name)===normalizeMenuName(name));
+    if(duplicate.rowCount||staticDuplicate) return res.status(409).json({error:'An item with this name already exists in the selected category.'});
+    const inserted=await pool.query("INSERT INTO admin_menu_items(category_slug,name,description,price,image_url,is_available) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,category_slug,name,description,price::float AS price,image_url,is_available",[category.slug,name,description,price,imageUrl,body.isAvailable!==false]);
+    res.status(201).json({saved:true,item:inserted.rows[0]});
+  } catch(e) { console.error('admin menu item create:',e.message); res.status(400).json({error:e.message||'Could not add menu item.'}); }
+});
+app.delete('/api/admin/menu-items/:id', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const id=cleanText(req.params.id,80);
+    const result=await pool.query("UPDATE admin_menu_items SET deleted_at=NOW(),is_available=FALSE,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id",[id]);
+    if(!result.rowCount) return res.status(404).json({error:'Menu item was not found or is already deleted.'});
+    res.json({deleted:true,id});
+  } catch(e) { console.error('admin menu item delete:',e.message); res.status(500).json({error:'Could not delete menu item.'}); }
+});
+app.get('/api/menu-items/public', async (_req,res) => {
+  try {
+    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,image_url FROM admin_menu_items WHERE deleted_at IS NULL AND is_available=TRUE ORDER BY created_at,id");
+    const visibilityRow=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
+    let visibility={}; if(visibilityRow.rowCount){try{visibility=JSON.parse(visibilityRow.rows[0].setting_value)||{}}catch{}}
+    const categories=visibility.categories&&typeof visibility.categories==='object'?visibility.categories:{};
+    const items=result.rows.filter(item=>categories[item.category_slug]!==false);
+    res.set('Cache-Control','no-store, max-age=0, must-revalidate'); res.json({items});
+  } catch(e) { console.error('public added menu items:',e.message); res.status(503).json({error:'Added menu items unavailable.'}); }
+});
+
 const menuImageRoot = path.join(__dirname,'public','images','All pictures');
 const imageMimeExtensions = {'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/gif':['.gif']};
 const TEST_IMAGE_BRANCH = 'admin-dashboard-phase-1';
