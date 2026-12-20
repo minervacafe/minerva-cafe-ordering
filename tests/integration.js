@@ -185,12 +185,73 @@ async function run() {
   body = await json(response);
   assert.equal(body.fulfillmentStatus, 'heading_to_restaurant', 'receipt should expose the updated delivery stage');
 
+  // Attendance is restricted to one time-in and one time-out per IST work date.
+  response = await request('/api/admin/attendance/today', {}, staffCookie);
+  assert.equal(response.status, 200);
+  assert.equal((await json(response)).role, 'staff');
+  response = await request('/api/admin/attendance/time-out', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 409, 'time-out before time-in must be rejected');
+  response = await request('/api/admin/attendance/time-in', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 201, 'staff should be able to time in');
+  response = await request('/api/admin/attendance/time-in', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 409, 'duplicate time-in must be rejected');
+  response = await request('/api/admin/attendance/time-out', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 200, 'staff should be able to time out after time-in');
+  response = await request('/api/admin/attendance/time-out', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 409, 'duplicate time-out must be rejected');
+
+  // Future leave requests longer than two days must be flagged for special review.
+  const leaveStart = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  const leaveEnd = new Date(Date.now() + 12 * 86400000).toISOString().slice(0, 10);
+  response = await request('/api/admin/leave-requests', {
+    method: 'POST', body: JSON.stringify({ startDate: leaveStart, endDate: leaveEnd, reason: 'Integration test leave' })
+  }, staffCookie);
+  assert.equal(response.status, 201, 'staff should be able to submit a future leave request');
+  body = await json(response);
+  const leaveRequestId = body.request.id;
+  assert.equal(body.request.special_review, true, 'leave exceeding two days must require special review');
+  response = await request('/api/admin/leave-requests', {
+    method: 'POST', body: JSON.stringify({ startDate: leaveStart, endDate: leaveEnd, reason: 'Duplicate overlapping request' })
+  }, staffCookie);
+  assert.equal(response.status, 409, 'overlapping leave requests must be rejected');
+  response = await request('/api/admin/leave-requests/' + leaveRequestId + '/review', {
+    method: 'POST', body: JSON.stringify({ decision: 'approved' })
+  }, staffCookie);
+  assert.equal(response.status, 403, 'staff must not approve leave requests');
+  response = await request('/api/admin/leave-requests/' + leaveRequestId + '/review', {
+    method: 'POST', body: JSON.stringify({ decision: 'approved' })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should approve a leave request');
+  body = await json(response);
+  assert.equal(body.status, 'approved');
+  response = await request('/api/admin/leave-requests/' + leaveRequestId + '/review', {
+    method: 'POST', body: JSON.stringify({ decision: 'rejected' })
+  }, ownerCookie);
+  assert.equal(response.status, 409, 'a reviewed leave request must not be reviewed twice');
+  response = await request('/api/admin/leave-balances', {}, ownerCookie);
+  assert.equal(response.status, 200, 'owner should see leave balances');
+  body = await json(response);
+  assert.equal(body.allowance, 2);
+  assert.ok(body.staff.some(person => person.email === 'integration-staff@example.test'));
+
+  // Owner can deactivate staff; an inactive account must no longer authenticate.
+  response = await request('/api/admin/staff/' + staffId + '/status', {
+    method: 'POST', body: JSON.stringify({ active: false })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should be able to deactivate staff');
+  body = await json(response);
+  assert.equal(body.staff.active, false);
+  response = await request('/api/admin/login', {
+    method: 'POST', body: JSON.stringify({ email: 'integration-staff@example.test', password: 'Integration-Staff-Password-2026!' })
+  });
+  assert.equal(response.status, 401, 'inactive staff must not be able to log in');
+
   response = await request('/api/admin/logout', { method: 'POST' }, staffCookie);
   assert.equal(response.status, 200, 'staff logout should succeed');
   response = await request('/api/admin/me', {}, staffCookie);
   assert.equal(response.status, 401, 'logged-out staff session must no longer be authorized');
 
-  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout.');
+  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout, attendance time-in/time-out, leave request approval and special review, leave balances, and staff deactivation.');
 }
 run().catch(error => {
   console.error(error);
