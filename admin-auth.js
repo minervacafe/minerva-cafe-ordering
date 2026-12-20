@@ -226,7 +226,7 @@ router.post('/login', async (req, res) => {
 
 
 let googleSigningKeys = { expiresAt: 0, keys: [] };
-async function verifyGoogleCredential(credential) {
+async function verifyGoogleCredential(credential, expectedNonce) {
   const clientId = process.env.GOOGLE_CLIENT_ID || '';
   if (!clientId) throw Object.assign(new Error('Google sign-in is not configured yet.'), { status: 503 });
   if (typeof credential !== 'string' || credential.length < 100 || credential.length > 10000) throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 });
@@ -253,7 +253,7 @@ async function verifyGoogleCredential(credential) {
     const validSignature = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), publicKey, Buffer.from(parts[2], 'base64url'));
     const now = Math.floor(Date.now() / 1000);
     const audienceValid = claims.aud === clientId || (Array.isArray(claims.aud) && claims.aud.includes(clientId));
-    if (!validSignature || !audienceValid || !['accounts.google.com','https://accounts.google.com'].includes(claims.iss) ||
+    if (!validSignature || !audienceValid || !expectedNonce || claims.nonce !== expectedNonce || !['accounts.google.com','https://accounts.google.com'].includes(claims.iss) ||
         !(claims.email_verified === true || claims.email_verified === 'true') || !claims.sub || !claims.email ||
         !Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now ||
         (claims.iat && Number(claims.iat) > now + 300)) throw new Error('Google ID token validation failed.');
@@ -264,10 +264,11 @@ async function verifyGoogleCredential(credential) {
   }
 }
 
-router.get('/google-config', (_req,res) => res.json({ clientId: process.env.GOOGLE_CLIENT_ID || '' }));
+router.get('/google-config', (req,res) => { const nonce=crypto.randomBytes(24).toString('base64url'); req.session.googleNonce=nonce; res.json({ clientId: process.env.GOOGLE_CLIENT_ID || '', nonce }); });
 router.post('/google', async (req,res) => {
   try {
-    const identity = await verifyGoogleCredential(req.body?.credential);
+    const expectedNonce=req.session.googleNonce; delete req.session.googleNonce;
+    const identity = await verifyGoogleCredential(req.body?.credential, expectedNonce);
     const found = await pool.query('SELECT id,email,role,active,google_sub FROM admin_users WHERE email=$1', [identity.email]);
     const user = found.rows[0];
     if (!user || !user.active) return res.status(403).json({ error: 'Google sign-in is only available for an existing active owner or staff account.' });
