@@ -40,6 +40,8 @@ const ready = (async () => {
     );
   }
   await pool.query("CREATE INDEX IF NOT EXISTS admin_users_active_role_idx ON admin_users(active,role)");
+  await pool.query('ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS google_sub TEXT');
+  await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS admin_users_google_sub_idx ON admin_users(google_sub) WHERE google_sub IS NOT NULL');
   await pool.query(`CREATE TABLE IF NOT EXISTS admin_password_resets (
     id BIGSERIAL PRIMARY KEY,
     admin_id BIGINT NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
@@ -221,6 +223,50 @@ router.post('/login', async (req, res) => {
     });
   } catch (e) { console.error('admin login:', e.message); res.status(500).json({ error: 'Sign-in failed. Please try again.' }); }
 });
+
+
+async function verifyGoogleCredential(credential) {
+  const clientId = process.env.GOOGLE_CLIENT_ID || '';
+  if (!clientId) throw Object.assign(new Error('Google sign-in is not configured yet.'), { status: 503 });
+  if (typeof credential !== 'string' || credential.length < 100 || credential.length > 10000) throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 });
+  const response = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+  if (!response.ok) throw Object.assign(new Error('Google sign-in could not be verified. Please try again.'), { status: 401 });
+  const claims = await response.json();
+  const now = Math.floor(Date.now() / 1000);
+  if (claims.aud !== clientId || !['accounts.google.com','https://accounts.google.com'].includes(claims.iss) ||
+      claims.email_verified !== 'true' || !claims.sub || !claims.email ||
+      !Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now) {
+    throw Object.assign(new Error('Google sign-in could not be verified. Please try again.'), { status: 401 });
+  }
+  return { sub: String(claims.sub), email: String(claims.email).trim().toLowerCase(), name: String(claims.name || '').trim().slice(0,120) };
+}
+
+router.get('/google-config', (_req,res) => res.json({ clientId: process.env.GOOGLE_CLIENT_ID || '' }));
+router.post('/google', async (req,res) => {
+  try {
+    const identity = await verifyGoogleCredential(req.body?.credential);
+    const found = await pool.query('SELECT id,email,role,active,google_sub FROM admin_users WHERE email=$1', [identity.email]);
+    const user = found.rows[0];
+    if (!user || !user.active) return res.status(403).json({ error: 'Google sign-in is only available for an existing active owner or staff account.' });
+    if (user.google_sub && user.google_sub !== identity.sub) return res.status(409).json({ error: 'This admin email is already linked to a different Google account. Use your existing sign-in method.' });
+    if (!user.google_sub) {
+      const linked = await pool.query('UPDATE admin_users SET google_sub=$1,updated_at=NOW() WHERE id=$2 AND active=TRUE AND (google_sub IS NULL OR google_sub=$1) RETURNING id,email,role', [identity.sub,user.id]);
+      if (!linked.rowCount) return res.status(409).json({ error: 'This admin account is already linked to another Google account.' });
+      user.id=linked.rows[0].id; user.email=linked.rows[0].email; user.role=linked.rows[0].role;
+    }
+    const admin = { id:user.id,email:user.email,role:user.role };
+    req.session.regenerate(err => {
+      if (err) return res.status(500).json({ error: 'Could not start a secure session.' });
+      req.session.admin = admin;
+      req.session.save(saveErr => saveErr ? res.status(500).json({ error: 'Could not save your sign-in session.' }) : res.json({ user:admin }));
+    });
+  } catch (e) {
+    if (e.status) return res.status(e.status).json({ error:e.message });
+    console.error('admin Google sign-in:',e.message);
+    res.status(503).json({ error:'Google sign-in is temporarily unavailable. Please try again.' });
+  }
+});
+
 router.get('/me', (req, res) => {
   if (!req.session.admin) return res.status(401).json({ error: 'Not signed in.' });
   res.json({ user: req.session.admin });
