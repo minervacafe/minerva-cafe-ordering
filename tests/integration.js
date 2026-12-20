@@ -209,6 +209,35 @@ async function run() {
   response = await request('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ closingTime: '25:99', paidLeaveAllowance: 99 }) }, ownerCookie);
   assert.equal(response.status, 400, 'invalid admin settings must be rejected');
 
+  // Owner-only menu price editing validates every size and persists to the TEST database.
+  response = await request('/api/admin/menu-prices', {}, ownerCookie);
+  assert.equal(response.status, 200, 'owner should load the menu price catalog');
+  body = await json(response);
+  assert.ok(body.catalog.length > 0, 'menu price catalog should contain editable items');
+  const firstPriceItem = body.catalog[0];
+  const originalPrice = body.prices[firstPriceItem.id] || firstPriceItem.fields.map(field => field.default);
+  const updatedPrice = originalPrice.map((value, index) => index === 0 ? Number(value) + 1.25 : value);
+  response = await request('/api/admin/menu-prices/' + encodeURIComponent(firstPriceItem.id), {
+    method: 'PUT', body: JSON.stringify({ prices: updatedPrice })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should save a valid menu price');
+  body = await json(response);
+  assert.deepEqual(body.prices, updatedPrice, 'menu price API should confirm the saved values');
+  response = await request('/api/admin/menu-prices', {}, ownerCookie);
+  body = await json(response);
+  assert.deepEqual(body.prices[firstPriceItem.id], updatedPrice, 'saved menu prices should persist after reload');
+  response = await request('/api/admin/menu-prices/' + encodeURIComponent(firstPriceItem.id), {
+    method: 'PUT', body: JSON.stringify({ prices: [0] })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'zero or negative menu prices must be rejected');
+  response = await request('/api/admin/menu-prices/not-a-menu-item', {
+    method: 'PUT', body: JSON.stringify({ prices: [100] })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'unknown menu price records must be rejected');
+  await request('/api/admin/menu-prices/' + encodeURIComponent(firstPriceItem.id), {
+    method: 'PUT', body: JSON.stringify({ prices: originalPrice })
+  }, ownerCookie);
+
   // Owner menu controls persist availability and item descriptions to public APIs.
   response = await request('/api/admin/menu-visibility', {}, ownerCookie);
   assert.equal(response.status, 200, 'owner should load the menu visibility catalog');
@@ -262,6 +291,9 @@ async function run() {
   assert.equal(response.status, 403, 'staff must not access owner-only settings');
   response = await request('/api/admin/staff', {}, staffCookie);
   assert.equal(response.status, 403, 'staff must not access owner-only staff management');
+
+  response = await request('/api/admin/menu-prices', {}, staffCookie);
+  assert.equal(response.status, 403, 'staff must not access owner-only menu price editing');
 
   const deliveryOrder = {
     customer: { name: 'Private Customer', phone: '9876543210', email: 'private.customer@example.test' },
