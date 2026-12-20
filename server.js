@@ -14,7 +14,6 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(express.json({ limit: '12mb' }));
-app.use(customerAuth.sessionMiddleware);
 app.use((req, res, next) => {
   // Avoid stale checkout/page assets after TEST deployments, especially on Android browsers.
   const requestPath = req.path.toLowerCase();
@@ -162,6 +161,7 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}) {
   if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 50000000) throw new Error('Order total is outside the permitted range.');
   return { items, amountPaise };
 }
+app.use('/api/checkout', customerAuth.sessionMiddleware);
 app.post('/api/checkout', async (req, res) => {
   try {
     await ensureDb();
