@@ -293,7 +293,7 @@ app.get('/api/orders/:orderId/receipt', async (req,res) => {
       items:Array.isArray(order.items)?order.items:[],
       total:Number(order.amount_paise)/100,
       currency:order.currency,
-      paymentStatus:order.status==='paid'?'Payment successful — captured and verified':order.payment_method==='cod'?'Payment due on delivery':order.payment_method==='pickup'?'Payment due at pickup':'Payment pending',
+      paymentStatus:order.status==='paid'?'Payment successful — captured and verified':order.status==='payment_failed'?'Payment failed':order.status==='cancelled'?'Payment cancelled':order.payment_method==='cod'?'Payment due on delivery':order.payment_method==='pickup'?'Payment due at pickup':'Payment pending',
       createdAt:order.created_at,
       paidAt:order.paid_at
     });
