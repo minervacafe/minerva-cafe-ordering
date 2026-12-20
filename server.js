@@ -60,6 +60,7 @@ async function initDb() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     paid_at TIMESTAMPTZ
   )`);
+  await pool.query(`ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS payment_details JSONB`);
 }
 let dbInitError = null;
 const ready = initDb().then(() => true).catch((e) => { dbInitError = e; console.error('database initialization failed:', e.message); return false; });
@@ -237,7 +238,9 @@ app.post('/api/payment/verify', async (req, res) => {
         if (paidPayment.order_id !== razorpay_order_id || Number(paidPayment.amount) !== Number(order.amount_paise) || paidPayment.currency !== 'INR' || paidPayment.status !== 'captured') {
           return res.status(409).json({ error: 'The previously verified payment details could not be confirmed.' });
         }
-        return res.json({ verified: true, orderId: order.order_id, status: 'paid', paymentDetails: { method: paidPayment.method || null, wallet: paidPayment.wallet || null, bank: paidPayment.bank || null, card: paidPayment.card ? { type: paidPayment.card.type || null, network: paidPayment.card.network || null } : null } });
+        const paymentDetails = { method: paidPayment.method || null, wallet: paidPayment.wallet || null, bank: paidPayment.bank || null, card: paidPayment.card ? { type: paidPayment.card.type || null, network: paidPayment.card.network || null } : null };
+        await pool.query('UPDATE cafe_orders SET payment_details=$1 WHERE order_id=$2 AND status=\'paid\'', [JSON.stringify(paymentDetails),order.order_id]);
+        return res.json({ verified: true, orderId: order.order_id, status: 'paid', paymentDetails });
       }
       return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
     }
@@ -249,11 +252,39 @@ app.post('/api/payment/verify', async (req, res) => {
     if (payment.order_id !== razorpay_order_id || Number(payment.amount) !== Number(order.amount_paise) || payment.currency !== 'INR') return res.status(400).json({ error: 'Payment details do not match this order. The order has not been marked paid.' });
     console.log('Razorpay payment status:', payment.status);
     if (payment.status !== 'captured') return res.status(409).json({ error: `Payment status is ${payment.status}, not captured. The order has not been marked paid.` });
-    await pool.query(`UPDATE cafe_orders SET status='paid',razorpay_payment_id=$1,paid_at=NOW() WHERE order_id=$2 AND status='payment_pending'`, [razorpay_payment_id,order.order_id]);
-    return res.json({ verified: true, orderId: order.order_id, status: 'paid', paymentDetails: { method: payment.method || null, wallet: payment.wallet || null, bank: payment.bank || null, card: payment.card ? { type: payment.card.type || null, network: payment.card.network || null } : null } });
+    const paymentDetails = { method: payment.method || null, wallet: payment.wallet || null, bank: payment.bank || null, card: payment.card ? { type: payment.card.type || null, network: payment.card.network || null } : null };
+    await pool.query(`UPDATE cafe_orders SET status='paid',razorpay_payment_id=$1,payment_details=$2,paid_at=NOW() WHERE order_id=$3 AND status='payment_pending'`, [razorpay_payment_id,JSON.stringify(paymentDetails),order.order_id]);
+    return res.json({ verified: true, orderId: order.order_id, status: 'paid', paymentDetails });
   } catch (e) {
     console.error('payment verification error:', e.message);
     return res.status(500).json({ error: 'Could not verify payment with Razorpay. Do not retry payment until its status is checked.' });
+  }
+});
+app.get('/api/orders/:orderId/receipt', async (req,res) => {
+  try {
+    await ensureDb();
+    const orderId=cleanText(req.params.orderId,100);
+    if(!/^MVC-[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({error:'Invalid order number.'});
+    const result=await pool.query('SELECT order_id,status,payment_method,amount_paise,currency,order_type,items,payment_details,created_at,paid_at FROM cafe_orders WHERE order_id=$1',[orderId]);
+    if(!result.rowCount) return res.status(404).json({error:'Order was not found.'});
+    const order=result.rows[0];
+    res.set('Cache-Control','no-store');
+    return res.json({
+      orderId:order.order_id,
+      status:order.status,
+      paymentMethod:order.payment_method,
+      paymentDetails:order.payment_details||{},
+      orderType:order.order_type,
+      items:Array.isArray(order.items)?order.items:[],
+      total:Number(order.amount_paise)/100,
+      currency:order.currency,
+      paymentStatus:order.status==='paid'?'Payment successful — captured and verified':order.payment_method==='cod'?'Payment due on delivery':order.payment_method==='pickup'?'Payment due at pickup':'Payment pending',
+      createdAt:order.created_at,
+      paidAt:order.paid_at
+    });
+  } catch(e) {
+    console.error('order receipt lookup:',e.message);
+    return res.status(500).json({error:'Could not load order details. Please contact Minerva Cafe.'});
   }
 });
 app.get('/api/menu-visibility/public', async (_req,res) => {
