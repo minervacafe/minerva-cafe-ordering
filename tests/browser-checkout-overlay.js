@@ -75,6 +75,10 @@ async function createPage(browser){
   if(url.startsWith('https://checkout.razorpay.com/'))return route.fulfill({status:200,contentType:'application/javascript',body:razorpayStub});
   return route.abort();
  });
+ await page.route('**/api/menu-items/public',route=>route.fulfill({
+  status:200,contentType:'application/json',
+  body:JSON.stringify({items:[{id:'browser-added-item',category_slug:'breakfast',name:'Browser Test Item',description:'Browser checkout fixture',price:100,image_url:null}]})
+ }));
  await page.route('**/api/checkout',route=>route.fulfill({
   status:200,contentType:'application/json',
   body:JSON.stringify({orderId:'MVC-browser-razorpay',paymentMethod:'razorpay',keyId:'rzp_test_browser',amount:10000,currency:'INR',razorpayOrderId:'order_browser_test'})
