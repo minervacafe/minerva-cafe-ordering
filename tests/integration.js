@@ -394,9 +394,19 @@ async function run() {
   assert.equal(response.status, 409, 'normalized duplicate menu item names must be rejected');
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Invalid Price Item', price: 0, isAvailable: true })
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Invalid Price Item', sizes: [{ label: 'Regular', price: 0 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 400, 'zero-priced menu items must be rejected');
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: 'not-a-real-category', name: 'Invalid Category Item', sizes: [{ label: 'Regular', price: 100 }], isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'new menu items must use an existing category');
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Duplicate Size Item', sizes: [{ label: 'Regular', price: 100 }, { label: ' regular ', price: 120 }], isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'new menu items must reject duplicate size labels');
   response = await request('/api/admin/menu-items/not-a-real-id', {
     method: 'PUT', body: JSON.stringify({ price: 150, isAvailable: true })
   }, staffCookie);
@@ -633,7 +643,7 @@ async function run() {
 
 
 
-  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout, attendance time-in/time-out, leave request approval and special review, leave balances, staff deactivation, and menu availability/description persistence.');
+  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, attendance and leave workflows, menu availability/description persistence, size-based menu item creation and validation, GitHub image upload/mapping/read-back verification, customer-menu image assignment, checkout price/size validation, soft deletion, and historical order retention.');
 }
 run().catch(error => {
   console.error(error);
