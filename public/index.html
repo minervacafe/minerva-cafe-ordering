@@ -5368,6 +5368,25 @@ body{padding-bottom:76px}
  document.getElementById('mc-account-cancel-forgot').addEventListener('click',()=>{forgotForm.hidden=true;login.hidden=false;document.getElementById('mc-account-new-customer').hidden=false;msg.textContent=''});
  forgotForm.addEventListener('submit',async e=>{e.preventDefault();const submit=forgotForm.querySelector('button[type=submit]');submit.disabled=true;msg.textContent='Requesting password reset…';try{await api('/api/customer/forgot-password',{method:'POST',body:JSON.stringify({email:forgotForm.elements.email.value.trim()})});msg.textContent='If an account exists for that email and recovery is enabled, reset instructions will be sent.';forgotForm.reset()}catch(err){msg.textContent=err.message==='Request failed'?'Password recovery is not yet enabled on the server. The /api/customer/forgot-password endpoint and email delivery must be configured.':err.message}finally{submit.disabled=false}});
  async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch(e){throw new Error('The server returned a webpage instead of JSON. The backend API route may be missing or misconfigured.')}if(!r.ok)throw new Error(d.error||'Request failed');return d}
+ async function setupMinervaGoogleSignIn(){
+  const target=document.getElementById('mc-google-signin');if(!target)return;
+  try{
+   const config=await api('/api/customer/google-config');
+   if(!config.clientId){target.hidden=true;return;}
+   const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;
+   script.onload=()=>{if(!window.google?.accounts?.id)return;window.google.accounts.id.initialize({client_id:config.clientId,callback:async response=>{
+    msg.textContent='Verifying Google account…';
+    try{
+     const data=await api('/api/customer/google',{method:'POST',body:JSON.stringify({credential:response.credential})});
+     window.minervaCustomer=data.customer;msg.textContent='Signed in with Google.';await showDashboard();
+     const checkoutForm=document.getElementById('mc-checkout-form');['name','phone','email'].forEach(k=>{const el=checkoutForm.querySelector('[name='+k+']');if(el)el.value=data.customer[k]||''});
+     if(Number(document.getElementById('minerva-cart-count')?.textContent||0)>0){hide();document.getElementById('minerva-cart-checkout').click()}
+    }catch(error){msg.textContent=error.message}
+   }});window.google.accounts.id.renderButton(target,{theme:'outline',size:'large',shape:'rectangular',text:'continue_with',width:280});};
+   script.onerror=()=>{msg.textContent='Google sign-in could not load. Please use email and password.';};
+   document.head.appendChild(script);
+  }catch(error){msg.textContent=error.message}
+ }
  async function refreshMe(){try{const d=await api('/api/customer/me');window.minervaCustomer=d.customer;if(d.customer)await showDashboard();else showAuth()}catch(e){showAuth();msg.textContent=e.message}}
  function showAuth(){auth.hidden=false;dash.hidden=true;login.hidden=false;register.hidden=true;document.getElementById('mc-account-new-customer').hidden=false;document.getElementById('mc-account-existing-customer').hidden=true}
  async function showDashboard(){auth.hidden=true;dash.hidden=false;document.getElementById('mc-account-welcome').textContent='Welcome, '+window.minervaCustomer.name+'. Your bills are saved here.';await loadOrders()}
