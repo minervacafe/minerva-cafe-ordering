@@ -68,11 +68,11 @@ async function openPage(browser){
    const {context,page}=await openPage(browser);
    await page.locator('#mc-checkout-form').evaluate(form=>form.requestSubmit());
    await page.locator('.razorpay-container').waitFor({state:'visible'});
-   assert.equal(await page.locator('#minerva-checkout-modal').evaluate(el=>el.style.background),'transparent');
+   assert.equal(await page.locator('#minerva-checkout-modal').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
    await page.evaluate(()=>window.__razorpayInstances.at(-1).options.modal.ondismiss());
    assert.equal(await page.locator('.razorpay-container').count(),0);
    assert.equal(await page.locator('#minerva-checkout-modal').evaluate(el=>el.hidden),true);
-   assert.equal(await page.locator('#minerva-checkout-modal').evaluate(el=>el.style.background),'rgba(23, 15, 11, 0.78)');
+   assert.equal(await page.locator('#minerva-checkout-modal').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(23, 15, 11, 0.78)');
    await context.close();process.stdout.write('PASS Chromium checkout: Razorpay dismissal cleanup\\n');
   }
   {
