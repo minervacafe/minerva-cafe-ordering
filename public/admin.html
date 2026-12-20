@@ -486,7 +486,7 @@ async function loadImageFiles(keepSelectedName=''){
   $('#imageStatus').textContent=(folder?'Showing ':'Showing ')+count+' actual menu items in '+(category.label||category.slug)+'. '+files.length+' image files found in the linked folder; unmatched files are not shown as menu items.';
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').selectedOptions[0]?.dataset.folder||'';selectedImageName='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';loadImageFiles();});
+$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').selectedOptions[0]?.dataset.folder||'';selectedImageName='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';populateImageMapItems();loadImageFiles();});
  async function checkGithubConnection(){
  const indicator=$('#githubConnectionStatus');
  if(!indicator)return;
