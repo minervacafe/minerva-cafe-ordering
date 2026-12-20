@@ -90,6 +90,21 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
 <button id="loginButton" type="submit">Sign in</button>
 </form>
+<button id="showForgotPassword" class="secondary" type="button" style="width:100%;margin-top:12px">Forgot password?</button>
+<form id="forgotPasswordForm" class="hidden" style="text-align:left;margin-top:16px">
+<p>Enter the email address registered to your admin or staff account. We’ll email a secure reset link if the account is active.</p>
+<label>Email address<input id="forgotEmail" type="email" autocomplete="email" required maxlength="254"></label>
+<button id="sendResetLinkButton" type="submit" style="width:100%;margin-top:12px">Send reset link</button>
+<button id="backToLoginFromForgot" class="secondary" type="button" style="width:100%;margin-top:8px">Back to sign in</button>
+</form>
+<form id="adminResetForm" class="hidden" style="text-align:left;margin-top:16px">
+<p>Choose a new admin password. It must be at least 14 characters.</p>
+<label>New password<input id="adminNewPassword" type="password" autocomplete="new-password" minlength="14" maxlength="200" required></label>
+<label>Confirm new password<input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="14" maxlength="200" required></label>
+<button id="saveAdminPasswordButton" type="submit" style="width:100%;margin-top:12px">Reset password</button>
+<button id="backToLoginFromReset" class="secondary" type="button" style="width:100%;margin-top:8px">Back to sign in</button>
+</form>
+<p id="adminRecoveryStatus" role="status" aria-live="polite" style="margin-top:12px;overflow-wrap:anywhere"></p>
 </section>
 <section id="dashboardPanel" class="hidden">
 <div class="toolbar"><div><h2>Orders</h2><p id="welcome" style="margin:5px 0"></p></div><button id="refreshButton" type="button">Refresh orders</button></div>
@@ -328,6 +343,40 @@ if(role==='owner'){const progress=document.createElement('div');progress.style.c
 async function loadOrders(){const button=$('#refreshButton');button.disabled=true;status.textContent='Loading orders…';try{const data=await api('/api/admin/orders?limit=50');renderOrders(data.orders||[],data.role);status.textContent='Showing the latest '+(data.orders||[]).length+' orders.'}catch(e){status.textContent=e.message}finally{button.disabled=false}}
 async function checkSession(){try{const data=await api('/api/admin/me');showDashboard(data.user)}catch{$('#loginPanel').classList.remove('hidden')}}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginButton').disabled=true;status.textContent='Signing in…';try{const data=await api('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#email').value.trim(),password:$('#password').value})});showDashboard(data.user);$('#loginForm').reset();status.textContent='Signed in. Sign-in fields have been cleared.'}catch(err){status.textContent=err.message}finally{$('#loginButton').disabled=false}});
+$('#showForgotPassword').addEventListener('click',()=>{
+ $('#loginForm').classList.add('hidden');$('#showForgotPassword').classList.add('hidden');
+ $('#forgotPasswordForm').classList.remove('hidden');$('#forgotEmail').value=$('#email').value.trim();$('#adminRecoveryStatus').textContent='';
+});
+$('#backToLoginFromForgot').addEventListener('click',()=>{
+ $('#forgotPasswordForm').classList.add('hidden');$('#loginForm').classList.remove('hidden');$('#showForgotPassword').classList.remove('hidden');$('#adminRecoveryStatus').textContent='';
+});
+$('#backToLoginFromReset').addEventListener('click',()=>{
+ const url=new URL(window.location.href);url.searchParams.delete('resetToken');window.history.replaceState({},'',url.pathname);
+ $('#adminResetForm').classList.add('hidden');$('#loginForm').classList.remove('hidden');$('#showForgotPassword').classList.remove('hidden');$('#adminRecoveryStatus').textContent='';
+});
+$('#forgotPasswordForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('#sendResetLinkButton');button.disabled=true;$('#adminRecoveryStatus').textContent='Sending reset instructions…';
+ try{const result=await api('/api/admin/forgot-password',{method:'POST',body:JSON.stringify({email:$('#forgotEmail').value.trim()})});$('#adminRecoveryStatus').textContent=result.message||'If the account exists, reset instructions will be sent.';}
+ catch(error){$('#adminRecoveryStatus').textContent=error.message;}
+ finally{button.disabled=false;}
+});
+const adminResetToken=new URLSearchParams(window.location.search).get('resetToken')||'';
+if(adminResetToken){
+ $('#loginForm').classList.add('hidden');$('#showForgotPassword').classList.add('hidden');$('#adminResetForm').classList.remove('hidden');
+}
+$('#adminResetForm').addEventListener('submit',async e=>{
+ e.preventDefault();const password=$('#adminNewPassword').value,confirmPassword=$('#adminConfirmPassword').value;
+ if(password!==confirmPassword){$('#adminRecoveryStatus').textContent='The passwords do not match.';return;}
+ const button=$('#saveAdminPasswordButton');button.disabled=true;$('#adminRecoveryStatus').textContent='Updating password…';
+ try{
+  const result=await api('/api/admin/reset-password',{method:'POST',body:JSON.stringify({token:adminResetToken,password})});
+  $('#adminRecoveryStatus').textContent=result.message||'Password updated. You can now sign in.';
+  $('#adminResetForm').classList.add('hidden');$('#loginForm').classList.remove('hidden');$('#showForgotPassword').classList.remove('hidden');
+  $('#email').value=$('#forgotEmail').value.trim();$('#password').value='';
+  const url=new URL(window.location.href);url.searchParams.delete('resetToken');window.history.replaceState({},'',url.pathname);
+ }catch(error){$('#adminRecoveryStatus').textContent=error.message;}
+ finally{button.disabled=false;}
+});
 $('#staffForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('#createStaffButton');button.disabled=true;try{await api('/api/admin/staff',{method:'POST',body:JSON.stringify({email:$('#staffEmail').value.trim(),password:$('#staffPassword').value})});$('#staffForm').reset();status.textContent='Staff account created.';loadStaff()}catch(err){status.textContent=err.message}finally{button.disabled=false}});
 $('#timeInButton').addEventListener('click',()=>attendanceAction('time-in'));
 $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
