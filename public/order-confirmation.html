@@ -20,6 +20,7 @@
 <div class="line"><span>Order type</span><span id="order-type"></span></div>
 <div class="line"><span>Payment type</span><span id="payment-type"></span></div>
 <div class="line"><span>Payment status</span><span id="payment-status"></span></div>
+<div class="line"><span>Order progress</span><span id="order-progress">Order received</span></div>
 </div>
 <div class="items" id="items"></div>
 <div class="line total"><span>Order total</span><span id="total"></span></div>
@@ -53,6 +54,8 @@
   el('order-type').textContent=order.orderType==='delivery'?'Delivery':'Pickup';
   el('payment-type').textContent=paymentLabel(order);
   el('payment-status').textContent=order.paymentStatus||'Order received';
+  const progressLabels={order_received:'Order received',heading_to_restaurant:'Heading to restaurant',picking_up_order:'Picking up your order now',preparing_order:'Preparing your order',out_for_delivery:'Out for delivery',order_delivered:'Order delivered'};
+  el('order-progress').textContent=progressLabels[order.fulfillmentStatus]||'Order received';
   el('total').textContent=money(order.total);
   const box=el('items');box.replaceChildren();
   (Array.isArray(order.items)?order.items:[]).forEach(item=>{
