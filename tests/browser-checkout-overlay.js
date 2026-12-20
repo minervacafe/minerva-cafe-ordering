@@ -26,8 +26,8 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream'});
   if(path.basename(file)==='index.html'){
    let pageHtml=data.toString('utf8');
-   pageHtml=pageHtml.replace(checkoutScriptBlock,'');
-   pageHtml=pageHtml.replace('<script src="https://checkout.razorpay.com/v1/checkout.js"></script>','');
+   // Serve the actual page markup without unrelated inline scripts; the real checkout IIFE is injected below.
+   pageHtml=pageHtml.replace(/<script[\\s\\S]*?<\\/script>/gi,'');
    return res.end(pageHtml);
   }
   res.end(data);
@@ -92,6 +92,7 @@ async function createPage(browser){
   body:JSON.stringify({orderId:'MVC-browser-razorpay',status:'paid',paymentMethod:'razorpay',paymentDetails:{method:'upi'},paymentStatus:'Payment successful — captured and verified',orderType:'pickup',fulfillmentStatus:'order_received',total:100,items:[{name:'Browser Test Item',quantity:1,price:100}]})
  }));
  await page.goto('http://127.0.0.1:18768/');
+ await page.waitForLoadState('load');
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
  await page.waitForFunction(()=>!!document.getElementById('ic-size-cancel'));
  await page.addScriptTag({content:razorpayStub});
