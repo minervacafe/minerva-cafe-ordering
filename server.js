@@ -265,7 +265,7 @@ app.get('/api/orders/:orderId/receipt', async (req,res) => {
     await ensureDb();
     const orderId=cleanText(req.params.orderId,100);
     if(!/^MVC-[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({error:'Invalid order number.'});
-    const result=await pool.query('SELECT order_id,status,payment_method,amount_paise,currency,order_type,items,payment_details,created_at,paid_at FROM cafe_orders WHERE order_id=$1',[orderId]);
+    const result=await pool.query('SELECT order_id,status,payment_method,amount_paise,currency,order_type,items,payment_details,razorpay_payment_id,created_at,paid_at FROM cafe_orders WHERE order_id=$1',[orderId]);
     if(!result.rowCount) return res.status(404).json({error:'Order was not found.'});
     const order=result.rows[0];
     let paymentDetails=order.payment_details||{};
