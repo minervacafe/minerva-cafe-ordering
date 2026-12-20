@@ -25,7 +25,7 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');
-          for (const file of ['public/admin.html', 'public/index.html', 'public/payment-received.html', 'public/order-confirmation.html']) {
+          for (const file of ['public/admin.html', 'public/index.html', 'public/payment-received.html', 'public/order-confirmation.html', 'public/verifying-payment.html']) {
             const html = fs.readFileSync(file, 'utf8');
             const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
             scripts.forEach(([whole, attributes, source], index) => {
