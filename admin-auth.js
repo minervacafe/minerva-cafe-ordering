@@ -155,7 +155,23 @@ async function sendAdminResetEmail(email, url) {
       html: '<p>We received a request to reset your Minerva Cafe admin password.</p><p><a href="' + url + '">Reset your admin password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>'
     })
   });
-  if (!response.ok) throw new Error('Password reset email could not be sent: ' + response.status);
+  if (!response.ok) {
+    // Keep the provider's diagnostic message in server logs without exposing
+    // the API key, reset URL, or recipient address.
+    const providerBody = await response.text().catch(() => '');
+    let providerMessage = '';
+    try {
+      const parsed = JSON.parse(providerBody);
+      providerMessage = String(parsed.message || parsed.error || parsed.name || '');
+    } catch {
+      providerMessage = providerBody.slice(0, 500);
+    }
+    console.error('Resend password-reset rejection:', JSON.stringify({
+      status: response.status,
+      providerMessage: providerMessage.slice(0, 500)
+    }));
+    throw new Error('Password reset email could not be sent: ' + response.status);
+  }
 }
 router.post('/forgot-password', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
