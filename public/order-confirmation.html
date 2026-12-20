@@ -54,7 +54,14 @@
   el('order-type').textContent=order.orderType==='delivery'?'Delivery':'Pickup';
   el('payment-type').textContent=paymentLabel(order);
   const paymentStatusLabels={paid:'Payment received',payment_pending:'Payment pending',payment_failed:'Payment failed',failed:'Payment failed',cancelled:'Payment cancelled'};
-  el('payment-status').textContent=paymentStatusLabels[order.status]||'Order received';
+  const receiptPaymentStatus=String(order.paymentStatus||'').toLowerCase();
+  const paymentStatus=paymentStatusLabels[order.status]||
+   (receiptPaymentStatus==='payment due on delivery'?'Payment due on delivery':
+    receiptPaymentStatus==='payment due at pickup'?'Payment due at pickup':
+    receiptPaymentStatus==='payment failed'?'Payment failed':
+    receiptPaymentStatus==='payment cancelled'?'Payment cancelled':
+    receiptPaymentStatus==='payment successful — captured and verified'?'Payment received':'Order received');
+  el('payment-status').textContent=paymentStatus;
   const progressLabels={order_received:'Order received',heading_to_restaurant:'Heading to restaurant',picking_up_order:'Picking up your order now',preparing_order:'Preparing your order',out_for_delivery:'Out for delivery',order_delivered:'Order delivered'};
   el('order-progress').textContent=progressLabels[order.fulfillmentStatus]||'Order received';
   if(order.fulfillmentStatus!=='order_delivered'){const progressTimer=setInterval(async()=>{try{const latestResponse=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/receipt',{credentials:'same-origin',cache:'no-store'});if(!latestResponse.ok)return;const latest=await latestResponse.json();const latestStatus=latest.fulfillmentStatus||'order_received';el('order-progress').textContent=progressLabels[latestStatus]||'Order received';if(latestStatus==='order_delivered')clearInterval(progressTimer);}catch(_error){}},15000);}
@@ -66,7 +73,7 @@
    const price=document.createElement('strong');price.textContent=money(Number(item.price||0)*Number(item.quantity||1));
    row.append(name,price);box.append(row);
   });
-  el('intro').textContent=order.status==='paid'?'Your payment has been verified and your order has been confirmed. Thank you!':order.paymentMethod==='cod'?'Your order has been placed. Payment is due on delivery. Thank you!':order.paymentMethod==='pickup'?'Your order has been placed. Payment is due at pickup. Thank you!':'Your order is being confirmed. Please contact the cafe if you need assistance.';
+  el('intro').textContent=order.status==='paid'?'Your payment has been verified and your order has been confirmed. Thank you!':(order.status==='payment_failed'||order.status==='failed')?'Payment could not be confirmed. Please contact the cafe before trying again.':order.status==='cancelled'?'This payment was cancelled. Please contact the cafe if you need assistance.':order.paymentMethod==='cod'?'Your order has been placed. Payment is due on delivery. Thank you!':order.paymentMethod==='pickup'?'Your order has been placed. Payment is due at pickup. Thank you!':'Your order is being confirmed. Please contact the cafe if you need assistance.';
   try{sessionStorage.setItem('minervaLastOrderConfirmation',JSON.stringify({...order,paymentType:order.paymentDetails?.method||order.paymentMethod}));}catch(e){}
  }catch(error){
   el('heading').textContent='Order details unavailable';
