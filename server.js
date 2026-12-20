@@ -113,7 +113,9 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}) {
       if(savedVisibility.categories&&savedVisibility.categories[record.category_slug]===false) throw new Error('“'+name+'” is currently unavailable. Please refresh the menu.');
       const options=Array.isArray(record.size_options)?record.size_options:[];
       let price=Number(record.price),storedName=record.name,priceField='Price';
-      if(options.length){
+      if(options.length===1&&normalizeMenuName(name)===normalizeMenuName(record.name)){
+        price=Number(options[0].price);priceField=options[0].label;storedName=record.name;
+      }else if(options.length){
         const prefix=record.name+' (', suffix=')';
         if(!name.startsWith(prefix)||!name.endsWith(suffix)) throw new Error('Choose a size for “'+record.name+'” before adding it to the cart.');
         const selectedLabel=name.slice(prefix.length,-suffix.length);
