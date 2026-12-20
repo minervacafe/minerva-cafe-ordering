@@ -638,7 +638,7 @@ async function run() {
 run().catch(error => {
   console.error(error);
   process.exitCode = 1;
-}).finally(() => {
+}).finally(async () => {
   if (server && server.exitCode === null) server.kill('SIGTERM');
   if (githubMockServer) await new Promise(resolve => githubMockServer.close(resolve));
 });
