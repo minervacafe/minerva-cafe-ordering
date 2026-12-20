@@ -406,6 +406,7 @@ app.get('/api/admin/menu-items', async (req,res) => {
 });
 app.post('/api/admin/menu-items', async (req,res) => {
   if(!requireOwner(req,res)) return;
+  let client;
   try {
     const body=req.body||{}, category=menuVisibilityCatalog.categories.find(x=>x.slug===String(body.categorySlug||''));
     const name=cleanText(body.name,180), description=cleanText(body.description,500);
@@ -417,13 +418,25 @@ app.post('/api/admin/menu-items', async (req,res) => {
     const labels=cleanSizes.map(size=>normalizeMenuName(size.label));
     if(cleanSizes.some(size=>size.label.length<1||!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels).size!==labels.length)
       return res.status(400).json({error:'Each size needs a unique name and a price greater than zero and no more than ₹500,000.'});
-    const existing=await pool.query("SELECT name FROM admin_menu_items WHERE category_slug=$1 AND deleted_at IS NULL",[category.slug]);
+    client=await pool.connect();
+    await client.query('BEGIN');
+    // Serialize creates within a category so simultaneous requests cannot add duplicates.
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',[category.slug]);
+    const existing=await client.query("SELECT name FROM admin_menu_items WHERE category_slug=$1 AND deleted_at IS NULL",[category.slug]);
     const duplicate=existing.rows.some(row=>normalizeMenuName(row.name)===normalizeMenuName(name));
     const staticDuplicate=category.items.some(x=>normalizeMenuName(x.name)===normalizeMenuName(name));
-    if(duplicate||staticDuplicate) return res.status(409).json({error:'An item with this name already exists in the selected category.'});
-    const inserted=await pool.query("INSERT INTO admin_menu_items(category_slug,name,description,price,size_options,image_url,is_available) VALUES($1,$2,$3,$4,$5::jsonb,NULL,$6) RETURNING id,category_slug,name,description,price::float AS price,size_options,image_url,is_available",[category.slug,name,description,cleanSizes[0].price,JSON.stringify(cleanSizes),body.isAvailable!==false]);
+    if(duplicate||staticDuplicate){
+      await client.query('ROLLBACK');
+      return res.status(409).json({error:'An item with this name already exists in the selected category.'});
+    }
+    const inserted=await client.query("INSERT INTO admin_menu_items(category_slug,name,description,price,size_options,image_url,is_available) VALUES($1,$2,$3,$4,$5::jsonb,NULL,$6) RETURNING id,category_slug,name,description,price::float AS price,size_options,image_url,is_available",[category.slug,name,description,cleanSizes[0].price,JSON.stringify(cleanSizes),body.isAvailable!==false]);
+    await client.query('COMMIT');
     res.status(201).json({saved:true,item:inserted.rows[0]});
-  } catch(e) { console.error('admin menu item create:',e.message); res.status(400).json({error:e.message||'Could not add menu item.'}); }
+  } catch(e) {
+    if(client){try{await client.query('ROLLBACK')}catch{}}
+    console.error('admin menu item create:',e.message);
+    res.status(400).json({error:e.message||'Could not add menu item.'});
+  } finally { if(client)client.release(); }
 });
 app.put('/api/admin/menu-items/:id', async (req,res) => {
   if(!requireOwner(req,res)) return;
