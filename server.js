@@ -452,7 +452,10 @@ app.put('/api/admin/menu-items/:id', async (req,res) => {
     const id=cleanText(req.params.id,80),body=req.body||{};
     if(typeof body.isAvailable!=='boolean') return res.status(400).json({error:'Choose whether this item is available.'});
     let result;
-    if(Array.isArray(body.sizes)){
+    // Availability-only saves must never rewrite or clear an item's prices/sizes.
+    if(body.sizes===undefined&&body.price===undefined){
+      result=await pool.query("UPDATE admin_menu_items SET is_available=$2,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,size_options,is_available",[id,body.isAvailable]);
+    }else if(Array.isArray(body.sizes)){
       const sizes=body.sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
       const labels=sizes.map(size=>normalizeMenuName(size.label));
       if(sizes.length<1||sizes.length>12||sizes.some(size=>!size.label||!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels).size!==labels.length)
