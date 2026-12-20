@@ -628,10 +628,13 @@ router.get('/images/categories', requireOwner, async (_req, res) => {
 });
 router.get('/images/files', requireOwner, async (req, res) => {
   try {
-    const category = String(req.query.category || '');
+    const requestedCategory = String(req.query.category || '').normalize('NFKC').trim().toLowerCase().replace(/\\s+/g, ' ');
     const categories = await githubContents(IMAGE_ROOT);
-    if (!categories.some(x => x.type === 'dir' && x.name === category)) return res.status(400).json({ error: 'Choose a valid image category.' });
-    const entries = await githubContents(IMAGE_ROOT + '/' + category);
+    const matchedCategory = categories.find(x => x.type === 'dir' &&
+      String(x.name || '').normalize('NFKC').trim().toLowerCase().replace(/\\s+/g, ' ') === requestedCategory);
+    if (!matchedCategory) return res.status(400).json({ error: 'Choose a valid image category.' });
+    // Always use the canonical folder name returned by GitHub, not the browser's casing.
+    const entries = await githubContents(IMAGE_ROOT + '/' + matchedCategory.name);
     res.json({ files: entries.filter(x => x.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name)).map(x => ({ name: x.name, url: x.download_url, size: x.size, sha: x.sha })).sort((a,b) => a.name.localeCompare(b.name)) });
   } catch (e) {
     console.error('image files:', e.message);
