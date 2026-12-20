@@ -15,6 +15,10 @@ const server=http.createServer((req,res)=>{
  fs.readFile(file,(error,data)=>{
   if(error){res.writeHead(404);return res.end('Not found')}
   res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream'});
+  if(path.basename(file)==='index.html'){
+   const pageHtml=data.toString('utf8').replace('<script src="https://checkout.razorpay.com/v1/checkout.js"></script>','<script>'+razorpayStub+'</script>');
+   return res.end(pageHtml);
+  }
   res.end(data);
  });
 });
