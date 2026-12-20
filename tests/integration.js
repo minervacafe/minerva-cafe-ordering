@@ -144,7 +144,7 @@ async function run() {
     orderType: 'delivery',
     paymentMethod: 'cod',
     address: '12 Test Street, Warangal',
-    items: [{ name: itemName, price: itemPrice, quantity: 1 }]
+    items: [{ name: itemName, price: itemPrice, priceKey: itemPriceKey, quantity: 1 }]
   };
   response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(deliveryOrder) });
   assert.equal(response.status, 200, 'valid delivery checkout should create an order');
