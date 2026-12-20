@@ -5687,6 +5687,31 @@ html body #indian-main-courseMenu .item-price-row[hidden] {
 @media(max-width:650px){
   #menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:190px!important;gap:12px!important}
 }
+
+/* The final desktop grid rule must not override the two-column mobile layout. */
+@media(max-width:900px){
+  #menu #homepageImageCarousel{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:220px!important;
+    gap:16px!important;
+  }
+}
+@media(max-width:650px){
+  #menu #homepageImageCarousel{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:190px!important;
+    gap:12px!important;
+    width:100%!important;
+  }
+  #menu #homepageImageCarousel>.menu-card{
+    height:190px!important;
+    min-height:190px!important;
+  }
+}
+@media(max-width:360px){
+  #menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #menu #homepageImageCarousel>.menu-card{height:170px!important;min-height:170px!important}
+}
 </style>
 
 </body>
