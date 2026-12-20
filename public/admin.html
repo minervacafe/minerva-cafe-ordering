@@ -692,7 +692,8 @@ async function loadAddedMenuItems(){
 }
 function normalizeAddedItemName(value){return String(value||'').normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ')}
 $('#addMenuItemForm').addEventListener('submit',async e=>{
- e.preventDefault();const button=$('#addMenuItemButton');button.disabled=true;$('#addedMenuItemsStatus').textContent='Checking for an existing item…';
+ e.preventDefault();const button=$('#addMenuItemButton');button.disabled=true;let createdItem=null;
+ $('#addedMenuItemsStatus').textContent='Checking for an existing item…';
  try{
   const categorySlug=$('#addMenuCategory').value,name=$('#addMenuName').value.trim(),normalizedName=normalizeAddedItemName(name);
   const [catalogData,addedData]=await Promise.all([api('/api/admin/menu-visibility'),api('/api/admin/menu-items')]);
@@ -707,14 +708,21 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
   const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),sizes,isAvailable:$('#addMenuAvailable').checked})});
   if(!result.saved||!result.item?.id)throw new Error('The server did not confirm the new menu item.');
+  createdItem=result.item;
   if(file){
    $('#addedMenuItemsStatus').textContent='Uploading and assigning item image to TEST GitHub…';
    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
-   const contentBase64=dataUrl.split(',')[1];if(!contentBase64)throw new Error('The selected image could not be encoded.');
-   await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category:categorySlug,itemKey:'new:'+result.item.id,name:file.name,mime:file.type,contentBase64})});
+   const contentBase64=dataUrl.split(',')[1];if(!contentBase64)throw new Error('Could not encode the selected image.');
+   await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category:categorySlug,itemKey:'new:'+createdItem.id,name:file.name,mime:file.type,contentBase64})});
   }
-  $('#addMenuItemForm').reset();$('#addMenuSizes').replaceChildren();addMenuSizeRow('Regular','');$('#addMenuAvailable').checked=true;$('#addedMenuItemsStatus').textContent='Menu item added'+(file?' with its image':'')+'.';await loadAddedMenuItems();
- }catch(e){$('#addedMenuItemsStatus').textContent=e.message}finally{button.disabled=false}
+  $('#addMenuItemForm').reset();$('#addMenuSizes').replaceChildren();addMenuSizeRow('Regular','');$('#addMenuAvailable').checked=true;
+  $('#addedMenuItemsStatus').textContent='Menu item added'+(file?' with its image':'')+'.';await loadAddedMenuItems();
+ }catch(e){
+  if(createdItem){
+   $('#addedMenuItemsStatus').textContent='The menu item “'+createdItem.name+'” was saved, but its image step failed: '+e.message+' The item is still listed below; you can upload its image from Food image management without adding it again.';
+   await loadAddedMenuItems();
+  }else $('#addedMenuItemsStatus').textContent=e.message;
+ }finally{button.disabled=false}
 });
 $('#menuPriceSearch').addEventListener('input',()=>{
  const query=$('#menuPriceSearch').value.trim().toLowerCase();
