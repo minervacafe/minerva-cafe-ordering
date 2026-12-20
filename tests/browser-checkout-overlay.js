@@ -51,11 +51,13 @@ async function createPage(browser){
  });
  const page=await context.newPage();
  page.on('pageerror',error=>console.error('Checkout page script error:',error.stack||error.message));
+ page.on('requestfailed',request=>console.error('Checkout page request failed:',request.url(),request.failure()?.errorText));
+ page.on('console',message=>{if(message.type()==='error')console.error('Checkout page console error:',message.text())});
  // Keep the page offline except for its own static files and the mocked payment/API endpoints.
  await page.route('**/*',route=>{
   const url=route.request().url();
   if(url.startsWith('http://127.0.0.1:18768/'))return route.continue();
-  if(url==='https://checkout.razorpay.com/v1/checkout.js')return route.fulfill({status:200,contentType:'application/javascript',body:razorpayStub});
+  if(url.startsWith('https://checkout.razorpay.com/'))return route.fulfill({status:200,contentType:'application/javascript',body:razorpayStub});
   return route.abort();
  });
  await page.route('**/api/checkout',route=>route.fulfill({
