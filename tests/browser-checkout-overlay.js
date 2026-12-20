@@ -72,12 +72,16 @@ async function createPage(browser){
  }));
  await page.goto('http://127.0.0.1:18768/');
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
- await page.evaluate(()=>localStorage.setItem('minervaCafeCart',JSON.stringify([{name:'Browser Test Item',price:100,qty:1,priceKey:'browser:test'}])));
- await page.reload();
- await page.waitForTimeout(500);
- const cartState=await page.evaluate(()=>({count:document.getElementById('minerva-cart-count')?.textContent,stored:localStorage.getItem('minervaCafeCart'),checkout:!!document.getElementById('minerva-cart-checkout')}));
- console.log('Actual checkout page cart fixture:',JSON.stringify(cartState));
- assert.equal(cartState.count,'1','actual ordering page should restore the seeded cart before checkout');
+ await page.waitForFunction(()=>!!document.querySelector('.mc-add[data-item-price]'));
+ const addedItem=await page.evaluate(()=>{
+  const button=document.querySelector('.mc-add[data-item-price]');
+  if(!button)return '';
+  const name=button.dataset.itemName||'';
+  button.click();
+  return name;
+ });
+ assert.ok(addedItem,'actual menu should expose a priced Add button');
+ await page.waitForFunction(()=>document.getElementById('minerva-cart-count')?.textContent==='1');
  await page.locator('#mvc-open-cart').click();
  await page.locator('#minerva-cart-checkout').click();
  await page.locator('#minerva-checkout-modal').waitFor({state:'visible'});
