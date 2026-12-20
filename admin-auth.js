@@ -53,6 +53,7 @@ const ready = (async () => {
     )
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS admin_attendance_work_date_idx ON admin_attendance(work_date)');
+  await pool.query("ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'order_received'");
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admin_settings (
       setting_key TEXT PRIMARY KEY,
@@ -157,7 +158,7 @@ router.get('/orders', async (req, res) => {
     const requestedLimit = Number.parseInt(req.query.limit, 10);
     const limit = Number.isInteger(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 50;
     const result = await pool.query(
-      `SELECT order_id,status,payment_method,amount_paise,currency,customer,order_type,
+      `SELECT order_id,status,fulfillment_status,payment_method,amount_paise,currency,customer,order_type,
               delivery_address,items,created_at,paid_at
        FROM cafe_orders ORDER BY created_at DESC LIMIT $1`,
       [limit]
@@ -173,6 +174,7 @@ router.get('/orders', async (req, res) => {
       return {
         orderId: row.order_id,
         status: row.status,
+        fulfillmentStatus: row.fulfillment_status || 'order_received',
         paymentMethod: row.payment_method,
         amountPaise: row.amount_paise,
         currency: row.currency,
@@ -200,6 +202,34 @@ function maskEmail(value) {
   const at = email.indexOf('@');
   return at < 1 ? (email ? 'Hidden' : '') : `${email[0]}***${email.slice(at)}`;
 }
+// Delivery progress is stored separately from payment status.
+const ORDER_PROGRESS = ['order_received','heading_to_restaurant','picking_up_order','preparing_order','out_for_delivery','order_delivered'];
+router.put('/orders/:orderId/status', async (req, res) => {
+  if (!req.session.admin) return res.status(401).json({ error: 'Admin sign-in required.' });
+  const orderId = String(req.params.orderId || '');
+  const nextStatus = String(req.body?.fulfillmentStatus || '');
+  if (!/^MVC-[0-9a-f-]{36}$/i.test(orderId) || !ORDER_PROGRESS.includes(nextStatus)) {
+    return res.status(400).json({ error: 'Invalid order or delivery status.' });
+  }
+  try {
+    const current = await pool.query('SELECT fulfillment_status FROM cafe_orders WHERE order_id=$1', [orderId]);
+    if (!current.rowCount) return res.status(404).json({ error: 'Order not found.' });
+    const currentStatus = ORDER_PROGRESS.includes(current.rows[0].fulfillment_status) ? current.rows[0].fulfillment_status : 'order_received';
+    const currentIndex = ORDER_PROGRESS.indexOf(currentStatus);
+    const nextIndex = ORDER_PROGRESS.indexOf(nextStatus);
+    if (nextIndex !== currentIndex + 1 && nextIndex !== currentIndex) {
+      return res.status(409).json({ error: 'Please move the order through the delivery stages in sequence.' });
+    }
+    const updated = await pool.query(
+      'UPDATE cafe_orders SET fulfillment_status=$1 WHERE order_id=$2 RETURNING order_id,fulfillment_status',
+      [nextStatus, orderId]
+    );
+    return res.json({ orderId: updated.rows[0].order_id, fulfillmentStatus: updated.rows[0].fulfillment_status });
+  } catch (e) {
+    console.error('admin order progress update:', e.message);
+    return res.status(500).json({ error: 'Could not update delivery status.' });
+  }
+});
 // Attendance dates are always calculated by the server in India Standard Time.
 const indiaWorkDate = "(NOW() AT TIME ZONE 'Asia/Kolkata')::date";
 router.get('/attendance/today', async (req, res) => {
