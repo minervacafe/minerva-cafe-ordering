@@ -704,7 +704,7 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   const sizes=[...$('#addMenuSizes').children].map(row=>({label:row.children[0].value.trim(),price:Number(row.children[1].value)}));
   if(!sizes.length||sizes.length>12||sizes.some(x=>!x.label||!Number.isFinite(x.price)||x.price<=0)||new Set(sizes.map(x=>normalizeAddedItemName(x.label))).size!==sizes.length)throw new Error('Enter 1–12 sizes with unique names and valid prices.');
   const file=$('#addMenuImageFile').files[0]||null;
-  if(file&&(!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
+  if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
   const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),sizes,isAvailable:$('#addMenuAvailable').checked})});
   if(!result.saved||!result.item?.id)throw new Error('The server did not confirm the new menu item.');
