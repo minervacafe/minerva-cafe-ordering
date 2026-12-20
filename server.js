@@ -504,9 +504,13 @@ function testGitHubConfig() {
   if (!token || repository!=='minervacafe/minerva-cafe-ordering' || branch!==TEST_IMAGE_BRANCH) throw new Error('The approved TEST GitHub connection is not configured.');
   return {token,repository,branch};
 }
+function githubApiBaseUrl() {
+  const testOverride=process.env.NODE_ENV==='test'&&process.env.GITHUB_API_BASE_URL;
+  return testOverride?String(testOverride).replace(/\\/$/,''):'https://api.github.com';
+}
 function githubContentsUrl(repository,relativePath,branch) {
   const encoded=relativePath.split('/').map(encodeURIComponent).join('/');
-  return 'https://api.github.com/repos/'+repository+'/contents/'+encoded+'?ref='+encodeURIComponent(branch);
+  return githubApiBaseUrl()+'/repos/'+repository+'/contents/'+encoded+'?ref='+encodeURIComponent(branch);
 }
 async function githubDirectory(relativePath) {
   const {token,repository,branch}=testGitHubConfig();
@@ -749,7 +753,7 @@ app.post('/api/admin/images/upload', async (req,res) => {
     if(!bytes.length||bytes.length>7.5*1024*1024) return res.status(400).json({error:'Image must be 7.5 MB or smaller.'});
     const relativePath='public/images/All pictures/'+category+'/'+name;
     const encodedPath=relativePath.split('/').map(encodeURIComponent).join('/');
-    const apiUrl='https://api.github.com/repos/'+repository+'/contents/'+encodedPath;
+    const apiUrl=githubApiBaseUrl()+'/repos/'+repository+'/contents/'+encodedPath;
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
     const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
     let existingSha=null;
@@ -764,7 +768,7 @@ app.post('/api/admin/images/upload', async (req,res) => {
     // Save the image-to-menu-item assignment before reporting success. This keeps
     // the admin UI from claiming completion when only the image file was uploaded.
     const mappingPath='public/menu-image-map.json';
-    const mappingApiUrl='https://api.github.com/repos/'+repository+'/contents/'+mappingPath;
+    const mappingApiUrl=githubApiBaseUrl()+'/repos/'+repository+'/contents/'+mappingPath;
     const mappingRead=await fetch(mappingApiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
     let mappings={},mappingSha=null;
     if(mappingRead.ok){
