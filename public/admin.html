@@ -90,6 +90,8 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
 <button id="loginButton" type="submit">Sign in</button>
 </form>
+<div id="admin-google-button" style="display:flex;justify-content:center;margin-top:14px"></div>
+<p id="adminGoogleStatus" role="status" aria-live="polite" style="font-size:12px;margin:8px 0 0"></p>
 <button id="showForgotPassword" class="secondary" type="button" style="width:100%;margin-top:12px">Forgot password?</button>
 <form id="forgotPasswordForm" class="hidden" style="text-align:left;margin-top:16px">
 <p>Enter the email address registered to your admin or staff account. We’ll email a secure reset link if the account is active.</p>
@@ -213,6 +215,23 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <script>
 const $=s=>document.querySelector(s),status=$('#status');
 async function api(url,options={}){const r=await fetch(url,{credentials:'include',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed.');return d}
+
+async function setupAdminGoogleSignIn(){
+ const target=$('#admin-google-button');if(!target)return;
+ try{
+  const config=await api('/api/admin/google-config');
+  if(!config.clientId){$('#adminGoogleStatus').textContent='Google sign-in is not configured yet.';return;}
+  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;
+  script.onload=()=>{if(!window.google?.accounts?.id)return;window.google.accounts.id.initialize({client_id:config.clientId,callback:async response=>{
+   $('#adminGoogleStatus').textContent='Verifying Google account…';
+   try{const result=await api('/api/admin/google',{method:'POST',body:JSON.stringify({credential:response.credential})});showDashboard(result.user);$('#loginForm').reset();$('#adminGoogleStatus').textContent='Signed in with Google.';}
+   catch(error){$('#adminGoogleStatus').textContent=error.message;}
+  }});window.google.accounts.id.renderButton(target,{theme:'outline',size:'large',shape:'rectangular',text:'continue_with',width:280});};
+  script.onerror=()=>{$('#adminGoogleStatus').textContent='Google sign-in could not load. Please use email and password.';};
+  document.head.appendChild(script);
+ }catch(error){$('#adminGoogleStatus').textContent=error.message;}
+}
+
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value??'';if(className)el.className=className;parent.appendChild(el);return el}
 function setOwnerPanelVisibility(id,visible){const panel=$('#'+id);if(!panel)return;panel.hidden=!visible;panel.classList.toggle('hidden',!visible);panel.style.display=visible?'block':'none'}
 function showDashboard(user){if(user.role==='staff'){$('#staffLeaveForm').classList.remove('hidden');$('#ownerLeaveSettings').classList.add('hidden')}else{$('#staffLeaveForm').classList.add('hidden');$('#ownerLeaveSettings').classList.remove('hidden');loadSettings()}loadLeaveRequests();if(user.role==='owner')loadLeaveBalances();$('#loginPanel').classList.add('hidden');$('#dashboardPanel').classList.remove('hidden');$('#logoutButton').classList.remove('hidden');$('#welcome').textContent='Signed in as '+user.email+' · '+(user.role==='owner'?'Owner':'Staff');$('#privacyNote').textContent=user.role==='owner'?'You can view full customer contact and delivery details.':'Customer phone, email and delivery address are masked for staff.';const owner=user.role==='owner';['staffPanel','menuVisibilityPanel','menuPricePanel','addedMenuItemsPanel','imagePanel'].forEach(id=>setOwnerPanelVisibility(id,owner));if(owner){loadStaff();loadImageCategories();checkGithubConnection();loadMenuVisibility();loadMenuPrices();loadAddedMenuItems()}loadAttendance();loadOrders()}
