@@ -5235,12 +5235,15 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    for(const item of (Array.isArray(data.items)?data.items:[])){
     const button=buttons.find(x=>x.dataset.category===item.category_slug);if(!button)continue;
     const menu=document.getElementById(button.getAttribute('aria-controls'));if(!menu||menu.querySelector('[data-added-menu-id="'+CSS.escape(item.id)+'"]'))continue;
-    const row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;
-    const label=document.createElement('span');label.textContent=item.name;
-    const price=document.createElement('strong');price.textContent='₹'+Number(item.price).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/-';
-    row.title=item.description||item.name;row.append(label,price);
-    if(item.image_url&&/^https:\/\//i.test(item.image_url)){const image=document.createElement('img');image.src=item.image_url;image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
-    menu.append(row);
+    const sizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'',price:item.price}];
+    for(const size of sizes){
+     const row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;
+     const label=document.createElement('span');label.textContent=item.name+(size.label?' ('+size.label+')':'');
+     const price=document.createElement('strong');price.textContent='₹'+Number(size.price).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/-';
+     row.title=item.description||item.name;row.append(label,price);
+     if(item.image_url&&(/^(https?:\/\/|\/)/i.test(item.image_url))){const image=document.createElement('img');image.src=item.image_url;image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
+     menu.append(row);
+    }
    }
    attachAddButtons();
   }catch(error){console.warn('Added menu items could not be loaded:',error)}
