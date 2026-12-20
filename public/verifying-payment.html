@@ -5,57 +5,49 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f1e8">
 <title>Verifying Payment | Minerva Cafe</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:clamp(24px,5vw,56px) 18px;display:grid;place-items:center;background:#f8f1e8;color:#2b1d15;font-family:'DM Sans',Arial,sans-serif}
-main{width:min(560px,100%);padding:clamp(24px,5vw,38px);border:1px solid #dfc7a8;border-radius:18px;background:#fffaf3;text-align:center;box-shadow:0 12px 34px rgba(43,29,21,.07)}
-.spinner{width:42px;height:42px;margin:0 auto 20px;border:4px solid #eadbc8;border-top-color:#8a5933;border-radius:50%;animation:spin .8s linear infinite}
-h1{font:600 clamp(27px,5vw,36px) 'Playfair Display',Georgia,serif;color:#754b2d;margin:0 0 12px}
-p{font-size:15px;line-height:1.7;color:#66584d;margin:0}
-#order-number{margin-top:18px;font-weight:700;color:#35251b;overflow-wrap:anywhere}
-#error{display:none;margin-top:18px;padding:14px;border-radius:10px;background:#f7e8df;color:#743c2c}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;background:#f8f1e8;color:#21150f;font-family:Arial,sans-serif;display:grid;place-items:center}.card{width:min(520px,100%);padding:28px 22px;background:#fffaf3;border:1px solid #dfc7a8;border-radius:22px;box-shadow:0 12px 36px #38231912;text-align:center}.brand-logo{width:76px;height:76px;object-fit:contain;display:block;margin:0 auto 10px}.eyebrow{font-size:12px;letter-spacing:.12em;font-weight:800;color:#8a5933;text-transform:uppercase}h1{font:600 clamp(25px,6vw,34px)/1.2 Georgia,serif;margin:12px 0}p{line-height:1.6;color:#66584d}.spinner{width:42px;height:42px;margin:20px auto;border:4px solid #eadbc8;border-top-color:#8a5933;border-radius:50%;animation:spin .8s linear infinite}.error{color:#8a2d20;font-weight:700}.order{overflow-wrap:anywhere;font-weight:700;background:#f5eadb;padding:12px;border-radius:12px;margin-top:16px}[hidden]{display:none!important}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
 </style>
 </head>
 <body>
-<main role="status" aria-live="polite" aria-busy="true">
-<div class="spinner" id="spinner" aria-hidden="true"></div>
+<main class="card" aria-live="polite" aria-busy="true">
+<img class="brand-logo" src="/images/minerva-logo-transparent.svg" alt="Minerva Cafe logo">
+<div class="eyebrow">Minerva Cafe</div>
 <h1 id="heading">Verifying payment details</h1>
-<p id="message">Please wait while Minerva Cafe securely confirms your payment. Do not close this page or try paying again.</p>
-<p id="order-number"></p>
-<p id="error"></p>
+<div class="spinner" id="spinner" role="status" aria-label="Verifying payment"></div>
+<p id="message">Please wait while we securely verify your payment with Razorpay. Do not close this page or refresh it.</p>
+<div class="order" id="order" hidden></div>
 </main>
 <script>
 (async function(){
- const params=new URLSearchParams(location.search),orderId=params.get('order');
- const heading=document.getElementById('heading'),message=document.getElementById('message'),number=document.getElementById('order-number'),errorBox=document.getElementById('error'),spinner=document.getElementById('spinner'),main=document.querySelector('main');
- function fail(text){
-  heading.textContent='Payment verification needs attention';
-  message.textContent='Your payment may have been submitted. Do not make another payment until its status is checked.';
-  errorBox.textContent=text+' Please contact Minerva Cafe and quote the order ID above.';
-  errorBox.style.display='block';spinner.style.display='none';main.setAttribute('aria-busy','false');
+ const el=id=>document.getElementById(id);
+ const params=new URLSearchParams(location.search),orderId=params.get('order')||'';
+ el('order').textContent=orderId?'Order number: '+orderId:'';
+ el('order').hidden=!orderId;
+ function failed(message){
+  el('spinner').hidden=true;
+  el('heading').textContent='Payment verification needs attention';
+  el('message').className='error';
+  el('message').textContent=message+' Do not retry payment or place another order until the payment status has been checked with Minerva Cafe.';
+  document.querySelector('main').setAttribute('aria-busy','false');
  }
- if(!orderId){fail('The order number is missing.');return;}
- number.textContent='Order ID: '+orderId;
+ if(!orderId){failed('The order number is missing.');return;}
  let pending;
  try{pending=JSON.parse(sessionStorage.getItem('minervaPendingPaymentVerification')||'null');}
- catch(e){fail('The saved verification details could not be read.');return;}
- if(!pending||pending.orderId!==orderId||!pending.payment){fail('The payment verification details are unavailable in this browser session.');return;}
+ catch(e){failed('The saved payment verification details could not be read.');return;}
+ if(!pending||pending.orderId!==orderId||!pending.payment){failed('The payment verification details are unavailable in this browser session.');return;}
  try{
-  const response=await fetch('/api/payment/verify',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,...pending.payment})});
-  const raw=await response.text();let result;
-  try{result=raw?JSON.parse(raw):{};}catch(e){throw new Error('The verification server returned an unexpected response.');}
-  if(!response.ok)throw new Error(result.error||'Payment verification could not be completed.');
-  if(result.verified!==true||result.status!=='paid')throw new Error('The payment has not yet been confirmed as captured.');
+  const response=await fetch('/api/payment/verify',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,...pending.payment})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.verified!==true||result.status!=='paid')throw new Error(result.error||'Razorpay has not confirmed this payment as captured.');
   const confirmation={orderId,paymentMethod:'razorpay',paymentType:result.paymentDetails?.method||pending.payment.method||'online',paymentDetails:result.paymentDetails||{},orderType:pending.orderType,paymentStatus:'Payment successful — captured and verified',items:Array.isArray(pending.items)?pending.items:[],total:Number(pending.total)||0};
   try{sessionStorage.setItem('minervaLastOrderConfirmation',JSON.stringify(confirmation));sessionStorage.removeItem('minervaPendingPaymentVerification');}catch(e){}
-  heading.textContent='Payment verified';
-  message.textContent='Your payment is confirmed. Opening your payment receipt…';
-  main.setAttribute('aria-busy','false');
-  window.location.replace('/payment-received.html?order='+encodeURIComponent(orderId));
- }catch(e){fail(e.message||'The payment verification request failed.');}
+  el('spinner').hidden=true;
+  el('heading').textContent='Payment verified';
+  el('message').textContent='Your payment has been verified successfully. Opening your order confirmation…';
+  document.querySelector('main').setAttribute('aria-busy','false');
+  window.location.replace('/order-confirmation.html?order='+encodeURIComponent(orderId));
+ }catch(error){failed((error&&error.message)||'We could not verify the payment with Razorpay.');}
 })();
 </script>
 </body>
