@@ -517,7 +517,7 @@ $('#imageFile').addEventListener('change',()=>{
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName)$('#imageStatus').textContent='Gallery display name: '+typedName+'. The actual photo filename is handled separately.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
- const file=$('#imageFile').files[0],category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||'',button=$('#uploadImageButton');
+ const file=$('#imageFile').files[0],category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||$('#imageCategory').value||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
  if(!category){$('#imageStatus').textContent='Choose a menu image folder first.';return}
  if(!itemKey){$('#imageStatus').textContent='Select the existing menu item this photo belongs to. Uploading a photo cannot create a menu item.';$('#imageMapItem').focus();return}
