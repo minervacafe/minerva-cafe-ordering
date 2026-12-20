@@ -7,9 +7,11 @@ const path = require('node:path');
 
 const port = Number(process.env.TEST_PORT || 18765);
 const base = `http://127.0.0.1:${port}`;
-const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'menu-catalog.json'), 'utf8'));
-const [itemName, itemPrices] = Object.entries(catalog)[0];
-const itemPrice = Number(itemPrices[0]);
+const priceCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'menu-price-catalog.json'), 'utf8'));
+const firstPriceRecord = priceCatalog.items[0];
+const itemName = firstPriceRecord.name;
+const itemPrice = Number(firstPriceRecord.fields[0].default);
+const itemPriceKey = firstPriceRecord.id;
 const ownerEmail = 'integration-owner@example.test';
 const ownerPassword = 'Integration-Owner-Password-2026!';
 let server;
@@ -85,7 +87,7 @@ async function run() {
     customer: { name: 'Integration Test', phone: '9876543210', email: 'integration@example.test' },
     orderType: 'pickup',
     paymentMethod: 'pickup',
-    items: [{ name: itemName, price: itemPrice, quantity: 1 }]
+    items: [{ name: itemName, price: itemPrice, priceKey: itemPriceKey, quantity: 1 }]
   };
   response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(pickupOrder) });
   assert.equal(response.status, 200, 'valid pickup checkout should create an order');
