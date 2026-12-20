@@ -387,7 +387,7 @@ async function editMenuItemName(itemKey,currentName){
 }
 async function loadImageFiles(keepSelectedName=''){
  const categorySlug=$('#imageCategory').value,option=$('#imageCategory').selectedOptions[0];
- const folder=option?.dataset.folder||'',root=$('#imageGallery');
+ const folder=option?.dataset.folder||categorySlug||'',root=$('#imageGallery');
  root.replaceChildren();selectedImageName='';selectedImageCategory=folder;
  if(!categorySlug){$('#imageStatus').textContent='Choose a menu category first.';return}
  if(!menuVisibilityCatalog||!menuVisibilityDraft)await loadMenuVisibility();
