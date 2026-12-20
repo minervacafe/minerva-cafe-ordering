@@ -410,6 +410,18 @@ app.post('/api/admin/menu-items', async (req,res) => {
     res.status(201).json({saved:true,item:inserted.rows[0]});
   } catch(e) { console.error('admin menu item create:',e.message); res.status(400).json({error:e.message||'Could not add menu item.'}); }
 });
+app.put('/api/admin/menu-items/:id', async (req,res) => {
+  if(!requireOwner(req,res)) return;
+  try {
+    const id=cleanText(req.params.id,80),body=req.body||{};
+    const price=Number(body.price);
+    if(!Number.isFinite(price)||price<=0||price>500000) return res.status(400).json({error:'Enter a valid price greater than zero and no more than ₹500,000.'});
+    if(typeof body.isAvailable!=='boolean') return res.status(400).json({error:'Choose whether this item is available.'});
+    const result=await pool.query("UPDATE admin_menu_items SET price=$2,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,is_available",[id,price,body.isAvailable]);
+    if(!result.rowCount) return res.status(404).json({error:'Menu item was not found or is deleted.'});
+    res.json({saved:true,item:result.rows[0]});
+  } catch(e) { console.error('admin menu item update:',e.message); res.status(400).json({error:'Could not update this menu item.'}); }
+});
 app.delete('/api/admin/menu-items/:id', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
