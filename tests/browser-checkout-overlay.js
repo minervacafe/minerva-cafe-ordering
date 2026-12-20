@@ -117,7 +117,7 @@ async function createPage(browser, mode) {
   });
   await page.goto('http://127.0.0.1:18767/');
   await page.waitForFunction(() => !!document.querySelector('#minerva-cart-checkout'));
-  await page.locator('#minerva-cart-toggle').click();
+  await page.locator('#mvc-open-cart').click();
   await page.locator('#minerva-cart-checkout').click();
   await page.locator('#mc-checkout-form [name="name"]').fill('Browser Test');
   await page.locator('#mc-checkout-form [name="phone"]').fill('9876543210');
