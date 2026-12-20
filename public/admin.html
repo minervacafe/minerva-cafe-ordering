@@ -774,7 +774,7 @@ async function loadAddedMenuItems(){
   status.textContent='Loaded '+items.length+' added menu item'+(items.length===1?'':'s')+'.';
  }catch(e){status.textContent=e.message}
 }
-function normalizeAddedItemName(value){return String(value||'').normalize('NFKC').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ')}
+function normalizeAddedItemName(value){return String(value||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ')}
 $('#addMenuItemForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('#addMenuItemButton');button.disabled=true;let createdItem=null;
  $('#addedMenuItemsStatus').textContent='Checking for an existing item…';
