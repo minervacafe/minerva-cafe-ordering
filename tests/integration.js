@@ -234,6 +234,11 @@ async function run() {
   assert.equal(body.allowance, 2);
   assert.ok(body.staff.some(person => person.email === 'integration-staff@example.test'));
 
+  response = await request('/api/admin/logout', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 200, 'staff logout should succeed');
+  response = await request('/api/admin/me', {}, staffCookie);
+  assert.equal(response.status, 401, 'logged-out staff session must no longer be authorized');
+
   // Owner can deactivate staff; an inactive account must no longer authenticate.
   response = await request('/api/admin/staff/' + staffId + '/status', {
     method: 'POST', body: JSON.stringify({ active: false })
@@ -246,10 +251,7 @@ async function run() {
   });
   assert.equal(response.status, 401, 'inactive staff must not be able to log in');
 
-  response = await request('/api/admin/logout', { method: 'POST' }, staffCookie);
-  assert.equal(response.status, 200, 'staff logout should succeed');
-  response = await request('/api/admin/me', {}, staffCookie);
-  assert.equal(response.status, 401, 'logged-out staff session must no longer be authorized');
+
 
   console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout, attendance time-in/time-out, leave request approval and special review, leave balances, and staff deactivation.');
 }
