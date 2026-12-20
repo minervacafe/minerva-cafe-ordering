@@ -131,6 +131,27 @@ async function run() {
   assert.equal(body.paymentMethod, 'pickup');
   assert.equal(body.total, itemPrice);
   assert.equal(body.paymentStatus, 'Payment due at pickup');
+  let pickupConfirmation = await renderConfirmation({
+    orderId: pickupId, status: 'awaiting_payment', paymentMethod: 'pickup',
+    paymentStatus: body.paymentStatus, orderType: 'pickup', fulfillmentStatus: 'order_received',
+    total: itemPrice, items: [{ name: itemName, quantity: 1, price: itemPrice }]
+  });
+  assert.equal(pickupConfirmation.nodes.get('payment-status').textContent, 'Payment due at pickup');
+  assert.match(pickupConfirmation.nodes.get('intro').textContent, /due at pickup/);
+  assert.equal(pickupConfirmation.local.get('minervaCafeCart'), '[]',
+    'confirmation page must clear the persisted cart');
+  assert.ok(pickupConfirmation.session.has('minervaLastOrderConfirmation'),
+    'confirmation page must save the receipt snapshot');
+
+  const paidConfirmation = await renderConfirmation({
+    orderId: pickupId, status: 'paid', paymentMethod: 'razorpay',
+    paymentDetails: { method: 'card', card: { network: 'Visa', type: 'credit' } },
+    paymentStatus: 'Payment successful — captured and verified',
+    orderType: 'pickup', fulfillmentStatus: 'order_received', total: itemPrice, items: []
+  });
+  assert.equal(paidConfirmation.nodes.get('payment-status').textContent, 'Payment received');
+  assert.equal(paidConfirmation.nodes.get('payment-type').textContent, 'Card – Visa credit');
+  assert.match(paidConfirmation.nodes.get('intro').textContent, /payment has been verified/);
 
   response = await request('/api/orders/not-an-order/receipt');
   assert.equal(response.status, 400, 'malformed receipt IDs must be rejected');
