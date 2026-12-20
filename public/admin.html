@@ -578,7 +578,10 @@ async function loadMenuPrices(){
   menuPriceCatalog=Array.isArray(data.catalog)?data.catalog:[];
   menuPriceValues=data.prices&&typeof data.prices==='object'?data.prices:{};
   const groups=new Map();
+  const duplicatePriceNames=new Map();
   for(const item of menuPriceCatalog){
+   const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();
+   duplicatePriceNames.set(duplicateKey,(duplicatePriceNames.get(duplicateKey)||0)+1);
    if(!groups.has(item.category))groups.set(item.category,{label:item.categoryLabel||item.category,items:[]});
    groups.get(item.category).items.push(item);
   }
@@ -591,6 +594,13 @@ async function loadMenuPrices(){
     const card=document.createElement('div');card.dataset.priceSearch=(item.name+' '+group.label).toLowerCase();
     card.style.cssText='border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px';
     const heading=document.createElement('strong');heading.textContent=item.name;card.appendChild(heading);
+    const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();
+    if((duplicatePriceNames.get(duplicateKey)||0)>1){
+     const record=document.createElement('span');
+     record.textContent='Separate menu entry #'+(Number(item.index)+1)+' · edit this price record only';
+     record.style.cssText='font-size:12px;color:var(--muted);margin-top:-5px';
+     card.appendChild(record);
+    }
     const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px';
     const current=Array.isArray(menuPriceValues[item.id])?menuPriceValues[item.id]:item.fields.map(field=>field.default);
     item.fields.forEach((field,index)=>{
