@@ -56,6 +56,7 @@
   el('payment-status').textContent=order.paymentStatus||'Order received';
   const progressLabels={order_received:'Order received',heading_to_restaurant:'Heading to restaurant',picking_up_order:'Picking up your order now',preparing_order:'Preparing your order',out_for_delivery:'Out for delivery',order_delivered:'Order delivered'};
   el('order-progress').textContent=progressLabels[order.fulfillmentStatus]||'Order received';
+  if(order.fulfillmentStatus!=='order_delivered'){const progressTimer=setInterval(async()=>{try{const latestResponse=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/receipt',{credentials:'same-origin',cache:'no-store'});if(!latestResponse.ok)return;const latest=await latestResponse.json();const latestStatus=latest.fulfillmentStatus||'order_received';el('order-progress').textContent=progressLabels[latestStatus]||'Order received';if(latestStatus==='order_delivered')clearInterval(progressTimer);}catch(_error){}},15000);}
   el('total').textContent=money(order.total);
   const box=el('items');box.replaceChildren();
   (Array.isArray(order.items)?order.items:[]).forEach(item=>{
