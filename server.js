@@ -424,7 +424,7 @@ app.post('/api/admin/menu-items', async (req,res) => {
     if(sizes.length<1||sizes.length>12) return res.status(400).json({error:'Add between 1 and 12 size and price entries.'});
     const cleanSizes=sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
     const labels=cleanSizes.map(size=>normalizeMenuName(size.label));
-    if(cleanSizes.some(size=>size.label.length<1||!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels).size!==labels.length)
+    if((cleanSizes.length>1&&cleanSizes.some(size=>size.label.length<1))||cleanSizes.some(size=>!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels.filter(Boolean)).size!==labels.filter(Boolean).length)
       return res.status(400).json({error:'Each size needs a unique name and a price greater than zero and no more than ₹500,000.'});
     client=await pool.connect();
     await client.query('BEGIN');
