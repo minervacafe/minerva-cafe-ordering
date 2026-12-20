@@ -382,10 +382,10 @@ async function run() {
   assert.equal(body.verified, true, 'GitHub image and item mapping should be read back and verified');
   response = await request('/api/admin/menu-items', {}, ownerCookie);
   body = await json(response);
-  assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\\.png$/, 'database item should retain the uploaded image URL');
+  assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\.png$/, 'database item should retain the uploaded image URL');
   response = await request('/api/menu-items/public');
   body = await json(response);
-  assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\\.png$/, 'customer menu should expose the assigned image URL');
+  assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\.png$/, 'customer menu should expose the assigned image URL');
 
   response = await request('/api/admin/menu-items', {
     method: 'POST',
