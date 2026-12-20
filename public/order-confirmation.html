@@ -26,28 +26,49 @@
 </main>
 <nav class="page-actions" aria-label="Next steps"><a class="primary" href="/" onclick="sessionStorage.removeItem('minervaLastOrderConfirmation')">Place another order</a><a class="secondary" href="/">Back to home</a></nav>
 <script>
-(function(){
- // Final safety net: a successful confirmation must never reopen with the previous cart.
+(async function(){
  try{localStorage.setItem('minervaCafeCart','[]');}catch(e){}
  try{sessionStorage.removeItem('minervaCafeCart');}catch(e){}
- let order=null;try{order=JSON.parse(sessionStorage.getItem('minervaLastOrderConfirmation')||'null')}catch(e){}
  const el=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
- if(!order||!order.orderId){el('heading').textContent='Welcome to Minerva Cafe';el('intro').textContent='Your order confirmation details are not available in this browser session. If you have placed an order, please contact the cafe with your payment reference.';el('order-number').textContent='';el('order-type').textContent='—';el('payment-type').textContent='—';el('payment-status').textContent='Check with the cafe';el('total').textContent='—';return;}
- el('order-number').textContent='Order number: '+order.orderId;
- el('order-type').textContent=order.orderType==='delivery'?'Delivery':'Pickup';
- const paymentMethod=String(order.paymentType||order.paymentMethod||'').toLowerCase();
- const paymentDetails=order.paymentDetails&&typeof order.paymentDetails==='object'?order.paymentDetails:{};
- const paymentLabels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
- let paymentLabel=paymentLabels[paymentMethod]||(paymentMethod==='online'?'Online':String(order.paymentType||order.paymentMethod||'Not available'));
- if(paymentMethod==='wallet'&&paymentDetails.wallet)paymentLabel='Wallet – '+String(paymentDetails.wallet);
- if(paymentMethod==='netbanking'&&paymentDetails.bank)paymentLabel='Net Banking – '+String(paymentDetails.bank);
- if(paymentMethod==='card'&&paymentDetails.card){const cardParts=[paymentDetails.card.network,paymentDetails.card.type].filter(Boolean);if(cardParts.length)paymentLabel='Card – '+cardParts.join(' ');}
- el('payment-type').textContent=paymentLabel;
- el('payment-status').textContent=order.paymentStatus||'Order received';
- el('total').textContent=money(order.total);
- const box=el('items');(Array.isArray(order.items)?order.items:[]).forEach(item=>{const row=document.createElement('div');row.className='item';const name=document.createElement('span');name.textContent=(item.name||'Menu item')+' × '+Number(item.quantity||1);const price=document.createElement('strong');price.textContent=money(Number(item.price||0)*Number(item.quantity||1));row.append(name,price);box.append(row)});
- if(order.paymentMethod==='razorpay'){el('intro').textContent='Your payment has been verified and your order has been confirmed. Thank you!';}
- else{el('intro').textContent='Your order has been placed. Payment is due '+(order.paymentMethod==='cod'?'on delivery':'at pickup')+'. Thank you!';}
+ const params=new URLSearchParams(window.location.search),orderId=params.get('order');
+ const paymentLabel=order=>{
+  const method=String(order.paymentDetails?.method||order.paymentMethod||'').toLowerCase(),details=order.paymentDetails||{};
+  const labels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
+  let label=labels[method]||(method==='online'?'Online':String(order.paymentMethod||'Not available'));
+  if(method==='wallet'&&details.wallet)label='Wallet – '+details.wallet;
+  if(method==='netbanking'&&details.bank)label='Net Banking – '+details.bank;
+  if(method==='card'&&details.card){const parts=[details.card.network,details.card.type].filter(Boolean);if(parts.length)label='Card – '+parts.join(' ');}
+  return label;
+ };
+ if(!orderId){
+  el('heading').textContent='Welcome to Minerva Cafe';
+  el('intro').textContent='Your order number is missing. If you have placed an order, please contact the cafe with your payment reference.';
+  el('payment-status').textContent='Check with the cafe';return;
+ }
+ try{
+  const response=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/receipt',{credentials:'same-origin',cache:'no-store'});
+  const order=await response.json();
+  if(!response.ok)throw new Error(order.error||'Order details could not be retrieved.');
+  el('order-number').textContent='Order number: '+order.orderId;
+  el('order-type').textContent=order.orderType==='delivery'?'Delivery':'Pickup';
+  el('payment-type').textContent=paymentLabel(order);
+  el('payment-status').textContent=order.paymentStatus||'Order received';
+  el('total').textContent=money(order.total);
+  const box=el('items');box.replaceChildren();
+  (Array.isArray(order.items)?order.items:[]).forEach(item=>{
+   const row=document.createElement('div');row.className='item';
+   const name=document.createElement('span');name.textContent=(item.name||'Menu item')+' × '+Number(item.quantity||1);
+   const price=document.createElement('strong');price.textContent=money(Number(item.price||0)*Number(item.quantity||1));
+   row.append(name,price);box.append(row);
+  });
+  el('intro').textContent=order.status==='paid'?'Your payment has been verified and your order has been confirmed. Thank you!':order.paymentMethod==='cod'?'Your order has been placed. Payment is due on delivery. Thank you!':order.paymentMethod==='pickup'?'Your order has been placed. Payment is due at pickup. Thank you!':'Your order is being confirmed. Please contact the cafe if you need assistance.';
+  try{sessionStorage.setItem('minervaLastOrderConfirmation',JSON.stringify({...order,paymentType:order.paymentDetails?.method||order.paymentMethod}));}catch(e){}
+ }catch(error){
+  el('heading').textContent='Order details unavailable';
+  el('intro').textContent=(error.message||'We could not retrieve this order.')+' Please contact Minerva Cafe with your order number.';
+  el('order-number').textContent='Order number: '+orderId;
+  el('payment-status').textContent='Check with the cafe';
+ }
 })();
 </script>
 </body>
