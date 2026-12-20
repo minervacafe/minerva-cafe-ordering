@@ -35,12 +35,13 @@ const ready = (async () => {
   await pool.query('CREATE INDEX IF NOT EXISTS customer_password_resets_customer_idx ON customer_password_resets(customer_id,created_at DESC)');
 })();
 router.use(async (_req,res,next)=>{try{await ready;next()}catch(e){console.error('customer account initialization:',e.message);res.status(503).json({error:'Customer accounts are temporarily unavailable.'})}});
-router.use(session({
+const sessionMiddleware=session({
   name:'minerva_customer',
   store:new PgSession({pool,tableName:'customer_sessions',createTableIfMissing:true}),
   secret:sessionSecret,resave:false,saveUninitialized:false,
   cookie:{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',maxAge:30*24*60*60*1000}
-}));
+});
+router.use(sessionMiddleware);
 router.use(async(req,res,next)=>{
   if(!req.session.customer)return next();
   try{
@@ -121,3 +122,4 @@ router.get('/orders',async(req,res)=>{
   }catch(e){console.error('customer orders:',e.message);res.status(503).json({error:'Could not load your bills.'})}
 });
 module.exports=router;
+module.exports.sessionMiddleware=sessionMiddleware;
