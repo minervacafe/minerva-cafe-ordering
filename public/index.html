@@ -698,12 +698,18 @@ CSS
 /* Preserve the original card styling/angles while keeping the four image blocks aligned. */
 #menu .menu-carousel-nav{display:none!important}
 #menu #homepageImageCarousel{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px;max-width:1240px;padding:2px;margin:0 auto;overflow:visible}
-#menu #homepageImageCarousel .menu-card{min-width:0;min-height:260px;flex:none;overflow:hidden}
+#menu #homepageImageCarousel .menu-card{min-width:0;width:100%;min-height:260px;height:260px;flex:none;overflow:hidden;display:flex;align-items:stretch;justify-content:center}
+#menu #homepageImageCarousel .menu-card img{display:block;width:100%;height:100%;object-fit:cover;flex:1 1 auto}
 #menu #homepageImageCarousel .menu-card img{opacity:1;transition:opacity .45s ease,transform .5s}
 #menu #homepageImageCarousel .menu-card img.is-changing{opacity:.12}
 @media(max-width:900px){#menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:650px){#menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}#menu #homepageImageCarousel .menu-card{min-height:190px}}
+@media(max-width:650px){#menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}#menu #homepageImageCarousel .menu-card{min-height:190px;height:190px}}
 @media(prefers-reduced-motion:reduce){#menu #homepageImageCarousel .menu-card img{transition:none}}
+#menu .item-price-row[data-added-menu-id]{display:grid!important;grid-template-columns:minmax(0,1fr) auto 48px auto;align-items:center;column-gap:10px;width:100%}
+#menu .item-price-row[data-added-menu-id]>span:first-child{text-align:left;min-width:0;justify-self:start;overflow-wrap:anywhere}
+#menu .item-price-row[data-added-menu-id]>img{width:44px;height:44px;object-fit:cover;justify-self:end;grid-column:3}
+#menu .item-price-row[data-added-menu-id]>.mc-add{justify-self:end;grid-column:4;margin-left:0!important}
+@media(max-width:480px){#menu .item-price-row[data-added-menu-id]{grid-template-columns:minmax(0,1fr) auto 42px auto;column-gap:6px;font-size:14px}}
 </style>
 </head>
 
@@ -747,7 +753,8 @@ CSS
     <a href="#visit">
      Contact
     </a>
-    <a class="btn" href="#" id="minerva-my-account-link">My Account</a>
+    <a class="btn" href="#" id="minerva-create-account-link">Create Account</a>
+    <a class="btn" href="#" id="minerva-login-link">Login</a>
     <a class="btn nav-reserve" href="#visit">
      Reserve a Table ↗
     </a>
@@ -5238,9 +5245,9 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
     const sizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'',price:item.price}];
     for(const size of sizes){
      const row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;
-     const label=document.createElement('span');label.textContent=item.name+(size.label?' ('+size.label+')':'');
-     const price=document.createElement('strong');price.textContent='₹'+Number(size.price).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/-';
-     row.title=item.description||item.name;row.append(label,price);
+     const label=document.createElement('span');label.textContent=item.name+(sizes.length>1&&size.label?' ('+size.label+')':'');
+     const price=document.createElement('strong');price.textContent='₹'+Number(size.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';
+     row.title=item.name;row.append(label,price);
      if(item.image_url&&(/^(https?:\/\/|\/)/i.test(item.image_url))){const image=document.createElement('img');image.src=item.image_url;image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
      menu.append(row);
     }
@@ -5359,7 +5366,8 @@ body{padding-bottom:76px}
  const modal=document.getElementById('mc-account-modal'), msg=document.getElementById('mc-account-message'), auth=document.getElementById('mc-account-auth'), dash=document.getElementById('mc-account-dashboard'), login=document.getElementById('mc-account-login'), register=document.getElementById('mc-account-register'), ordersBox=document.getElementById('mc-account-orders');
  const show=()=>{modal.hidden=false;modal.style.display='flex';}; const hide=()=>{modal.hidden=true;modal.style.display='none';};
  window.minervaCustomer=null; window.openMinervaAccount=()=>{show();refreshMe()};
- document.getElementById('minerva-my-account-link').addEventListener('click',e=>{e.preventDefault();window.openMinervaAccount()});
+ document.getElementById('minerva-create-account-link').addEventListener('click',e=>{e.preventDefault();window.openMinervaAccount();document.getElementById('mc-account-show-register').click()});
+ document.getElementById('minerva-login-link').addEventListener('click',e=>{e.preventDefault();window.openMinervaAccount();document.getElementById('mc-account-show-login').click()});
  document.getElementById('mc-account-close').addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide()});
  document.getElementById('mc-account-show-login').addEventListener('click',()=>{login.hidden=false;register.hidden=true;document.getElementById('mc-account-new-customer').hidden=false;document.getElementById('mc-account-existing-customer').hidden=true;msg.textContent=''});
  document.getElementById('mc-account-show-register').addEventListener('click',()=>{login.hidden=true;register.hidden=false;document.getElementById('mc-account-new-customer').hidden=true;document.getElementById('mc-account-existing-customer').hidden=false;msg.textContent=''});
