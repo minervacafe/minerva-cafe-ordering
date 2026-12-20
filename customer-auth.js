@@ -24,6 +24,8 @@ const ready = (async () => {
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await pool.query('CREATE INDEX IF NOT EXISTS customer_accounts_active_idx ON customer_accounts(active)');
+  await pool.query('ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS google_sub TEXT');
+  await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_google_sub_idx ON customer_accounts(google_sub) WHERE google_sub IS NOT NULL');
   await pool.query(`CREATE TABLE IF NOT EXISTS customer_password_resets (
     id BIGSERIAL PRIMARY KEY,
     customer_id BIGINT NOT NULL REFERENCES customer_accounts(id) ON DELETE CASCADE,
@@ -81,6 +83,63 @@ router.post('/login',async(req,res)=>{
     req.session.regenerate(err=>{if(err)return res.status(500).json({error:'Could not start a secure session.'});req.session.customer=customer;req.session.save(saveErr=>{if(saveErr)return res.status(500).json({error:'Could not save your sign-in session.'});res.json({customer})})});
   }catch(e){console.error('customer login:',e.message);res.status(500).json({error:'Sign-in failed. Please try again.'})}
 });
+
+
+async function verifyGoogleCredential(credential) {
+  const clientId = process.env.GOOGLE_CLIENT_ID || '';
+  if (!clientId) throw Object.assign(new Error('Google sign-in is not configured yet.'), { status: 503 });
+  if (typeof credential !== 'string' || credential.length < 100 || credential.length > 10000) throw Object.assign(new Error('Google sign-in could not be verified.'), { status: 401 });
+  const response = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+  if (!response.ok) throw Object.assign(new Error('Google sign-in could not be verified. Please try again.'), { status: 401 });
+  const claims = await response.json();
+  const now = Math.floor(Date.now() / 1000);
+  if (claims.aud !== clientId || !['accounts.google.com','https://accounts.google.com'].includes(claims.iss) ||
+      claims.email_verified !== 'true' || !claims.sub || !claims.email ||
+      !Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now) {
+    throw Object.assign(new Error('Google sign-in could not be verified. Please try again.'), { status: 401 });
+  }
+  return { sub: String(claims.sub), email: String(claims.email).trim().toLowerCase(), name: String(claims.name || '').trim().slice(0,120) };
+}
+
+router.get('/google-config', (_req,res) => res.json({ clientId: process.env.GOOGLE_CLIENT_ID || '' }));
+router.post('/google', async (req,res) => {
+  try {
+    const identity = await verifyGoogleCredential(req.body?.credential);
+    let found = await pool.query('SELECT id,name,email,phone,active,google_sub FROM customer_accounts WHERE email=$1', [identity.email]);
+    let customer = found.rows[0];
+    if (customer && !customer.active) return res.status(403).json({ error: 'Your customer account is inactive. Please contact Minerva Cafe.' });
+    if (customer && customer.google_sub && customer.google_sub !== identity.sub) return res.status(409).json({ error: 'This email is already linked to a different Google account. Please sign in using your existing method.' });
+    if (!customer) {
+      const generatedHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 12);
+      const displayName = identity.name.length >= 2 ? identity.name : identity.email.split('@')[0];
+      try {
+        const created = await pool.query('INSERT INTO customer_accounts(name,email,phone,password_hash,google_sub) VALUES($1,$2,$3,$4,$5) RETURNING id,name,email,phone', [displayName,identity.email,'',generatedHash,identity.sub]);
+        customer = created.rows[0];
+      } catch (insertError) {
+        if (insertError.code !== '23505') throw insertError;
+        found = await pool.query('SELECT id,name,email,phone,active,google_sub FROM customer_accounts WHERE email=$1', [identity.email]);
+        customer = found.rows[0];
+        if (!customer || !customer.active || (customer.google_sub && customer.google_sub !== identity.sub)) return res.status(409).json({ error: 'This Google account could not be linked to the existing customer account.' });
+      }
+    }
+    if (!customer.google_sub) {
+      const linked = await pool.query('UPDATE customer_accounts SET google_sub=$1,updated_at=NOW() WHERE id=$2 AND (google_sub IS NULL OR google_sub=$1) RETURNING id,name,email,phone', [identity.sub,customer.id]);
+      if (!linked.rowCount) return res.status(409).json({ error: 'This customer account is already linked to another Google account.' });
+      customer = linked.rows[0];
+    }
+    customer = { id: customer.id, name: customer.name, email: customer.email, phone: customer.phone || '' };
+    req.session.regenerate(err => {
+      if (err) return res.status(500).json({ error: 'Could not start a secure session.' });
+      req.session.customer = customer;
+      req.session.save(saveErr => saveErr ? res.status(500).json({ error: 'Could not save your sign-in session.' }) : res.json({ customer }));
+    });
+  } catch (e) {
+    if (e.status) return res.status(e.status).json({ error: e.message });
+    console.error('customer Google sign-in:', e.message);
+    res.status(503).json({ error: 'Google sign-in is temporarily unavailable. Please try again.' });
+  }
+});
+
 router.get('/me',(req,res)=>res.json({customer:req.session.customer||null}));
 router.post('/logout',(req,res)=>req.session.destroy(err=>{if(err)return res.status(500).json({error:'Could not sign out.'});res.clearCookie('minerva_customer',{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'});res.json({ok:true})}));
 router.post('/forgot-password',async(req,res)=>{
