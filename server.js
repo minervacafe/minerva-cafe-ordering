@@ -506,7 +506,7 @@ function testGitHubConfig() {
 }
 function githubApiBaseUrl() {
   const testOverride=process.env.NODE_ENV==='test'&&process.env.GITHUB_API_BASE_URL;
-  return testOverride?String(testOverride).replace(/\\/$/,''):'https://api.github.com';
+  return testOverride?String(testOverride).replace(/\/$/,''):'https://api.github.com';
 }
 function githubContentsUrl(repository,relativePath,branch) {
   const encoded=relativePath.split('/').map(encodeURIComponent).join('/');
