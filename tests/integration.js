@@ -171,11 +171,17 @@ async function run() {
   response = await request('/api/admin/orders/' + createdOrderId + '/status', {
     method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'out_for_delivery' })
   }, ownerCookie);
-  assert.notEqual(response.status, 200, 'invalid route must not mutate order progress');
+  assert.equal(response.status, 409, 'order progress must not skip required delivery stages');
   response = await request('/api/admin/orders/' + createdOrderId + '/status', {
-    method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'out_for_delivery' })
+    method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'heading_to_restaurant' })
   }, ownerCookie);
-  assert.equal(response.status, 404, 'unknown status route should not be mistaken for a successful update');
+  assert.equal(response.status, 200, 'owner should advance an order by exactly one delivery stage');
+  body = await json(response);
+  assert.equal(body.fulfillmentStatus, 'heading_to_restaurant');
+  response = await request('/api/orders/' + createdOrderId + '/receipt');
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.equal(body.fulfillmentStatus, 'heading_to_restaurant', 'receipt should expose the updated delivery stage');
 
   response = await request('/api/admin/logout', { method: 'POST' }, staffCookie);
   assert.equal(response.status, 200, 'staff logout should succeed');
