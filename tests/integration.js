@@ -125,6 +125,36 @@ async function run() {
   response = await request('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ closingTime: '25:99', paidLeaveAllowance: 99 }) }, ownerCookie);
   assert.equal(response.status, 400, 'invalid admin settings must be rejected');
 
+  // Owner menu controls persist availability and item descriptions to public APIs.
+  response = await request('/api/admin/menu-visibility', {}, ownerCookie);
+  assert.equal(response.status, 200, 'owner should load the menu visibility catalog');
+  body = await json(response);
+  const firstMenuCategory = body.catalog.categories[0];
+  const firstMenuItem = firstMenuCategory.items[0];
+  const visibilityUpdate = {
+    categories: { [firstMenuCategory.slug]: false },
+    items: { [firstMenuItem.key]: false },
+    descriptions: { [firstMenuItem.key]: 'Integration test description' },
+    names: {}
+  };
+  response = await request('/api/admin/menu-visibility', {
+    method: 'PUT', body: JSON.stringify(visibilityUpdate)
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should save menu availability and descriptions');
+  response = await request('/api/menu-visibility/public');
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.equal(body.categories[firstMenuCategory.slug], false, 'public menu should reflect hidden category');
+  assert.equal(body.items[firstMenuItem.key], false, 'public menu should reflect hidden item');
+  response = await request('/api/menu-item-descriptions/public');
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.equal(body.descriptions[firstMenuItem.key], 'Integration test description', 'public menu should expose updated description');
+  response = await request('/api/admin/menu-visibility', {
+    method: 'PUT', body: JSON.stringify({ categories: { unknown: false }, items: {}, descriptions: {}, names: {} })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'unknown menu category keys must be rejected');
+
   response = await request('/api/admin/staff', {
     method: 'POST',
     body: JSON.stringify({ email: 'integration-staff@example.test', password: 'Integration-Staff-Password-2026!' })
@@ -199,6 +229,12 @@ async function run() {
   assert.equal(response.status, 200, 'staff should be able to time out after time-in');
   response = await request('/api/admin/attendance/time-out', { method: 'POST' }, staffCookie);
   assert.equal(response.status, 409, 'duplicate time-out must be rejected');
+  response = await request('/api/admin/attendance/today', {}, ownerCookie);
+  assert.equal(response.status, 200, 'owner should see all staff attendance');
+  body = await json(response);
+  assert.equal(body.role, 'owner');
+  const attendanceRow = body.attendance.find(person => person.email === 'integration-staff@example.test');
+  assert.equal(attendanceRow.status, 'present', 'owner attendance view should show staff present');
 
   // Future leave requests longer than two days must be flagged for special review.
   const leaveStart = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
@@ -253,7 +289,7 @@ async function run() {
 
 
 
-  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout, attendance time-in/time-out, leave request approval and special review, leave balances, and staff deactivation.');
+  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout, attendance time-in/time-out, leave request approval and special review, leave balances, staff deactivation, and menu availability/description persistence.');
 }
 run().catch(error => {
   console.error(error);
