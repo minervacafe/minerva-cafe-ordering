@@ -42,15 +42,15 @@ async function createPage(browser){
    const overlay=document.querySelector('.razorpay-container');
    const cart=document.getElementById('minerva-cart-panel');
    const bar=document.getElementById('minerva-view-cart-bar');
-   sessionStorage.setItem('browserCheckoutCleanup',JSON.stringify({
+   try{sessionStorage.setItem('browserCheckoutCleanup',JSON.stringify({
     checkoutHidden:!modal||modal.hidden||getComputedStyle(modal).display==='none',
     razorpayOverlayPresent:!!overlay,cartPanelHidden:!cart||cart.hidden,
     cartBarHidden:!bar||bar.hidden||getComputedStyle(bar).display==='none'
-   }));
+   }));}catch(error){}
   });
  });
  const page=await context.newPage();
- page.on('pageerror',error=>console.error('Checkout page script error:',error.message));
+ page.on('pageerror',error=>console.error('Checkout page script error:',error.stack||error.message));
  // Keep the page offline except for its own static files and the mocked payment/API endpoints.
  await page.route('**/*',route=>{
   const url=route.request().url();
@@ -74,7 +74,10 @@ async function createPage(browser){
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
  await page.evaluate(()=>localStorage.setItem('minervaCafeCart',JSON.stringify([{name:'Browser Test Item',price:100,qty:1,priceKey:'browser:test'}])));
  await page.reload();
- await page.waitForFunction(()=>document.getElementById('minerva-cart-count')?.textContent==='1');
+ await page.waitForTimeout(500);
+ const cartState=await page.evaluate(()=>({count:document.getElementById('minerva-cart-count')?.textContent,stored:localStorage.getItem('minervaCafeCart'),checkout:!!document.getElementById('minerva-cart-checkout')}));
+ console.log('Actual checkout page cart fixture:',JSON.stringify(cartState));
+ assert.equal(cartState.count,'1','actual ordering page should restore the seeded cart before checkout');
  await page.locator('#mvc-open-cart').click();
  await page.locator('#minerva-cart-checkout').click();
  await page.locator('#minerva-checkout-modal').waitFor({state:'visible'});
