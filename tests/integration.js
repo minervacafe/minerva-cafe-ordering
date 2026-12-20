@@ -110,6 +110,42 @@ async function run() {
   response = await request('/api/payment/verify', { method: 'POST', body: JSON.stringify({}) });
   assert.equal(response.status, 400, 'payment verification must reject missing fields');
 
+  // Payment-method and order-type combinations must be rejected before order creation.
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify({
+    ...pickupOrder, paymentMethod: 'cod'
+  }) });
+  assert.equal(response.status, 400, 'COD must not be available for pickup orders');
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify({
+    ...pickupOrder, paymentMethod: 'not-a-payment-method'
+  }) });
+  assert.equal(response.status, 400, 'unknown payment methods must be rejected');
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify({
+    ...pickupOrder, customer: { ...pickupOrder.customer, email: 'not-an-email' }
+  }) });
+  assert.equal(response.status, 400, 'invalid customer email must be rejected');
+
+  // A bad Razorpay signature must never mark an order as paid or call Razorpay.
+  const { Client: PaymentTestClient } = require('pg');
+  const paymentTestDb = new PaymentTestClient({ connectionString: process.env.DATABASE_URL });
+  await paymentTestDb.connect();
+  try {
+    await paymentTestDb.query(
+      "UPDATE cafe_orders SET status='payment_pending',payment_method='razorpay',razorpay_order_id='order_test_signature_guard' WHERE order_id=$1",
+      [pickupId]
+    );
+    response = await request('/api/payment/verify', { method: 'POST', body: JSON.stringify({
+      orderId: pickupId, razorpay_order_id: 'order_test_signature_guard',
+      razorpay_payment_id: 'pay_test_unverified', razorpay_signature: 'invalid-signature'
+    }) });
+    assert.equal(response.status, 400, 'invalid Razorpay signatures must be rejected');
+    body = await json(response);
+    assert.match(body.error, /signature verification failed/i);
+    const unchanged = await paymentTestDb.query('SELECT status FROM cafe_orders WHERE order_id=$1', [pickupId]);
+    assert.equal(unchanged.rows[0].status, 'payment_pending', 'invalid signature must not mark the order paid');
+  } finally {
+    await paymentTestDb.end();
+  }
+
   response = await request('/api/admin/me');
   assert.equal(response.status, 401, 'admin session endpoint must reject anonymous users');
   response = await request('/api/admin/orders');
