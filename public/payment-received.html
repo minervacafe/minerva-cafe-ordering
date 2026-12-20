@@ -45,48 +45,45 @@ h2{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:600;c
 <p class="next" id="next-step">Taking you to your order confirmation…</p>
 </main>
 <script>
-(function(){
- let order=null;
- try{order=JSON.parse(sessionStorage.getItem('minervaLastOrderConfirmation')||'null')}catch(e){}
- const params=new URLSearchParams(window.location.search);
- const orderId=params.get('order');
- const message=document.getElementById('payment-message');
- const number=document.getElementById('order-number');
- const next=document.getElementById('next-step');
- const itemBox=document.getElementById('payment-items');
- const total=document.getElementById('payment-total');
- const paymentType=document.getElementById('payment-type');
+(async function(){
+ const params=new URLSearchParams(window.location.search),orderId=params.get('order');
+ const message=document.getElementById('payment-message'),number=document.getElementById('order-number'),next=document.getElementById('next-step'),itemBox=document.getElementById('payment-items'),total=document.getElementById('payment-total'),paymentType=document.getElementById('payment-type');
  const money=value=>'₹'+Number(value||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
- if(!order||!order.orderId||!orderId||order.orderId!==orderId||order.paymentMethod!=='razorpay'||!String(order.paymentStatus||'').toLowerCase().includes('verified')){
-  message.textContent='We could not load the verified payment details for this order. Please contact Minerva Cafe before attempting another payment.';
-  number.textContent=orderId?'Order number: '+orderId:'';
-  next.textContent='Your payment status should be checked with the cafe.';
-  return;
- }
- number.textContent=order.orderId;
- const method=String(order.paymentType||order.paymentMethod||'').toLowerCase();
- const details=order.paymentDetails&&typeof order.paymentDetails==='object'?order.paymentDetails:{};
- const methodLabels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
- let methodLabel=methodLabels[method]||(method==='online'?'Online':String(order.paymentType||order.paymentMethod||'Online'));
- if(method==='wallet'&&details.wallet)methodLabel='Wallet – '+String(details.wallet);
- if(method==='netbanking'&&details.bank)methodLabel='Net Banking – '+String(details.bank);
- if(method==='card'&&details.card){const cardParts=[details.card.network,details.card.type].filter(Boolean);if(cardParts.length)methodLabel='Card – '+cardParts.join(' ');}
- paymentType.textContent=methodLabel;
- const items=Array.isArray(order.items)?order.items:[];
- if(!items.length){
-  const row=document.createElement('div');row.className='item';row.textContent='Item details are unavailable.';itemBox.append(row);
- }else{
-  items.forEach(item=>{
+ const methodLabel=(order)=>{
+  const method=String(order.paymentDetails?.method||order.paymentMethod||'online').toLowerCase(),details=order.paymentDetails||{};
+  const labels={upi:'UPI',card:'Card',netbanking:'Net Banking',wallet:'Wallet',emi:'EMI',paylater:'Pay Later',cod:'Cash on Delivery (COD)',pickup:'Pay at Pickup',razorpay:'Online'};
+  let label=labels[method]||(method==='online'?'Online':String(order.paymentMethod||'Online'));
+  if(method==='wallet'&&details.wallet)label='Wallet – '+details.wallet;
+  if(method==='netbanking'&&details.bank)label='Net Banking – '+details.bank;
+  if(method==='card'&&details.card){const parts=[details.card.network,details.card.type].filter(Boolean);if(parts.length)label='Card – '+parts.join(' ');}
+  return label;
+ };
+ if(!orderId){message.textContent='The order number is missing. Please contact Minerva Cafe before attempting another payment.';next.textContent='Your payment status should be checked with the cafe.';return;}
+ message.textContent='Retrieving your verified payment and order details…';
+ try{
+  const response=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/receipt',{credentials:'same-origin',cache:'no-store'});
+  const order=await response.json();
+  if(!response.ok)throw new Error(order.error||'Order details could not be retrieved.');
+  if(order.status!=='paid'||order.paymentMethod!=='razorpay')throw new Error('This order is not yet confirmed as paid. Please contact Minerva Cafe before attempting another payment.');
+  number.textContent=order.orderId;
+  paymentType.textContent=methodLabel(order);
+  itemBox.replaceChildren();
+  (Array.isArray(order.items)?order.items:[]).forEach(item=>{
    const row=document.createElement('div');row.className='item';
    const name=document.createElement('span');name.className='item-name';name.textContent=String(item.name||'Menu item');
    const qty=document.createElement('span');qty.className='item-qty';qty.textContent='Qty: '+Math.max(1,Number(item.quantity)||1);
    row.append(name,qty);itemBox.append(row);
   });
+  total.textContent=money(order.total);
+  message.textContent='Your payment has been successfully verified. Here are your order details.';
+  next.textContent='Taking you to your order confirmation…';
+  try{sessionStorage.setItem('minervaLastOrderConfirmation',JSON.stringify({...order,paymentType:order.paymentDetails?.method||order.paymentMethod}));}catch(e){}
+  window.setTimeout(()=>window.location.replace('/order-confirmation.html?order='+encodeURIComponent(order.orderId)),8000);
+ }catch(error){
+  message.textContent=error.message||'We could not load the verified payment details. Please contact Minerva Cafe.';
+  number.textContent=orderId;
+  next.textContent='Please do not retry payment until the cafe confirms its status.';
  }
- total.textContent=money(order.total);
- window.setTimeout(function(){
-  window.location.replace('/order-confirmation.html?order='+encodeURIComponent(order.orderId));
- },8000);
 })();
 </script>
 </body>
