@@ -24,3 +24,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run confirmation page browser tests
         run: node tests/browser-confirmation.js
+      - name: Run checkout overlay lifecycle browser tests
+        run: node tests/browser-checkout-overlay.js
