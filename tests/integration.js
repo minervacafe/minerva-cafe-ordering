@@ -299,7 +299,7 @@ async function run() {
   const addedMenuItemName = 'Integration Added Item ' + Date.now();
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', price: 123.45, isAvailable: true })
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
   }, staffCookie);
   assert.equal(response.status, 403, 'staff must not create menu items');
   response = await request('/api/admin/menu-items', {
@@ -312,6 +312,7 @@ async function run() {
   assert.ok(addedMenuItem.id);
   assert.equal(addedMenuItem.name, addedMenuItemName);
   assert.equal(addedMenuItem.price, 123.45);
+  assert.deepEqual(addedMenuItem.size_options, [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }]);
   response = await request('/api/admin/menu-items', {}, staffCookie);
   assert.equal(response.status, 403, 'staff must not list owner-managed menu items');
   response = await request('/api/admin/menu-items', {}, ownerCookie);
@@ -325,7 +326,7 @@ async function run() {
 
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName.toUpperCase(), price: 99, isAvailable: true })
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName.toUpperCase(), sizes: [{ label: 'Regular', price: 99 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 409, 'normalized duplicate menu item names must be rejected');
   response = await request('/api/admin/menu-items', {
@@ -339,34 +340,38 @@ async function run() {
   assert.equal(response.status, 403, 'staff must not edit added menu items');
 
   response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
-    method: 'PUT', body: JSON.stringify({ price: 145.67, isAvailable: false })
+    method: 'PUT', body: JSON.stringify({ sizes: [{ label: 'Regular', price: 145.67 }, { label: 'Large', price: 199.99 }], isAvailable: false })
   }, ownerCookie);
   assert.equal(response.status, 200, 'owner should update price and availability');
   response = await request('/api/menu-items/public');
   body = await json(response);
   assert.ok(!body.items.some(item => item.id === addedMenuItem.id), 'unavailable added items must be hidden from the public menu');
   response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
-    method: 'PUT', body: JSON.stringify({ price: 145.67, isAvailable: true })
+    method: 'PUT', body: JSON.stringify({ sizes: [{ label: 'Regular', price: 145.67 }, { label: 'Large', price: 199.99 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 200, 'owner should reactivate an added menu item');
   response = await request('/api/menu-items/public');
   body = await json(response);
-  assert.equal(body.items.find(item => item.id === addedMenuItem.id).price, 145.67, 'public menu should show the owner-saved price');
+  assert.equal(body.items.find(item => item.id === addedMenuItem.id).price, 145.67, 'public menu should show the owner-saved base price');
+  assert.deepEqual(body.items.find(item => item.id === addedMenuItem.id).size_options, [{ label: 'Regular', price: 145.67 }, { label: 'Large', price: 199.99 }]);
 
   const addedItemCheckout = {
     customer: { name: 'Added Menu Test', phone: '9876543210' },
     orderType: 'pickup', paymentMethod: 'pickup',
-    items: [{ name: addedMenuItemName, price: 145.67, quantity: 1, priceKey: 'new:' + addedMenuItem.id }]
+    items: [{ name: addedMenuItemName + ' (Large)', price: 199.99, quantity: 1, priceKey: 'new:' + addedMenuItem.id }]
   };
   response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(addedItemCheckout) });
   assert.equal(response.status, 200, 'checkout should accept a currently available owner-managed item at its saved price');
   const addedItemOrderId = (await json(response)).orderId;
   response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
-    method: 'PUT', body: JSON.stringify({ price: 146.67, isAvailable: true })
+    method: 'PUT', body: JSON.stringify({ sizes: [{ label: 'Regular', price: 146.67 }, { label: 'Large', price: 200.99 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 200);
   response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(addedItemCheckout) });
   assert.equal(response.status, 400, 'checkout must reject a stale client price for an owner-managed item');
+  const invalidSizeCheckout = { ...addedItemCheckout, items: [{ name: addedMenuItemName + ' (Family)', price: 199.99, quantity: 1, priceKey: 'new:' + addedMenuItem.id }] };
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(invalidSizeCheckout) });
+  assert.equal(response.status, 400, 'checkout must reject a size label not configured by the owner');
   response = await request('/api/admin/menu-items/' + encodeURIComponent(addedMenuItem.id), {
     method: 'DELETE'
   }, staffCookie);
