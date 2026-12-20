@@ -23,8 +23,8 @@ const cart=[{name:'Browser Test Item',price:100,qty:1,priceKey:'browser:test'}];
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const cartTotal=()=>cart.reduce((n,item)=>n+item.price*item.qty,0);
 function render(){localStorage.setItem('minervaCafeCart',JSON.stringify(cart));count.textContent=cart.reduce((n,item)=>n+item.qty,0);}
-eval(showCartCode);
-eval(cleanupCode);
+${showCartCode}
+${cleanupCode}
 window.__razorpayInstances=[];
 window.Razorpay=function(options){
  this.options=options;this.handlers={};this.overlay=null;this.closed=false;
@@ -42,7 +42,7 @@ window.addEventListener('beforeunload',()=>{
   cartBarHidden:!bar||bar.hidden||getComputedStyle(bar).display==='none'
  }));
 });
-eval(handlerCode);
+${handlerCode}
 openCheckout();
 </script></body></html>`;
 const server=http.createServer((req,res)=>{
