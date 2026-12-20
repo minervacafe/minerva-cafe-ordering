@@ -315,9 +315,19 @@ const menuImageRoot = path.join(__dirname,'public','images','All pictures');
 const imageMimeExtensions = {'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/gif':['.gif']};
 const TEST_IMAGE_BRANCH = 'admin-dashboard-phase-1';
 function safeImageCategory(value) {
-  const category=String(value||'');
+  const category=String(value||'').trim();
   if (!category || category==='.' || category==='..' || category.includes('/') || category.includes('\\') || category.length>180) return null;
   return category;
+}
+function normalizeImageCategoryName(value) {
+  return String(value||'').normalize('NFKC').trim().toLowerCase().replace(/\\s+/g,' ');
+}
+async function resolveImageCategory(value) {
+  const requested=safeImageCategory(value);
+  if(!requested) return null;
+  const entries=await githubDirectory('public/images/All pictures');
+  const match=entries.find(entry=>entry.type==='dir'&&normalizeImageCategoryName(entry.name)===normalizeImageCategoryName(requested));
+  return match?match.name:null;
 }
 function testGitHubConfig() {
   const token=process.env.GITHUB_TOKEN||'';
@@ -464,7 +474,7 @@ app.get('/api/admin/images/categories', async (req,res) => {
 app.get('/api/admin/images/files', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const category=safeImageCategory(req.query.category);
+    const category=await resolveImageCategory(req.query.category);
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
     const entries=await githubDirectory('public/images/All pictures/'+category);
     const files=entries.filter(entry=>entry.type==='file'&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>({
@@ -544,7 +554,7 @@ app.post('/api/admin/images/upload', async (req,res) => {
   if(!token) return res.status(503).json({error:'Image uploads need a GitHub token. Add GITHUB_TOKEN to the TEST website environment settings.'});
   if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'Image uploads are restricted to the Minerva Cafe test repository.'});
   try {
-    const category=safeImageCategory(req.body&&req.body.category);
+    const category=await resolveImageCategory(req.body&&req.body.category);
     const name=String(req.body&&req.body.name||'');
     const mime=String(req.body&&req.body.mime||'');
     const contentBase64=String(req.body&&req.body.contentBase64||'');
@@ -561,8 +571,6 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const encodedPath=relativePath.split('/').map(encodeURIComponent).join('/');
     const apiUrl='https://api.github.com/repos/'+repository+'/contents/'+encodedPath;
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
-    const categoryEntries=await githubDirectory('public/images/All pictures');
-    if(!categoryEntries.some(entry=>entry.type==='dir'&&entry.name===category)) return res.status(400).json({error:'Choose a valid menu image category.'});
     const existing=await fetch(apiUrl+'?ref='+encodeURIComponent(targetBranch),{headers});
     let existingSha=null;
     if(existing.ok) { const current=await existing.json(); existingSha=current.sha; }
