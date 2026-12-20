@@ -317,10 +317,16 @@ $('#refreshButton').addEventListener('click',loadOrders);
 let selectedImageName='',selectedImageCategory='',imageUploadMode='replace';
 function populateImageMapItems(){const select=$('#imageMapItem');if(!select||!menuVisibilityCatalog)return;const previous=select.value;select.replaceChildren(new Option('Choose the menu item this photo belongs to',''));for(const category of menuVisibilityCatalog.categories){const group=document.createElement('optgroup');group.label=category.label||category.slug;for(const item of category.items){const option=new Option((menuVisibilityDraft?.names?.[item.key]||item.name),item.key);group.appendChild(option)}select.appendChild(group)}if([...select.options].some(option=>option.value===previous))select.value=previous;}
 function resetImageManager(){
- selectedImageName='';selectedImageCategory='';
+ selectedImageName='';selectedImageCategory='';imageUploadMode='replace';
+ latestGalleryManifest=null;latestGalleryMap=null;
  $('#newImageName').value='';
+ $('#newImageNameLabel').hidden=true;
  $('#imageCategory').replaceChildren(new Option('Choose a menu category',''));
+ $('#imageMapItem').replaceChildren(new Option('Load menu items first',''));
  $('#imageFile').value='';
+ clearReplacementPreview();
+ $('#uploadImageButton').disabled=false;
+ $('#uploadImageButton').textContent='Replace selected photo';
  $('#selectedImageItem').textContent='Select a menu item below to replace or add its photo.';
  $('#imageGallery').replaceChildren();$('#imageStatus').textContent='';
 }
