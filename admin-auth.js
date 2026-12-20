@@ -166,7 +166,7 @@ async function sendAdminResetEmail(email, url) {
       from,
       to: email,
       subject: 'Reset your Minerva Cafe admin password',
-      text: 'We received a request to reset your Minerva Cafe admin password. Open this link to reset it (valid for 30 minutes and usable once): ' + url + '\\n\\nIf you did not request this, you can ignore this email.',
+      text: 'We received a request to reset your Minerva Cafe admin password. Open this link to reset it (valid for 30 minutes and usable once): ' + url + '\n\nIf you did not request this, you can ignore this email.',
       html: '<p>We received a request to reset your Minerva Cafe admin password.</p><p><a href="' + url + '">Reset your admin password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>'
     });
   } catch (error) {
