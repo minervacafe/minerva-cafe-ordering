@@ -559,10 +559,11 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const mime=String(req.body&&req.body.mime||'');
     const contentBase64=String(req.body&&req.body.contentBase64||'');
     const itemKey=String(req.body&&req.body.itemKey||'');
-    const validItems=new Set(menuVisibilityCatalog.categories.flatMap(category=>category.items.map(item=>item.key)));
-    if(!validItems.has(itemKey)) return res.status(400).json({error:'Choose a valid existing menu item before uploading a photo.'});
+    const menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.items.some(item=>item.key===itemKey));
+    if(!menuCategory) return res.status(400).json({error:'Choose a valid existing menu item before uploading a photo.'});
     const allowedExtensions=imageMimeExtensions[mime];
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
+    if(normalizeImageCategoryName(menuCategory.slug)!==normalizeImageCategoryName(category)) return res.status(400).json({error:'The selected menu item does not belong to the chosen image category. Choose an item from the selected category.'});
     if(!name||name.length>180||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!allowedExtensions||!allowedExtensions.includes(path.extname(name).toLowerCase())) return res.status(400).json({error:'Invalid image filename or format.'});
     if(!/^[A-Za-z0-9+/]+={0,2}$/.test(contentBase64)) return res.status(400).json({error:'The uploaded image data is invalid.'});
     const bytes=Buffer.from(contentBase64,'base64');
