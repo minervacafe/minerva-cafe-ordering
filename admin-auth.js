@@ -144,33 +144,36 @@ function adminResetBaseUrl() {
   return (process.env.APP_BASE_URL || 'https://minerva-cafe-test.onrender.com').replace(/\/+$/, '');
 }
 async function sendAdminResetEmail(email, url) {
-  const key = process.env.RESEND_API_KEY || '';
-  const from = process.env.PASSWORD_RESET_FROM || '';
-  if (!key || !from) throw new Error('Password recovery email is not configured. Set RESEND_API_KEY and PASSWORD_RESET_FROM on the TEST service.');
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from, to: [email], subject: 'Reset your Minerva Cafe admin password',
-      html: '<p>We received a request to reset your Minerva Cafe admin password.</p><p><a href="' + url + '">Reset your admin password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>'
-    })
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const port = Number(process.env.SMTP_PORT || 587);
+  const user = process.env.SMTP_USER || '';
+  const pass = process.env.SMTP_PASS || '';
+  const from = process.env.SMTP_FROM || user;
+  if (!user || !pass || !from || !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('Gmail SMTP is not configured. Check SMTP_USER, SMTP_PASS, SMTP_FROM, SMTP_HOST and SMTP_PORT on the TEST service.');
+  }
+  const transporter = require('nodemailer').createTransport({
+    host,
+    port,
+    secure: process.env.SMTP_SECURE === 'true' || port === 465,
+    auth: { user, pass },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000
   });
-  if (!response.ok) {
-    // Keep the provider's diagnostic message in server logs without exposing
-    // the API key, reset URL, or recipient address.
-    const providerBody = await response.text().catch(() => '');
-    let providerMessage = '';
-    try {
-      const parsed = JSON.parse(providerBody);
-      providerMessage = String(parsed.message || parsed.error || parsed.name || '');
-    } catch {
-      providerMessage = providerBody.slice(0, 500);
-    }
-    console.error('Resend password-reset rejection:', JSON.stringify({
-      status: response.status,
-      providerMessage: providerMessage.slice(0, 500)
-    }));
-    throw new Error('Password reset email could not be sent: ' + response.status);
+  try {
+    await transporter.sendMail({
+      from,
+      to: email,
+      subject: 'Reset your Minerva Cafe admin password',
+      text: 'We received a request to reset your Minerva Cafe admin password. Open this link to reset it (valid for 30 minutes and usable once): ' + url + '\\n\\nIf you did not request this, you can ignore this email.',
+      html: '<p>We received a request to reset your Minerva Cafe admin password.</p><p><a href="' + url + '">Reset your admin password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>'
+    });
+  } catch (error) {
+    console.error('Gmail SMTP password-reset delivery failed:', error && error.code ? error.code : 'SMTP_ERROR');
+    throw new Error('Password reset email could not be sent through Gmail SMTP.');
+  } finally {
+    transporter.close();
   }
 }
 router.post('/forgot-password', async (req, res) => {
