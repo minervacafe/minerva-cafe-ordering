@@ -34,6 +34,7 @@ const ready = (async () => {
   )`);
   await pool.query('CREATE INDEX IF NOT EXISTS customer_password_resets_customer_idx ON customer_password_resets(customer_id,created_at DESC)');
 })();
+router.use(sessionMiddleware);
 router.use(async (_req,res,next)=>{try{await ready;next()}catch(e){console.error('customer account initialization:',e.message);res.status(503).json({error:'Customer accounts are temporarily unavailable.'})}});
 const sessionMiddleware=session({
   name:'minerva_customer',
