@@ -1,0 +1,192 @@
+/* Integration tests run against a disposable PostgreSQL database and a local Minerva server. */
+'use strict';
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const port = Number(process.env.TEST_PORT || 18765);
+const base = `http://127.0.0.1:${port}`;
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'menu-catalog.json'), 'utf8'));
+const [itemName, itemPrices] = Object.entries(catalog)[0];
+const itemPrice = Number(itemPrices[0]);
+const ownerEmail = 'integration-owner@example.test';
+const ownerPassword = 'Integration-Owner-Password-2026!';
+let server;
+let ownerCookie = '';
+let staffCookie = '';
+let createdOrderId = '';
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function request(route, options = {}, cookie = '') {
+  const headers = { ...(options.headers || {}) };
+  if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+  if (cookie) headers.Cookie = cookie;
+  return fetch(base + route, { ...options, headers });
+}
+async function json(response) { return response.json(); }
+async function login(email, password) {
+  const response = await request('/api/admin/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+  assert.equal(response.status, 200, 'admin login should succeed');
+  const cookie = response.headers.get('set-cookie') || '';
+  assert.match(cookie, /minerva_admin=/, 'login should issue the admin session cookie');
+  return cookie.split(';')[0];
+}
+async function run() {
+  assert.ok(process.env.DATABASE_URL, 'DATABASE_URL must point to the disposable test database');
+  server = spawn(process.execPath, ['server.js'], {
+    cwd: path.join(__dirname, '..'),
+    env: {
+      ...process.env,
+      PORT: String(port),
+      NODE_ENV: 'test',
+      RAZORPAY_KEY_ID: 'rzp_test_integration_key',
+      RAZORPAY_KEY_SECRET: 'integration-test-secret',
+      SESSION_SECRET: 'integration-test-session-secret-at-least-32-characters',
+      OWNER_ADMIN_EMAIL: ownerEmail,
+      OWNER_ADMIN_PASSWORD: ownerPassword
+    },
+    stdio: 'inherit'
+  });
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    if (server.exitCode !== null) throw new Error('Server exited before becoming ready');
+    try {
+      const response = await request('/api/health');
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    await sleep(1000);
+  }
+  assert.ok(ready, 'server should become healthy with PostgreSQL connected');
+
+  let response = await request('/api/health');
+  let body = await json(response);
+  assert.equal(response.status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.database, 'connected');
+  assert.equal(body.paymentMode, 'test');
+
+  for (const route of ['/', '/admin.html', '/order-confirmation.html', '/verifying-payment.html']) {
+    response = await request(route);
+    assert.equal(response.status, 200, route + ' should be served');
+    assert.match(response.headers.get('content-type') || '', /text\/html/);
+  }
+
+  for (const route of ['/api/menu-visibility/public', '/api/menu-prices/public', '/api/menu-item-descriptions/public']) {
+    response = await request(route);
+    assert.equal(response.status, 200, route + ' should return public menu data');
+    body = await json(response);
+    assert.ok(body && typeof body === 'object');
+  }
+
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify({}) });
+  assert.equal(response.status, 400, 'empty checkout must be rejected');
+
+  const pickupOrder = {
+    customer: { name: 'Integration Test', phone: '9876543210', email: 'integration@example.test' },
+    orderType: 'pickup',
+    paymentMethod: 'pickup',
+    items: [{ name: itemName, price: itemPrice, quantity: 1 }]
+  };
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(pickupOrder) });
+  assert.equal(response.status, 200, 'valid pickup checkout should create an order');
+  body = await json(response);
+  assert.match(body.orderId, /^MVC-[0-9a-f-]{36}$/i);
+  assert.equal(body.paymentMethod, 'pickup');
+  const pickupId = body.orderId;
+
+  response = await request('/api/orders/' + pickupId + '/receipt');
+  assert.equal(response.status, 200, 'new order receipt should be readable');
+  body = await json(response);
+  assert.equal(body.orderId, pickupId);
+  assert.equal(body.status, 'awaiting_payment');
+  assert.equal(body.paymentMethod, 'pickup');
+  assert.equal(body.total, itemPrice);
+  assert.equal(body.paymentStatus, 'Payment due at pickup');
+
+  response = await request('/api/orders/not-an-order/receipt');
+  assert.equal(response.status, 400, 'malformed receipt IDs must be rejected');
+  response = await request('/api/payment/verify', { method: 'POST', body: JSON.stringify({}) });
+  assert.equal(response.status, 400, 'payment verification must reject missing fields');
+
+  response = await request('/api/admin/me');
+  assert.equal(response.status, 401, 'admin session endpoint must reject anonymous users');
+  response = await request('/api/admin/orders');
+  assert.equal(response.status, 401, 'orders endpoint must reject anonymous users');
+
+  ownerCookie = await login(ownerEmail, ownerPassword);
+  response = await request('/api/admin/settings', {}, ownerCookie);
+  assert.equal(response.status, 200, 'owner should load settings');
+  body = await json(response);
+  assert.equal(body.closingTime, '20:00');
+  assert.equal(body.paidLeaveAllowance, 2);
+
+  response = await request('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ closingTime: '25:99', paidLeaveAllowance: 99 }) }, ownerCookie);
+  assert.equal(response.status, 400, 'invalid admin settings must be rejected');
+
+  response = await request('/api/admin/staff', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'integration-staff@example.test', password: 'Integration-Staff-Password-2026!' })
+  }, ownerCookie);
+  assert.equal(response.status, 201, 'owner should be able to create a staff account');
+  body = await json(response);
+  const staffId = body.staff.id;
+
+  staffCookie = await login('integration-staff@example.test', 'Integration-Staff-Password-2026!');
+  response = await request('/api/admin/settings', {}, staffCookie);
+  assert.equal(response.status, 403, 'staff must not access owner-only settings');
+  response = await request('/api/admin/staff', {}, staffCookie);
+  assert.equal(response.status, 403, 'staff must not access owner-only staff management');
+
+  const deliveryOrder = {
+    customer: { name: 'Private Customer', phone: '9876543210', email: 'private.customer@example.test' },
+    orderType: 'delivery',
+    paymentMethod: 'cod',
+    address: '12 Test Street, Warangal',
+    items: [{ name: itemName, price: itemPrice, quantity: 1 }]
+  };
+  response = await request('/api/checkout', { method: 'POST', body: JSON.stringify(deliveryOrder) });
+  assert.equal(response.status, 200, 'valid delivery checkout should create an order');
+  body = await json(response);
+  createdOrderId = body.orderId;
+
+  response = await request('/api/admin/orders', {}, staffCookie);
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.equal(body.role, 'staff');
+  const staffOrder = body.orders.find(order => order.orderId === createdOrderId);
+  assert.ok(staffOrder, 'staff should see the new order');
+  assert.notEqual(staffOrder.customer.phone, '9876543210', 'staff phone number must be masked');
+  assert.notEqual(staffOrder.customer.email, 'private.customer@example.test', 'staff email must be masked');
+  assert.equal(staffOrder.deliveryAddress, 'Hidden for staff', 'staff delivery address must be hidden');
+
+  response = await request('/api/admin/orders', {}, ownerCookie);
+  assert.equal(response.status, 200);
+  body = await json(response);
+  assert.equal(body.role, 'owner');
+  const ownerOrder = body.orders.find(order => order.orderId === createdOrderId);
+  assert.equal(ownerOrder.customer.phone, '9876543210', 'owner should see full phone number');
+  assert.equal(ownerOrder.customer.email, 'private.customer@example.test', 'owner should see full email');
+  assert.equal(ownerOrder.deliveryAddress, '12 Test Street, Warangal', 'owner should see full delivery address');
+
+  response = await request('/api/admin/orders/' + createdOrderId + '/status', {
+    method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'out_for_delivery' })
+  }, ownerCookie);
+  assert.notEqual(response.status, 200, 'invalid route must not mutate order progress');
+  response = await request('/api/admin/orders/' + createdOrderId + '/status', {
+    method: 'PUT', body: JSON.stringify({ fulfillmentStatus: 'out_for_delivery' })
+  }, ownerCookie);
+  assert.equal(response.status, 404, 'unknown status route should not be mistaken for a successful update');
+
+  response = await request('/api/admin/logout', { method: 'POST' }, staffCookie);
+  assert.equal(response.status, 200, 'staff logout should succeed');
+  response = await request('/api/admin/me', {}, staffCookie);
+  assert.equal(response.status, 401, 'logged-out staff session must no longer be authorized');
+
+  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, and logout.');
+}
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => {
+  if (server && server.exitCode === null) server.kill('SIGTERM');
+});
