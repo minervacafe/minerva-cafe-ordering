@@ -6,6 +6,15 @@ const path=require('node:path');
 const {chromium}=require('playwright');
 
 const publicDir=path.resolve(__dirname,'..','public');
+const sourceIndexHtml=fs.readFileSync(path.join(publicDir,'index.html'),'utf8');
+const checkoutMarker="(()=>{\\n const toggle=document.getElementById('minerva-cart-toggle')";
+const checkoutMarkerIndex=sourceIndexHtml.indexOf(checkoutMarker);
+if(checkoutMarkerIndex<0)throw new Error('Could not locate the real checkout script in public/index.html');
+const checkoutScriptStart=sourceIndexHtml.lastIndexOf('<script>',checkoutMarkerIndex);
+const checkoutScriptEnd=sourceIndexHtml.indexOf('</script>',checkoutMarkerIndex);
+if(checkoutScriptStart<0||checkoutScriptEnd<0)throw new Error('Could not extract the real checkout script from public/index.html');
+const checkoutScript=sourceIndexHtml.slice(checkoutScriptStart+8,checkoutScriptEnd);
+const checkoutScriptBlock=sourceIndexHtml.slice(checkoutScriptStart,checkoutScriptEnd+9);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
@@ -16,7 +25,9 @@ const server=http.createServer((req,res)=>{
   if(error){res.writeHead(404);return res.end('Not found')}
   res.writeHead(200,{'content-type':mime[path.extname(file).toLowerCase()]||'application/octet-stream'});
   if(path.basename(file)==='index.html'){
-   const pageHtml=data.toString('utf8').replace('<script src="https://checkout.razorpay.com/v1/checkout.js"></script>','<script>'+razorpayStub+'</script>');
+   let pageHtml=data.toString('utf8');
+   pageHtml=pageHtml.replace(checkoutScriptBlock,'');
+   pageHtml=pageHtml.replace('<script src="https://checkout.razorpay.com/v1/checkout.js"></script>','');
    return res.end(pageHtml);
   }
   res.end(data);
@@ -78,14 +89,8 @@ async function createPage(browser){
  }));
  await page.goto('http://127.0.0.1:18768/');
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
- const cartDom=await page.evaluate(()=>({
-  ids:['minerva-cart-toggle','minerva-cart-panel','minerva-cart-close','minerva-cart-count','minerva-cart-items','minerva-cart-total','minerva-cart-checkout'].map(id=>[id,!!document.getElementById(id)]),
-  checkoutTitle:document.getElementById('minerva-cart-checkout')?.title,
-  addButtons:document.querySelectorAll('.mc-add').length,
-  pricedAddButtons:document.querySelectorAll('.mc-add[data-item-price]').length,
-  razorpayLoaded:typeof window.Razorpay
- }));
- console.log('Actual cart DOM diagnostics:',JSON.stringify(cartDom));
+ await page.addScriptTag({content:razorpayStub});
+ await page.addScriptTag({content:checkoutScript});
  await page.waitForFunction(()=>!!document.querySelector('.mc-add[data-item-price]'));
  const addedItem=await page.evaluate(()=>{
   const button=document.querySelector('.mc-add[data-item-price]');
