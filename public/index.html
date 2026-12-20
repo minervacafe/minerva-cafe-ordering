@@ -5578,8 +5578,15 @@ window.setInterval(()=>window.refreshLocalMenuImages(),15000);
    const nextIndex=(index+1)%images.length;
    const nextUrl=images[nextIndex],preload=new Image();
    preload.onload=()=>{
+    if(card.matches(':hover')||card.contains(document.activeElement))return;
     img.classList.add('is-changing');
     window.setTimeout(()=>{
+     // Pointer or keyboard focus may arrive while the fade is pending.
+     // Cancel the swap so the user's interaction keeps the current photo.
+     if(card.matches(':hover')||card.contains(document.activeElement)){
+      img.classList.remove('is-changing');
+      return;
+     }
      img.src=nextUrl;
      img.alt=card.querySelector('h3')?.textContent.trim()||'Minerva Cafe menu photo';
      img.classList.remove('is-changing');
