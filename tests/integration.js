@@ -6,6 +6,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { Pool } = require('pg');
 
 const port = Number(process.env.TEST_PORT || 18765);
 const base = `http://127.0.0.1:${port}`;
@@ -19,6 +20,7 @@ const ownerEmail = 'integration-owner@example.test';
 const ownerPassword = 'Integration-Owner-Password-2026!';
 let server;
 let githubMockServer;
+let testPool;
 const githubMockFiles = new Map();
 let ownerCookie = '';
 let staffCookie = '';
@@ -126,6 +128,56 @@ async function run() {
   assert.equal(body.ok, true);
   assert.equal(body.database, 'connected');
   assert.equal(body.paymentMode, 'test');
+
+  testPool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const customerEmail = 'integration-customer@example.test';
+  const customerPassword = 'Integration-Customer-Password-2026!';
+  response = await request('/api/customer/register', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Integration Customer', phone: '9876543210', email: customerEmail, password: customerPassword })
+  });
+  assert.equal(response.status, 201, 'customer registration should create a PostgreSQL account');
+  body = await json(response);
+  assert.equal(body.customer.email, customerEmail);
+  assert.ok(body.customer.id, 'registered customer should receive an account ID');
+  assert.equal(Object.hasOwn(body.customer, 'password_hash'), false, 'customer API must not expose password hashes');
+  const customerCookie = (response.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(customerCookie, /minerva_customer=/, 'customer registration should create a persistent session');
+  const storedCustomer = await testPool.query('SELECT name,email,phone,password_hash,active FROM customer_accounts WHERE email=$1', [customerEmail]);
+  assert.equal(storedCustomer.rowCount, 1, 'customer details should be persisted in PostgreSQL');
+  assert.notEqual(storedCustomer.rows[0].password_hash, customerPassword, 'customer passwords must never be stored in plaintext');
+  assert.match(storedCustomer.rows[0].password_hash, /^\\$2[aby]\\$/, 'customer password should be bcrypt hashed');
+  response = await request('/api/customer/me', {}, customerCookie);
+  assert.equal(response.status, 200, 'customer session should survive across requests');
+  body = await json(response);
+  assert.equal(body.customer.email, customerEmail);
+  response = await request('/api/customer/orders', {}, customerCookie);
+  assert.equal(response.status, 200, 'signed-in customer should be able to view their own orders');
+  assert.deepEqual(await json(response), [], 'new customer should initially have no orders');
+  response = await request('/api/customer/logout', { method: 'POST', body: '{}' }, customerCookie);
+  assert.equal(response.status, 200, 'customer logout should succeed');
+  response = await request('/api/customer/me', {}, customerCookie);
+  assert.equal(response.status, 200, 'logged-out customer should receive an anonymous account state');
+  assert.equal((await json(response)).customer, null);
+  response = await request('/api/customer/login', {
+    method: 'POST', body: JSON.stringify({ email: customerEmail, password: customerPassword })
+  });
+  assert.equal(response.status, 200, 'customer login should authenticate the stored password hash');
+  const customerLoginCookie = (response.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(customerLoginCookie, /minerva_customer=/);
+  response = await request('/api/customer/login', {
+    method: 'POST', body: JSON.stringify({ email: customerEmail, password: 'incorrect-password' })
+  });
+  assert.equal(response.status, 401, 'customer login should reject an incorrect password');
+  response = await request('/api/customer/register', {
+    method: 'POST',
+    body: JSON.stringify({ name: 'Duplicate Customer', phone: '9876543210', email: customerEmail, password: customerPassword })
+  });
+  assert.equal(response.status, 409, 'duplicate customer email should be rejected');
+  response = await request('/api/customer/reset-password', {
+    method: 'POST', body: JSON.stringify({ token: 'invalid', password: customerPassword })
+  });
+  assert.equal(response.status, 400, 'invalid customer reset tokens should be rejected');
 
   for (const route of ['/', '/admin.html', '/order-confirmation.html', '/verifying-payment.html']) {
     response = await request(route);
@@ -643,12 +695,13 @@ async function run() {
 
 
 
-  console.log('Integration tests passed: health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, attendance and leave workflows, menu availability/description persistence, size-based menu item creation and validation, GitHub image upload/mapping/read-back verification, customer-menu image assignment, checkout price/size validation, soft deletion, and historical order retention.');
+  console.log('Integration tests passed: PostgreSQL customer registration, login, session persistence, logout, duplicate-account rejection, password hashing and reset-token validation, health, static pages, public menu APIs, checkout validation and creation, receipt recovery, payment validation, admin authentication, owner/staff authorization, staff privacy masking, attendance and leave workflows, menu availability/description persistence, size-based menu item creation and validation, GitHub image upload/mapping/read-back verification, customer-menu image assignment, checkout price/size validation, soft deletion, and historical order retention.');
 }
 run().catch(error => {
   console.error(error);
   process.exitCode = 1;
 }).finally(async () => {
   if (server && server.exitCode === null) server.kill('SIGTERM');
+  if (testPool) await testPool.end();
   if (githubMockServer) await new Promise(resolve => githubMockServer.close(resolve));
 });
