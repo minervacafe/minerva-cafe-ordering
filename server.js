@@ -403,9 +403,10 @@ app.post('/api/admin/menu-items', async (req,res) => {
     if(!category) return res.status(400).json({error:'Choose an existing menu category.'});
     if(name.length<2) return res.status(400).json({error:'Enter a valid menu item name.'});
     if(!Number.isFinite(price)||price<=0||price>500000) return res.status(400).json({error:'Enter a price greater than zero and no more than ₹500,000.'});
-    const duplicate=await pool.query("SELECT id FROM admin_menu_items WHERE category_slug=$1 AND lower(regexp_replace(name,'[^a-zA-Z0-9]+','','g'))=lower(regexp_replace($2,'[^a-zA-Z0-9]+','','g')) AND deleted_at IS NULL",[category.slug,name]);
+    const existing=await pool.query("SELECT name FROM admin_menu_items WHERE category_slug=$1 AND deleted_at IS NULL",[category.slug]);
+    const duplicate=existing.rows.some(row=>normalizeMenuName(row.name)===normalizeMenuName(name));
     const staticDuplicate=category.items.some(x=>normalizeMenuName(x.name)===normalizeMenuName(name));
-    if(duplicate.rowCount||staticDuplicate) return res.status(409).json({error:'An item with this name already exists in the selected category.'});
+    if(duplicate||staticDuplicate) return res.status(409).json({error:'An item with this name already exists in the selected category.'});
     const inserted=await pool.query("INSERT INTO admin_menu_items(category_slug,name,description,price,image_url,is_available) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,category_slug,name,description,price::float AS price,image_url,is_available",[category.slug,name,description,price,imageUrl,body.isAvailable!==false]);
     res.status(201).json({saved:true,item:inserted.rows[0]});
   } catch(e) { console.error('admin menu item create:',e.message); res.status(400).json({error:e.message||'Could not add menu item.'}); }
