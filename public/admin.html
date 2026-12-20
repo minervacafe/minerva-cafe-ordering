@@ -160,8 +160,9 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <label>Category<select id="addMenuCategory" required style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
 <label>Item name<input id="addMenuName" type="text" maxlength="180" required></label>
 <label>Description<textarea id="addMenuDescription" maxlength="500" rows="2"></textarea></label>
-<label>Price (₹)<input id="addMenuPrice" type="number" min="0.01" max="500000" step="0.01" required></label>
-<label>Image URL (optional)<input id="addMenuImageUrl" type="url" maxlength="1000" placeholder="https://…"></label>
+<div><strong>Sizes and prices</strong><div id="addMenuSizes" style="display:grid;gap:8px;margin-top:8px"></div><button id="addMenuSizeButton" class="secondary" type="button">+ Add another size</button></div>
+<label>Item image (optional)<input id="addMenuImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<small>Image uploads are saved to the TEST GitHub branch and linked to this item. Maximum 7.5 MB.</small>
 <label style="display:flex;align-items:center;gap:8px"><input id="addMenuAvailable" type="checkbox" checked> Available on customer menu</label>
 <button id="addMenuItemButton" type="submit">Add menu item</button>
 </form>
@@ -659,6 +660,16 @@ async function loadMenuPrices(){
   $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Each Save Prices button updates only its own item.';
  }catch(error){$('#menuPriceStatus').textContent=error.message}
 }
+function addMenuSizeRow(label='',price=''){
+ const root=$('#addMenuSizes');if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
+ const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) auto;gap:8px;align-items:center';
+ const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=true;name.placeholder='Size name';name.value=label;name.setAttribute('aria-label','Size name');
+ const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=true;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
+ const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
+ row.append(name,amount,remove);root.append(row);
+}
+$('#addMenuSizeButton').addEventListener('click',()=>addMenuSizeRow());
+addMenuSizeRow('Regular','');
 async function loadAddedMenuItems(){
  const status=$('#addedMenuItemsStatus'),root=$('#addedMenuItemsList'),select=$('#addMenuCategory');
  try{
@@ -666,16 +677,15 @@ async function loadAddedMenuItems(){
   select.replaceChildren();for(const category of catalogData.catalog.categories){const option=document.createElement('option');option.value=category.slug;option.textContent=category.label||category.slug;select.append(option)}
   root.replaceChildren();
   const items=Array.isArray(data.items)?data.items:[];
-  if(!items.length){addText(root,'p','No additional menu items yet.');}
+  if(!items.length)addText(root,'p','No additional menu items yet.');
   for(const item of items){
    const card=document.createElement('article');card.style.cssText='border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-   const info=document.createElement('div');info.style.cssText='flex:1;min-width:190px';const title=document.createElement('strong');title.textContent=item.name;const meta=document.createElement('p');meta.style.cssText='margin:4px 0;font-size:12px;color:var(--muted)';meta.textContent=(catalogData.catalog.categories.find(x=>x.slug===item.category_slug)?.label||item.category_slug);info.append(title,meta);
-   const priceInput=document.createElement('input');priceInput.type='number';priceInput.min='0.01';priceInput.max='500000';priceInput.step='0.01';priceInput.value=String(item.price);priceInput.setAttribute('aria-label','Price for '+item.name);priceInput.style.cssText='width:110px;padding:7px;border:1px solid var(--line);border-radius:7px';
+   const info=document.createElement('div');info.style.cssText='flex:1;min-width:190px';const title=document.createElement('strong');title.textContent=item.name;const meta=document.createElement('p');meta.style.cssText='margin:4px 0;font-size:12px;color:var(--muted)';meta.textContent=(catalogData.catalog.categories.find(x=>x.slug===item.category_slug)?.label||item.category_slug)+' · '+(Array.isArray(item.size_options)&&item.size_options.length?item.size_options.map(x=>x.label+': ₹'+Number(x.price).toFixed(2)).join(' / '):'₹'+Number(item.price).toFixed(2));info.append(title,meta);
    const availableLabel=document.createElement('label');availableLabel.style.cssText='display:flex;align-items:center;gap:5px;font-size:12px';const available=document.createElement('input');available.type='checkbox';available.checked=item.is_available;availableLabel.append(available,document.createTextNode('Available'));
-   const save=document.createElement('button');save.type='button';save.textContent='Save';save.addEventListener('click',async()=>{const value=Number(priceInput.value);if(!Number.isFinite(value)||value<=0||value>500000){status.textContent='Enter a valid price.';return}save.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({price:value,isAvailable:available.checked})});if(!result.saved)throw new Error('The server did not confirm the update.');status.textContent='Price and availability saved.'}catch(e){status.textContent=e.message}finally{save.disabled=false}});
+   const save=document.createElement('button');save.type='button';save.textContent='Save availability';save.addEventListener('click',async()=>{save.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({isAvailable:available.checked,sizes:Array.isArray(item.size_options)&&item.size_options.length?item.size_options:undefined,price:item.price})});if(!result.saved)throw new Error('The server did not confirm the update.');status.textContent='Availability saved.'}catch(e){status.textContent=e.message}finally{save.disabled=false}});
    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Delete item';
    del.addEventListener('click',async()=>{if(!confirm('Delete “'+item.name+'” from the customer menu? Historical orders will be retained.'))return;del.disabled=true;try{await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'DELETE'});status.textContent='Item deleted. Historical orders were preserved.';await loadAddedMenuItems()}catch(e){status.textContent=e.message;del.disabled=false}});
-   card.append(info,priceInput,availableLabel,save,del);root.append(card);
+   card.append(info,availableLabel,save,del);root.append(card);
   }
   status.textContent='Loaded '+items.length+' added menu item'+(items.length===1?'':'s')+'.';
  }catch(e){status.textContent=e.message}
@@ -690,10 +700,20 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   const inOriginalMenu=(category?.items||[]).some(item=>normalizeAddedItemName(item.name)===normalizedName);
   const inAddedMenu=(addedData.items||[]).some(item=>item.category_slug===categorySlug&&normalizeAddedItemName(item.name)===normalizedName);
   if(inOriginalMenu||inAddedMenu){$('#addedMenuItemsStatus').textContent='This item already exists in the selected category. Please edit the existing menu item instead of adding a duplicate.';return;}
+  const sizes=[...$('#addMenuSizes').children].map(row=>({label:row.children[0].value.trim(),price:Number(row.children[1].value)}));
+  if(!sizes.length||sizes.length>12||sizes.some(x=>!x.label||!Number.isFinite(x.price)||x.price<=0)||new Set(sizes.map(x=>normalizeAddedItemName(x.label))).size!==sizes.length)throw new Error('Enter 1–12 sizes with unique names and valid prices.');
+  const file=$('#addMenuImageFile').files[0]||null;
+  if(file&&(!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
-  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),price:Number($('#addMenuPrice').value),imageUrl:$('#addMenuImageUrl').value.trim(),isAvailable:$('#addMenuAvailable').checked})});
+  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),sizes,isAvailable:$('#addMenuAvailable').checked})});
   if(!result.saved||!result.item?.id)throw new Error('The server did not confirm the new menu item.');
-  $('#addMenuItemForm').reset();$('#addMenuAvailable').checked=true;$('#addedMenuItemsStatus').textContent='Menu item added. Refresh the customer menu to see it.';await loadAddedMenuItems();
+  if(file){
+   $('#addedMenuItemsStatus').textContent='Uploading and assigning item image to TEST GitHub…';
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file)});
+   const contentBase64=dataUrl.split(',')[1];if(!contentBase64)throw new Error('The selected image could not be encoded.');
+   await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category:categorySlug,itemKey:'new:'+result.item.id,name:file.name,mime:file.type,contentBase64})});
+  }
+  $('#addMenuItemForm').reset();$('#addMenuSizes').replaceChildren();addMenuSizeRow('Regular','');$('#addMenuAvailable').checked=true;$('#addedMenuItemsStatus').textContent='Menu item added'+(file?' with its image':'')+'.';await loadAddedMenuItems();
  }catch(e){$('#addedMenuItemsStatus').textContent=e.message}finally{button.disabled=false}
 });
 $('#menuPriceSearch').addEventListener('input',()=>{
