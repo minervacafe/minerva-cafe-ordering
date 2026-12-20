@@ -95,7 +95,7 @@ async function createPage(browser){
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
  await page.waitForFunction(()=>!!document.getElementById('ic-size-cancel'));
  await page.addScriptTag({content:razorpayStub});
- await page.addScriptTag({content:checkoutScript+'\\nwindow.__checkoutTestDebug={rows:document.querySelectorAll(\'.item-price-row\').length,addButtons:document.querySelectorAll(\'.mc-add\').length,pricedAddButtons:document.querySelectorAll(\'.mc-add[data-item-price]\').length,razorpay:typeof window.Razorpay};'});
+ await page.addScriptTag({content:checkoutScript+'\nwindow.__checkoutTestDebug={rows:document.querySelectorAll(\'.item-price-row\').length,addButtons:document.querySelectorAll(\'.mc-add\').length,pricedAddButtons:document.querySelectorAll(\'.mc-add[data-item-price]\').length,razorpay:typeof window.Razorpay};'});
  await page.waitForTimeout(500);
  const checkoutDebug=await page.evaluate(()=>window.__checkoutTestDebug);
  console.log('Checkout script DOM result:',JSON.stringify(checkoutDebug));
