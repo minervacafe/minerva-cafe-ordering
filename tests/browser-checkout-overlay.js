@@ -72,6 +72,14 @@ async function createPage(browser){
  }));
  await page.goto('http://127.0.0.1:18768/');
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
+ const cartDom=await page.evaluate(()=>({
+  ids:['minerva-cart-toggle','minerva-cart-panel','minerva-cart-close','minerva-cart-count','minerva-cart-items','minerva-cart-total','minerva-cart-checkout'].map(id=>[id,!!document.getElementById(id)]),
+  checkoutTitle:document.getElementById('minerva-cart-checkout')?.title,
+  addButtons:document.querySelectorAll('.mc-add').length,
+  pricedAddButtons:document.querySelectorAll('.mc-add[data-item-price]').length,
+  razorpayLoaded:typeof window.Razorpay
+ }));
+ console.log('Actual cart DOM diagnostics:',JSON.stringify(cartDom));
  await page.waitForFunction(()=>!!document.querySelector('.mc-add[data-item-price]'));
  const addedItem=await page.evaluate(()=>{
   const button=document.querySelector('.mc-add[data-item-price]');
