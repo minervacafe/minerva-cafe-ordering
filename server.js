@@ -8,6 +8,7 @@ const { Pool } = require('pg');
 const Razorpay = require('razorpay');
 
 const adminAuth = require('./admin-auth');
+const customerAuth = require('./customer-auth');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -389,6 +390,7 @@ app.use('/api/admin', async (_req, res, next) => {
   }
 });
 app.use('/api/admin', adminAuth);
+app.use('/api/customer', customerAuth);
 
 function requireOwner(req,res) {
   if (!req.session || !req.session.admin) { res.status(401).json({error:'Admin sign-in required.'}); return false; }
