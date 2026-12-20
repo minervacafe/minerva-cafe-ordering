@@ -99,9 +99,10 @@ router.use(async (_req, res, next) => {
   try { await ready; next(); }
   catch (e) { console.error('admin auth initialization:', e.message); res.status(503).json({ error: 'Admin sign-in is not configured. Check the server environment settings.' }); }
 });
+const sessionStore = new PgSession({ pool, tableName: 'admin_sessions', createTableIfMissing: true });
 router.use(session({
   name: 'minerva_admin',
-  store: new PgSession({ pool, tableName: 'admin_sessions', createTableIfMissing: true }),
+  store: sessionStore,
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
@@ -697,3 +698,4 @@ router.use((req, res, next) => {
   return next();
 });
 module.exports = router;
+module.exports.sessionStore = sessionStore;
