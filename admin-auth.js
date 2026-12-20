@@ -139,7 +139,7 @@ router.use(async (req, res, next) => {
 });
 function adminTokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
 function adminResetBaseUrl() {
-  return (process.env.APP_BASE_URL || 'https://minerva-cafe-test.onrender.com').replace(/\\/+$/, '');
+  return (process.env.APP_BASE_URL || 'https://minerva-cafe-test.onrender.com').replace(/\/+$/, '');
 }
 async function sendAdminResetEmail(email, url) {
   const key = process.env.RESEND_API_KEY || '';
@@ -157,7 +157,7 @@ async function sendAdminResetEmail(email, url) {
 }
 router.post('/forgot-password', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return res.status(400).json({ error: 'Enter a valid email address.' });
   }
   try {
