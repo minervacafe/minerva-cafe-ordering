@@ -89,6 +89,7 @@ async function createPage(browser){
  }));
  await page.goto('http://127.0.0.1:18768/');
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
+ await page.waitForFunction(()=>!!document.getElementById('ic-size-cancel'));
  await page.addScriptTag({content:razorpayStub});
  await page.addScriptTag({content:checkoutScript});
  await page.waitForFunction(()=>!!document.querySelector('.mc-add[data-item-price]'));
