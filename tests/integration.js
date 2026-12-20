@@ -154,6 +154,16 @@ async function run() {
     method: 'PUT', body: JSON.stringify({ categories: { unknown: false }, items: {}, descriptions: {}, names: {} })
   }, ownerCookie);
   assert.equal(response.status, 400, 'unknown menu category keys must be rejected');
+  response = await request('/api/admin/menu-visibility', {
+    method: 'PUT',
+    body: JSON.stringify({
+      categories: { [firstMenuCategory.slug]: true },
+      items: { [firstMenuItem.key]: true },
+      descriptions: { [firstMenuItem.key]: 'Integration test description' },
+      names: {}
+    })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should be able to restore menu availability');
 
   response = await request('/api/admin/staff', {
     method: 'POST',
