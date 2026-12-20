@@ -333,11 +333,16 @@ app.get('/api/menu-prices/public', async (_req,res) => {
 });
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
   try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
-    let saved={descriptions:{},names:{}};
-    if(row.rowCount) { try { saved=JSON.parse(row.rows[0].setting_value)||saved; } catch {} }
+    const [visibilityRow,descriptionRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_item_descriptions'")
+    ]);
+    let saved={descriptions:{},names:{}},separateDescriptions={};
+    if(visibilityRow.rowCount) { try { saved=JSON.parse(visibilityRow.rows[0].setting_value)||saved; } catch {} }
+    if(descriptionRow.rowCount) { try { separateDescriptions=JSON.parse(descriptionRow.rows[0].setting_value)||{}; } catch {} }
+    const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
     res.set('Cache-Control','no-store');
-    res.json({descriptions:saved.descriptions||{},names:saved.names||{}});
+    res.json({descriptions:{...object(separateDescriptions),...object(saved.descriptions)},names:object(saved.names)});
   } catch(e) { console.error('public menu descriptions:',e.message); res.status(503).json({error:'Menu descriptions unavailable.'}); }
 });
 app.use('/api/admin', async (_req, res, next) => {
