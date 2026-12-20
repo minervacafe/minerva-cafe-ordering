@@ -28,7 +28,7 @@
   el('spinner').hidden=true;
   el('heading').textContent='Payment verification needs attention';
   el('message').className='error';
-  el('message').textContent=message+' Do not retry payment or place another order until the payment status has been checked with Minerva Cafe.';
+  el('message').textContent=message+' Check your UPI or bank app for a debit. If money was debited, do not retry payment or place another order. Contact Minerva Cafe and quote order '+orderId+' before trying again.';
   document.querySelector('main').setAttribute('aria-busy','false');
  }
  if(!orderId){failed('The order number is missing.');return;}
