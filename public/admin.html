@@ -480,7 +480,7 @@ async function loadImageFiles(keepSelectedName=''){
   $('#imageStatus').textContent=(folder?'Showing ':'Showing ')+count+' actual menu items in '+(category.label||category.slug)+'. '+files.length+' image files found in the linked folder; unmatched files are not shown as menu items.';
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').value;selectedImageName='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';loadImageFiles();});
+$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').selectedOptions[0]?.dataset.folder||'';selectedImageName='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';loadImageFiles();});
  async function checkGithubConnection(){
  const indicator=$('#githubConnectionStatus');
  if(!indicator)return;
@@ -511,7 +511,7 @@ $('#imageFile').addEventListener('change',()=>{
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName)$('#imageStatus').textContent='Gallery display name: '+typedName+'. The actual photo filename is handled separately.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
- const file=$('#imageFile').files[0],category=selectedImageCategory||$('#imageCategory').selectedOptions[0]?.dataset.folder||'',button=$('#uploadImageButton');
+ const file=$('#imageFile').files[0],category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
  if(!category){$('#imageStatus').textContent='Choose a menu image folder first.';return}
  if(!itemKey){$('#imageStatus').textContent='Select the existing menu item this photo belongs to. Uploading a photo cannot create a menu item.';$('#imageMapItem').focus();return}
