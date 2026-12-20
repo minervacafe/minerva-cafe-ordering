@@ -144,36 +144,45 @@ function adminResetBaseUrl() {
   return (process.env.APP_BASE_URL || 'https://minerva-cafe-test.onrender.com').replace(/\/+$/, '');
 }
 async function sendAdminResetEmail(email, url) {
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
-  const port = Number(process.env.SMTP_PORT || 587);
-  const user = process.env.SMTP_USER || '';
-  const pass = process.env.SMTP_PASS || '';
-  const from = process.env.SMTP_FROM || user;
-  if (!user || !pass || !from || !Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error('Gmail SMTP is not configured. Check SMTP_USER, SMTP_PASS, SMTP_FROM, SMTP_HOST and SMTP_PORT on the TEST service.');
+  const apiKey = process.env.RESEND_API_KEY || '';
+  const from = process.env.RESEND_FROM || '';
+  if (!apiKey || !apiKey.startsWith('re_') || !from) {
+    throw new Error('Resend is not configured. Set RESEND_API_KEY and RESEND_FROM on the TEST service.');
   }
-  const transporter = require('nodemailer').createTransport({
-    host,
-    port,
-    secure: process.env.SMTP_SECURE === 'true' || port === 465,
-    auth: { user, pass },
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    await transporter.sendMail({
-      from,
-      to: email,
-      subject: 'Reset your Minerva Cafe admin password',
-      text: 'We received a request to reset your Minerva Cafe admin password. Open this link to reset it (valid for 30 minutes and usable once): ' + url + '\n\nIf you did not request this, you can ignore this email.',
-      html: '<p>We received a request to reset your Minerva Cafe admin password.</p><p><a href="' + url + '">Reset your admin password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>'
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: 'Reset your Minerva Cafe admin password',
+        text: 'We received a request to reset your Minerva Cafe admin password. Open this link to reset it (valid for 30 minutes and usable once): ' + url + '\\n\\nIf you did not request this, you can ignore this email.',
+        html: '<p>We received a request to reset your Minerva Cafe admin password.</p><p><a href="' + url + '">Reset your admin password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>'
+      }),
+      signal: controller.signal
     });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const providerMessage = typeof body.message === 'string' ? body.message : 'Resend rejected the email request.';
+      console.error('Resend password-reset delivery failed:', response.status, providerMessage.slice(0, 300));
+      throw new Error('Resend could not send the password-reset email. Check the verified sender domain and Resend account.');
+    }
+    if (!body.id) throw new Error('Resend did not confirm an email delivery request.');
+    console.info('Admin password-reset email accepted by Resend:', body.id);
   } catch (error) {
-    console.error('Gmail SMTP password-reset delivery failed:', error && error.code ? error.code : 'SMTP_ERROR');
-    throw new Error('Password reset email could not be sent through Gmail SMTP.');
+    if (error.name === 'AbortError') {
+      console.error('Resend password-reset delivery timed out.');
+      throw new Error('Resend email delivery timed out. Please try again.');
+    }
+    throw error;
   } finally {
-    transporter.close();
+    clearTimeout(timeout);
   }
 }
 router.post('/forgot-password', async (req, res) => {
