@@ -320,7 +320,7 @@ function safeImageCategory(value) {
   return category;
 }
 function normalizeImageCategoryName(value) {
-  return String(value||'').normalize('NFKC').trim().toLowerCase().replace(/\\s+/g,' ');
+  return String(value||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 }
 async function resolveImageCategory(value) {
   const requested=safeImageCategory(value);
