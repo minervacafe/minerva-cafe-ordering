@@ -53,12 +53,6 @@ window.Razorpay = function(options) {
 async function createPage(browser, mode) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addInitScript(() => {
-    if (!localStorage.getItem('browserCartSeeded')) {
-      localStorage.setItem('minervaCafeCart', JSON.stringify([
-        { name: 'Browser Test Item', price: 100, qty: 1, priceKey: 'browser:test' }
-      ]));
-      localStorage.setItem('browserCartSeeded', 'yes');
-    }
     window.addEventListener('beforeunload', () => {
       const modal = document.getElementById('minerva-checkout-modal');
       const overlay = document.querySelector('.razorpay-container');
@@ -117,16 +111,16 @@ async function createPage(browser, mode) {
   });
   await page.goto('http://127.0.0.1:18767/');
   await page.waitForFunction(() => !!document.querySelector('#minerva-cart-checkout'));
-  await page.evaluate(() => localStorage.setItem('minervaCafeCart', JSON.stringify([
-    { name: 'Browser Test Item', price: 100, qty: 1, priceKey: 'browser:test' }
-  ])));
-  await page.reload();
+  await page.waitForFunction(() => !!document.querySelector('.mc-add[data-item-price]'));
+  const addedItem = await page.evaluate(() => {
+    const button = document.querySelector('.mc-add[data-item-price]');
+    if (!button) return '';
+    const name = button.dataset.itemName || '';
+    button.click();
+    return name;
+  });
+  assert.ok(addedItem, 'a regular menu item should be addable to the cart');
   await page.waitForFunction(() => document.getElementById('minerva-cart-count')?.textContent === '1');
-  const cartState = await page.evaluate(() => ({
-    saved: localStorage.getItem('minervaCafeCart'),
-    count: document.getElementById('minerva-cart-count')?.textContent
-  }));
-  assert.equal(cartState.count, '1', 'browser fixture cart should be restored before checkout');
   await page.evaluate(() => document.getElementById('minerva-cart-checkout').click());
   await page.locator('#minerva-checkout-modal').waitFor({ state: 'visible' });
   await page.locator('#mc-checkout-form [name="name"]').fill('Browser Test');
