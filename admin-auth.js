@@ -176,7 +176,7 @@ router.get('/orders', async (req, res) => {
         fulfillmentStatus: row.fulfillment_status || 'order_received',
         paymentMethod: row.payment_method,
         paymentDetails: row.payment_details && typeof row.payment_details === 'object' ? row.payment_details : {},
-        paymentStatus: row.status === 'paid' ? 'captured' : row.payment_method === 'cod' ? 'due_on_delivery' : row.payment_method === 'pickup' ? 'due_at_pickup' : row.status === 'payment_failed' || row.status === 'failed' ? 'failed' : row.status === 'cancelled' ? 'cancelled' : 'pending',
+        paymentStatus: row.status === 'paid' ? 'captured' : row.status === 'payment_failed' || row.status === 'failed' ? 'failed' : row.status === 'cancelled' ? 'cancelled' : row.payment_method === 'cod' ? 'due_on_delivery' : row.payment_method === 'pickup' ? 'due_at_pickup' : 'pending',
         amountPaise: row.amount_paise,
         currency: row.currency,
         customer: safeCustomer,
