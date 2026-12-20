@@ -117,6 +117,11 @@ async function createPage(browser, mode) {
   });
   await page.goto('http://127.0.0.1:18767/');
   await page.waitForFunction(() => !!document.querySelector('#minerva-cart-checkout'));
+  await page.evaluate(() => localStorage.setItem('minervaCafeCart', JSON.stringify([
+    { name: 'Browser Test Item', price: 100, qty: 1, priceKey: 'browser:test' }
+  ])));
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('minerva-cart-count')?.textContent === '1');
   const cartState = await page.evaluate(() => ({
     saved: localStorage.getItem('minervaCafeCart'),
     count: document.getElementById('minerva-cart-count')?.textContent
