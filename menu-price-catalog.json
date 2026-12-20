@@ -743,23 +743,10 @@
       ]
     },
     {
-      "id": "soups:10",
-      "category": "soups",
-      "categoryLabel": "Soups",
-      "index": 10,
-      "name": "Veg Manchow Soup",
-      "fields": [
-        {
-          "label": "Price",
-          "default": 210
-        }
-      ]
-    },
-    {
       "id": "soups:11",
       "category": "soups",
       "categoryLabel": "Soups",
-      "index": 11,
+      "index": 10,
       "name": "Veg Cantonese Soup",
       "fields": [
         {
