@@ -157,7 +157,7 @@ router.get('/orders', async (req, res) => {
     const requestedLimit = Number.parseInt(req.query.limit, 10);
     const limit = Number.isInteger(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 50;
     const result = await pool.query(
-      `SELECT order_id,status,fulfillment_status,payment_method,amount_paise,currency,customer,order_type,
+      `SELECT order_id,status,fulfillment_status,payment_method,payment_details,amount_paise,currency,customer,order_type,
               delivery_address,items,created_at,paid_at
        FROM cafe_orders ORDER BY created_at DESC LIMIT $1`,
       [limit]
@@ -175,6 +175,8 @@ router.get('/orders', async (req, res) => {
         status: row.status,
         fulfillmentStatus: row.fulfillment_status || 'order_received',
         paymentMethod: row.payment_method,
+        paymentDetails: row.payment_details && typeof row.payment_details === 'object' ? row.payment_details : {},
+        paymentStatus: row.status === 'paid' ? 'captured' : row.payment_method === 'cod' ? 'due_on_delivery' : row.payment_method === 'pickup' ? 'due_at_pickup' : row.status === 'payment_failed' || row.status === 'failed' ? 'failed' : row.status === 'cancelled' ? 'cancelled' : 'pending',
         amountPaise: row.amount_paise,
         currency: row.currency,
         customer: safeCustomer,
