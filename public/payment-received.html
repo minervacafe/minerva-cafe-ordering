@@ -5,31 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8f1e8">
 <title>Payment Received | Minerva Cafe</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:clamp(24px,5vw,56px) 18px;background:#f8f1e8;color:#2b1d15;font-family:Arial,sans-serif}
+body{margin:0;min-height:100vh;padding:clamp(24px,5vw,56px) 18px;background:#f8f1e8;color:#2b1d15;font-family:'DM Sans',Arial,sans-serif;font-size:15px}
 main{width:min(720px,100%);margin:0 auto}
 header{text-align:center;padding:8px 0 28px;border-bottom:1px solid #d9c2a4}
-h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,44px);font-weight:600;color:#754b2d;margin:0 0 12px}
+.brand-logo{display:block;width:92px;height:92px;object-fit:contain;margin:0 auto 18px}
+h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(32px,6vw,44px);font-weight:600;color:#754b2d;margin:0 0 12px}
 .message{font-size:15px;line-height:1.65;color:#66584d;margin:0 auto;max-width:560px}
-h2{font-family:Georgia,serif;font-size:21px;font-weight:600;color:#754b2d;margin:28px 0 12px}
-.order-details{margin-top:24px;border-top:1px solid #d9c2a4}
+h2{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:600;color:#754b2d;margin:28px 0 12px;text-align:left}
+.order-details{margin-top:24px;border-top:1px solid #d9c2a4;text-align:left}
 .detail-row{display:flex;justify-content:space-between;gap:18px;padding:15px 4px;border-bottom:1px solid #e5d6c4;font-size:15px}
-.detail-row span{color:#6d5b4d}
-.detail-row strong{text-align:right;color:#35251b;overflow-wrap:anywhere}
-.items{border-top:1px solid #d9c2a4}
+.detail-row span{color:#6d5b4d;font-size:15px}
+.detail-row strong{text-align:right;color:#35251b;overflow-wrap:anywhere;font-size:15px;font-weight:600}
+.items{border-top:1px solid #d9c2a4;text-align:left}
 .item{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:15px 4px;border-bottom:1px solid #e5d6c4;font-size:15px}
-.item-name{min-width:0;overflow-wrap:anywhere}
-.item-qty{white-space:nowrap;color:#6c4a31;font-weight:700}
-.total{display:flex;justify-content:space-between;gap:16px;margin-top:8px;padding:18px 4px;border-top:2px solid #b78b5b;font-size:19px;font-weight:700;color:#754b2d}
-.total strong{white-space:nowrap}
-.next{text-align:center;font-size:13px;color:#78695d;margin:32px 0 0}
-@media(max-width:480px){body{padding:28px 18px}.detail-row,.item{font-size:14px;padding:13px 2px}.total{font-size:17px}}
+.item-name{min-width:0;overflow-wrap:anywhere;font-size:15px}
+.item-qty{white-space:nowrap;color:#6c4a31;font-weight:600;font-size:15px}
+.total{display:flex;justify-content:space-between;gap:16px;margin-top:8px;padding:18px 4px;border-top:2px solid #b78b5b;font-size:15px;font-weight:700;color:#754b2d}
+.total strong{white-space:nowrap;font-size:15px}
+.next{text-align:center;font-size:15px;color:#78695d;margin:32px 0 0}
+@media(max-width:480px){body{padding:28px 18px}.detail-row,.item{font-size:15px;padding:13px 2px}.total{font-size:15px}}
 </style>
 </head>
 <body>
 <main>
 <header>
+<img class="brand-logo" src="/images/All%20pictures/1797621816747.png" alt="Minerva Cafe logo" width="92" height="92">
 <h1>Payment Received</h1>
 <p class="message" id="payment-message">Your payment has been successfully verified. Here are your order details.</p>
 </header>
