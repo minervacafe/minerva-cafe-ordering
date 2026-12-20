@@ -14,6 +14,7 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(express.json({ limit: '12mb' }));
+app.use(customerAuth.sessionMiddleware);
 app.use((req, res, next) => {
   // Avoid stale checkout/page assets after TEST deployments, especially on Android browsers.
   const requestPath = req.path.toLowerCase();
@@ -62,6 +63,7 @@ async function initDb() {
     paid_at TIMESTAMPTZ
   )`);
   await pool.query(`ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS payment_details JSONB`);
+  await pool.query('ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS customer_account_id BIGINT');
   await pool.query("ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'order_received'");
   await pool.query(`CREATE TABLE IF NOT EXISTS admin_menu_items (
     id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
@@ -211,13 +213,14 @@ app.post('/api/checkout', async (req, res) => {
       const rpOrder = await rp.orders.create({ amount: amountPaise, currency: 'INR', receipt: orderId.slice(0,40), notes: { cafe_order_id: orderId, order_type: orderType } });
       await pool.query(
         `INSERT INTO cafe_orders
-        (order_id,status,payment_method,amount_paise,customer,order_type,delivery_address,items,razorpay_order_id)
-        VALUES($1,'payment_pending',$2,$3,$4,$5,$6,$7,$8)`,
+        (order_id,status,payment_method,amount_paise,customer,customer_account_id,order_type,delivery_address,items,razorpay_order_id)
+        VALUES($1,'payment_pending',$2,$3,$4,$5,$6,$7,$8,$9)`,
         [
           orderId,
           paymentMethod,
           amountPaise,
           JSON.stringify(customer),
+          req.session?.customer?.id || null,
           orderType,
           address || null,
           JSON.stringify(items),
@@ -236,13 +239,14 @@ app.post('/api/checkout', async (req, res) => {
 
     await pool.query(
       `INSERT INTO cafe_orders
-      (order_id,status,payment_method,amount_paise,customer,order_type,delivery_address,items)
-      VALUES($1,'awaiting_payment',$2,$3,$4,$5,$6,$7)`,
+      (order_id,status,payment_method,amount_paise,customer,customer_account_id,order_type,delivery_address,items)
+      VALUES($1,'awaiting_payment',$2,$3,$4,$5,$6,$7,$8)`,
       [
         orderId,
         paymentMethod,
         amountPaise,
         JSON.stringify(customer),
+        req.session?.customer?.id || null,
         orderType,
         address || null,
         JSON.stringify(items)
