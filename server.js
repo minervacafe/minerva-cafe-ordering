@@ -714,8 +714,14 @@ app.post('/api/admin/images/upload', async (req,res) => {
     const mime=String(req.body&&req.body.mime||'');
     const contentBase64=String(req.body&&req.body.contentBase64||'');
     const itemKey=String(req.body&&req.body.itemKey||'');
-    const menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.items.some(item=>item.key===itemKey));
-    if(!menuCategory) return res.status(400).json({error:'Choose a valid existing menu item before uploading a photo.'});
+    let menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.items.some(item=>item.key===itemKey));
+    let addedMenuItem=null;
+    if(itemKey.startsWith('new:')){
+      const found=await pool.query("SELECT id,category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[itemKey.slice(4)]);
+      addedMenuItem=found.rows[0]||null;
+      if(addedMenuItem)menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===addedMenuItem.category_slug)||null;
+    }
+    if(!menuCategory) return res.status(400).json({error:'Choose a valid menu item before uploading a photo.'});
     const allowedExtensions=imageMimeExtensions[mime];
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
     if(normalizeImageCategoryName(menuCategory.slug)!==normalizeImageCategoryName(category)) return res.status(400).json({error:'The selected menu item does not belong to the chosen image category. Choose an item from the selected category.'});
@@ -775,6 +781,10 @@ app.post('/api/admin/images/upload', async (req,res) => {
     try{savedMappings=JSON.parse(Buffer.from(savedMappingFile.content||'','base64').toString('utf8'))||{};}
     catch{throw new Error('The image was uploaded, but the saved menu assignment could not be verified. Refresh the gallery before retrying.');}
     if(savedMappings[itemKey]!==imageUrl)throw new Error('The image was uploaded, but the TEST branch does not yet show the expected menu assignment. Refresh the gallery before retrying.');
+    if(addedMenuItem){
+      const updated=await pool.query("UPDATE admin_menu_items SET image_url=$2,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id",[addedMenuItem.id,imageUrl]);
+      if(!updated.rowCount)throw new Error('The image was uploaded and mapped, but the new menu item could not be updated with its image. Please retry the image assignment.');
+    }
 
     publicMenuImageManifestCache={at:0,images:[]};
     res.set('Cache-Control','no-store');
