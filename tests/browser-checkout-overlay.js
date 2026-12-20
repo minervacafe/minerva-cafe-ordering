@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
 
 const publicDir=path.resolve(__dirname,'..','public');
 const sourceIndexHtml=fs.readFileSync(path.join(publicDir,'index.html'),'utf8');
-const checkoutMarker="(()=>{\\n const toggle=document.getElementById('minerva-cart-toggle')";
+const checkoutMarker="(()=>{\n const toggle=document.getElementById('minerva-cart-toggle')";
 const checkoutMarkerIndex=sourceIndexHtml.indexOf(checkoutMarker);
 if(checkoutMarkerIndex<0)throw new Error('Could not locate the real checkout script in public/index.html');
 const checkoutScriptStart=sourceIndexHtml.lastIndexOf('<script>',checkoutMarkerIndex);
