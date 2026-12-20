@@ -5122,8 +5122,8 @@ function connectMenuCard(cardId,categoryId,menuId){document.getElementById(cardI
 connectMenuCard('signatureCoffeeCard','icedCoffeesCategory','icedCoffeesMenu');
 connectMenuCard('sweetTreatsCard','cakesCategory','cakesMenu');
 connectMenuCard('freshBitesCard','sandwichesCategory','sandwichesMenu');categoryItems.forEach(item=>{if(!expandableMenus.some(entry=>entry.category===item))item.addEventListener('click',function(e){e.preventDefault();closeAllItemMenus()})});closeAllItemMenus();
-const dateInput=document.getElementById('visitDate');const today=new Date();const localToday=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);dateInput.min=localToday;dateInput.value=localToday;document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('reserveForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('formMessage').style.display='block'});
+const dateInput=document.getElementById('visitDate');if(dateInput){const today=new Date();const localToday=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);dateInput.min=localToday;dateInput.value=localToday;}const year=document.getElementById('year');if(year)year.textContent=new Date().getFullYear();
+const reserveForm=document.getElementById('reserveForm');if(reserveForm)reserveForm.addEventListener('submit',e=>{e.preventDefault();const message=document.getElementById('formMessage');if(message)message.style.display='block'});
   </script>
  
 <style>
