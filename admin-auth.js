@@ -53,7 +53,6 @@ const ready = (async () => {
     )
   `);
   await pool.query('CREATE INDEX IF NOT EXISTS admin_attendance_work_date_idx ON admin_attendance(work_date)');
-  await pool.query("ALTER TABLE cafe_orders ADD COLUMN IF NOT EXISTS fulfillment_status TEXT NOT NULL DEFAULT 'order_received'");
   await pool.query(`
     CREATE TABLE IF NOT EXISTS admin_settings (
       setting_key TEXT PRIMARY KEY,
