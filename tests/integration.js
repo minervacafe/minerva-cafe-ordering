@@ -29,7 +29,7 @@ async function request(route, options = {}, cookie = '') {
 async function json(response) { return response.json(); }
 async function renderConfirmation(receipt) {
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'order-confirmation.html'), 'utf8');
-  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+  const match = html.match(/<script>([\s\S]*?)<\/script>/i);
   assert.ok(match, 'confirmation page should contain its receipt renderer');
   const nodes = new Map();
   const makeNode = () => ({
