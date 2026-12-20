@@ -117,8 +117,13 @@ async function createPage(browser, mode) {
   });
   await page.goto('http://127.0.0.1:18767/');
   await page.waitForFunction(() => !!document.querySelector('#minerva-cart-checkout'));
-  await page.evaluate(() => document.getElementById('mvc-open-cart').click());
-  await page.locator('#minerva-cart-checkout').click();
+  const cartState = await page.evaluate(() => ({
+    saved: localStorage.getItem('minervaCafeCart'),
+    count: document.getElementById('minerva-cart-count')?.textContent
+  }));
+  assert.equal(cartState.count, '1', 'browser fixture cart should be restored before checkout');
+  await page.evaluate(() => document.getElementById('minerva-cart-checkout').click());
+  await page.locator('#minerva-checkout-modal').waitFor({ state: 'visible' });
   await page.locator('#mc-checkout-form [name="name"]').fill('Browser Test');
   await page.locator('#mc-checkout-form [name="phone"]').fill('9876543210');
   return { context, page };
