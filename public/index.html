@@ -5649,6 +5649,46 @@ html body #indian-main-courseMenu .item-price-row[hidden] {
   display: none !important;
 }
 </style>
+
+<style id="minerva-homepage-four-card-alignment-final">
+/* Keep the four featured image blocks on one clean, level grid. */
+#menu #homepageImageCarousel{
+  display:grid!important;
+  width:min(1240px,100%)!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:260px!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:20px!important;
+  margin:0 auto!important;
+  padding:0!important;
+}
+#menu #homepageImageCarousel>.menu-card{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  transform:none!important;
+  align-self:stretch!important;
+}
+#menu #homepageImageCarousel>.menu-card img{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+@media(max-width:900px){
+  #menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:220px!important}
+}
+@media(max-width:650px){
+  #menu #homepageImageCarousel{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:190px!important;gap:12px!important}
+}
+</style>
+
 </body>
 </html>
 
