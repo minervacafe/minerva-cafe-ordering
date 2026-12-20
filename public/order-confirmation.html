@@ -53,7 +53,8 @@
   el('order-number').textContent='Order number: '+order.orderId;
   el('order-type').textContent=order.orderType==='delivery'?'Delivery':'Pickup';
   el('payment-type').textContent=paymentLabel(order);
-  el('payment-status').textContent=order.paymentStatus||'Order received';
+  const paymentStatusLabels={paid:'Payment received',payment_pending:'Payment pending',payment_failed:'Payment failed',failed:'Payment failed',cancelled:'Payment cancelled'};
+  el('payment-status').textContent=paymentStatusLabels[order.status]||'Order received';
   const progressLabels={order_received:'Order received',heading_to_restaurant:'Heading to restaurant',picking_up_order:'Picking up your order now',preparing_order:'Preparing your order',out_for_delivery:'Out for delivery',order_delivered:'Order delivered'};
   el('order-progress').textContent=progressLabels[order.fulfillmentStatus]||'Order received';
   if(order.fulfillmentStatus!=='order_delivered'){const progressTimer=setInterval(async()=>{try{const latestResponse=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/receipt',{credentials:'same-origin',cache:'no-store'});if(!latestResponse.ok)return;const latest=await latestResponse.json();const latestStatus=latest.fulfillmentStatus||'order_received';el('order-progress').textContent=progressLabels[latestStatus]||'Order received';if(latestStatus==='order_delivered')clearInterval(progressTimer);}catch(_error){}},15000);}
