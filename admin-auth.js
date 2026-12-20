@@ -628,10 +628,10 @@ router.get('/images/categories', requireOwner, async (_req, res) => {
 });
 router.get('/images/files', requireOwner, async (req, res) => {
   try {
-    const requestedCategory = String(req.query.category || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    const normalizeCategory = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+    const requestedCategory = normalizeCategory(req.query.category);
     const categories = await githubContents(IMAGE_ROOT);
-    const matchedCategory = categories.find(x => x.type === 'dir' &&
-      String(x.name || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ') === requestedCategory);
+    const matchedCategory = categories.find(x => x.type === 'dir' && normalizeCategory(x.name) === requestedCategory);
     if (!matchedCategory) return res.status(400).json({ error: 'Choose a valid image category.' });
     // Always use the canonical folder name returned by GitHub, not the browser's casing.
     const entries = await githubContents(IMAGE_ROOT + '/' + matchedCategory.name);
