@@ -26,3 +26,5 @@ jobs:
         run: node tests/browser-confirmation.js
       - name: Run checkout overlay lifecycle browser tests
         run: node tests/browser-checkout-overlay.js
+      - name: Run admin dashboard browser tests
+        run: node tests/browser-admin-dashboard.js
