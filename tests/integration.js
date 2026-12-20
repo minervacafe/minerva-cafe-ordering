@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const port = Number(process.env.TEST_PORT || 18765);
 const base = `http://127.0.0.1:${port}`;
@@ -26,6 +27,32 @@ async function request(route, options = {}, cookie = '') {
   return fetch(base + route, { ...options, headers });
 }
 async function json(response) { return response.json(); }
+async function renderConfirmation(receipt) {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'order-confirmation.html'), 'utf8');
+  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+  assert.ok(match, 'confirmation page should contain its receipt renderer');
+  const nodes = new Map();
+  const makeNode = () => ({
+    textContent: '', children: [], className: '',
+    append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = items; }
+  });
+  const document = {
+    getElementById(id) { if (!nodes.has(id)) nodes.set(id, makeNode()); return nodes.get(id); },
+    createElement() { return makeNode(); }
+  };
+  const session = new Map(), local = new Map();
+  const context = {
+    document, URLSearchParams, window: { location: { search: '?order=' + encodeURIComponent(receipt.orderId) } },
+    fetch: async () => ({ ok: true, json: async () => receipt }),
+    localStorage: { setItem: (k,v) => local.set(k,v) },
+    sessionStorage: { setItem: (k,v) => session.set(k,v), removeItem: k => session.delete(k) },
+    setInterval: () => 1, clearInterval: () => {}, console
+  };
+  vm.runInNewContext(match[1], context, { timeout: 1000 });
+  await new Promise(resolve => setImmediate(resolve));
+  return { nodes, session, local };
+}
 async function login(email, password) {
   const response = await request('/api/admin/login', { method: 'POST', body: JSON.stringify({ email, password }) });
   assert.equal(response.status, 200, 'admin login should succeed');
@@ -266,6 +293,17 @@ async function run() {
     assert.equal(response.status, 200);
     body = await json(response);
     assert.equal(body.paymentStatus, 'Payment failed', 'failed COD receipt must show payment failure, not payment due');
+    let confirmation = await renderConfirmation({
+      orderId: createdOrderId, status: 'payment_failed', paymentMethod: 'cod',
+      paymentStatus: body.paymentStatus, orderType: 'delivery', fulfillmentStatus: 'order_received',
+      total: itemPrice, items: [{ name: '<script>not markup</script>', quantity: 1, price: itemPrice }]
+    });
+    assert.equal(confirmation.nodes.get('payment-status').textContent, 'Payment failed',
+      'confirmation page must display failed COD payment accurately');
+    assert.match(confirmation.nodes.get('intro').textContent, /could not be confirmed/,
+      'failed COD must not be described as payable on delivery');
+    assert.equal(confirmation.nodes.get('items').children[0].children[0].textContent,
+      '<script>not markup</script> × 1', 'receipt item names must be rendered as text, not HTML');
 
     await db.query("UPDATE cafe_orders SET status='cancelled' WHERE order_id=$1", [createdOrderId]);
     response = await request('/api/admin/orders', {}, ownerCookie);
@@ -277,6 +315,13 @@ async function run() {
     assert.equal(response.status, 200);
     body = await json(response);
     assert.equal(body.paymentStatus, 'Payment cancelled', 'cancelled COD receipt must show cancellation, not payment due');
+    confirmation = await renderConfirmation({
+      orderId: createdOrderId, status: 'cancelled', paymentMethod: 'cod',
+      paymentStatus: body.paymentStatus, orderType: 'delivery', fulfillmentStatus: 'order_received',
+      total: itemPrice, items: []
+    });
+    assert.equal(confirmation.nodes.get('payment-status').textContent, 'Payment cancelled');
+    assert.match(confirmation.nodes.get('intro').textContent, /payment was cancelled/);
   } finally {
     await db.end();
   }
