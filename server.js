@@ -228,7 +228,19 @@ app.post('/api/payment/verify', async (req, res) => {
     const result = await pool.query('SELECT * FROM cafe_orders WHERE order_id=$1 AND razorpay_order_id=$2', [cleanText(orderId,100),razorpay_order_id]);
     if (!result.rowCount) return res.status(404).json({ error: 'Order was not found.' });
     const order = result.rows[0];
-    if (order.status === 'paid') return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+    if (order.status === 'paid') {
+      // Idempotent verification must still return the payment instrument so the receipt
+      // page can distinguish UPI, card, netbanking, wallet, etc. on a repeat callback.
+      const paidPaymentId = cleanText(order.razorpay_payment_id || razorpay_payment_id, 100);
+      if (paidPaymentId) {
+        const paidPayment = await getRazorpay().payments.fetch(paidPaymentId);
+        if (paidPayment.order_id !== razorpay_order_id || Number(paidPayment.amount) !== Number(order.amount_paise) || paidPayment.currency !== 'INR' || paidPayment.status !== 'captured') {
+          return res.status(409).json({ error: 'The previously verified payment details could not be confirmed.' });
+        }
+        return res.json({ verified: true, orderId: order.order_id, status: 'paid', paymentDetails: { method: paidPayment.method || null, wallet: paidPayment.wallet || null, bank: paidPayment.bank || null, card: paidPayment.card ? { type: paidPayment.card.type || null, network: paidPayment.card.network || null } : null } });
+      }
+      return res.json({ verified: true, orderId: order.order_id, status: 'paid' });
+    }
     const expected = crypto.createHmac('sha256', KEY_SECRET).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest();
     let supplied; try { supplied = Buffer.from(razorpay_signature, 'hex'); } catch { supplied = Buffer.alloc(0); }
     if (!KEY_SECRET || supplied.length !== expected.length || !crypto.timingSafeEqual(expected, supplied)) return res.status(400).json({ error: 'Razorpay signature verification failed. The order has not been marked paid.' });
