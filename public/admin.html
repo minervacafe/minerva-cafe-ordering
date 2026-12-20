@@ -746,7 +746,7 @@ async function loadMenuPrices(){
 function addMenuSizeRow(label='',price=''){
  const root=$('#addMenuSizes');if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
  const row=document.createElement('div');row.className='add-menu-size-row';
- const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=true;name.placeholder='Size name';name.value=label;name.setAttribute('aria-label','Size name');
+ const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=false;name.placeholder='Size name (optional for one size)';name.value=label;name.setAttribute('aria-label','Size name');
  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=true;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
  const actions=document.createElement('div');actions.className='add-menu-size-actions';
  const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>addMenuSizeRow());
@@ -786,7 +786,7 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   const inAddedMenu=(addedData.items||[]).some(item=>item.category_slug===categorySlug&&normalizeAddedItemName(item.name)===normalizedName);
   if(inOriginalMenu||inAddedMenu){$('#addedMenuItemsStatus').textContent='This item already exists in the selected category. Please edit the existing menu item instead of adding a duplicate.';return;}
   const sizes=[...$('#addMenuSizes').children].map(row=>({label:row.children[0].value.trim(),price:Number(row.children[1].value)}));
-  if(!sizes.length||sizes.length>12||sizes.some(x=>!x.label||!Number.isFinite(x.price)||x.price<=0)||new Set(sizes.map(x=>normalizeAddedItemName(x.label))).size!==sizes.length)throw new Error('Enter 1–12 sizes with unique names and valid prices.');
+  if(!sizes.length||sizes.length>12||(sizes.length>1&&sizes.some(x=>!x.label))||sizes.some(x=>!Number.isFinite(x.price)||x.price<=0)||new Set(sizes.map(x=>normalizeAddedItemName(x.label)).filter(Boolean)).size!==sizes.filter(x=>x.label).length)throw new Error('Enter a valid price; name each size when adding more than one size.');
   const file=$('#addMenuImageFile').files[0]||null;
   if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
