@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
   if(path.basename(file)==='index.html'){
    let pageHtml=data.toString('utf8');
    // Serve the actual page markup without unrelated inline scripts; the real checkout IIFE is injected below.
-   pageHtml=pageHtml.replace(/<script[\\s\\S]*?<\\/script>/gi,'');
+   pageHtml=pageHtml.replace(/<script[\s\S]*?<\/script>/gi,'');
    return res.end(pageHtml);
   }
   res.end(data);
