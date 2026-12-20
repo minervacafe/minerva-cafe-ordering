@@ -121,7 +121,8 @@ async function createPage(browser, mode) {
   });
   assert.ok(addedItem, 'a regular menu item should be addable to the cart');
   await page.waitForFunction(() => document.getElementById('minerva-cart-count')?.textContent === '1');
-  await page.evaluate(() => document.getElementById('minerva-cart-checkout').click());
+  await page.locator('#mvc-open-cart').click();
+  await page.locator('#minerva-cart-checkout').click();
   await page.locator('#minerva-checkout-modal').waitFor({ state: 'visible' });
   await page.locator('#mc-checkout-form [name="name"]').fill('Browser Test');
   await page.locator('#mc-checkout-form [name="phone"]').fill('9876543210');
