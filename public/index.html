@@ -5228,6 +5228,24 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  size100.addEventListener('click',()=>chooseIcecreamSize(100));size500.addEventListener('click',()=>chooseIcecreamSize(500));
  function attachAddButtons(){document.querySelectorAll('.item-price-row').forEach(row=>{if(row.classList.contains('icecream-size-header')||row.classList.contains('cake-size-header')||row.querySelector('.mc-add'))return;const nameEl=row.querySelector('span:first-child');if(row.classList.contains('cake-size-row')){const vals=[...row.querySelectorAll('span')].slice(1).map(el=>el.textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/));if(vals.length<2||!vals[0]||!vals[1])return;const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.cake='true';add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemName=nameEl.textContent.replace(/\s+/g,' ').trim();add.dataset.priceSlice=String(Number(vals[0][0]));add.dataset.priceKg=String(Number(vals[1][0]));add.setAttribute('aria-label','Choose size and add '+add.dataset.itemName);row.append(add);return;}if(!nameEl)return;const name=nameEl.textContent.replace(/\s+/g,' ').trim();if(!name)return;const priceEl=row.querySelector('strong');if(priceEl){const match=priceEl.textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);if(!match)return;const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.itemName=name;add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemPrice=String(Number(match[0]));add.setAttribute('aria-label','Add '+name+' to cart');row.append(add);return}if(row.closest('#icecreamsMenu')){const spans=[...row.querySelectorAll('span')].slice(1);if(spans.length<2)return;const price100=spans[0].textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);const price500=spans[1].textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);if(!price100&&!price500)return;const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.icecream='true';add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemName=name;add.dataset.price100=price100?String(Number(price100[0])):'';add.dataset.price500=price500?String(Number(price500[0])):'';add.setAttribute('aria-label','Choose size and add '+name);row.append(add)}})}
  attachAddButtons();
+ async function loadAddedMenuItems(){
+  try{
+   const response=await fetch('/api/menu-items/public',{cache:'no-store'});if(!response.ok)return;
+   const data=await response.json(),buttons=[...document.querySelectorAll('.category-item[data-category][aria-controls]')];
+   for(const item of (Array.isArray(data.items)?data.items:[])){
+    const button=buttons.find(x=>x.dataset.category===item.category_slug);if(!button)continue;
+    const menu=document.getElementById(button.getAttribute('aria-controls'));if(!menu||menu.querySelector('[data-added-menu-id="'+CSS.escape(item.id)+'"]'))continue;
+    const row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;
+    const label=document.createElement('span');label.textContent=item.name;
+    const price=document.createElement('strong');price.textContent='₹'+Number(item.price).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'/-';
+    row.title=item.description||item.name;row.append(label,price);
+    if(item.image_url&&/^https:\/\//i.test(item.image_url)){const image=document.createElement('img');image.src=item.image_url;image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
+    menu.append(row);
+   }
+   attachAddButtons();
+  }catch(error){console.warn('Added menu items could not be loaded:',error)}
+ }
+ loadAddedMenuItems();
  applySavedMenuPrices();
  function markBreakfastDosaRows(){const targets=['Minerva Cafe special plain steam dosa','Minerva Cafe onion steam dosa','Minerva Cafe karam steam dosa'];document.querySelectorAll('#breakfastMenu .item-price-row').forEach(row=>{const name=row.querySelector('span:first-child')?.textContent.replace(/\s+/g,' ').trim();if(targets.includes(name))row.classList.add('breakfast-dosa-add-row')})}
  markBreakfastDosaRows();
