@@ -2,6 +2,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
+const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -9,6 +10,7 @@ const vm = require('node:vm');
 const port = Number(process.env.TEST_PORT || 18765);
 const base = `http://127.0.0.1:${port}`;
 const priceCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'menu-price-catalog.json'), 'utf8'));
+const visibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'menu-visibility-catalog.json'), 'utf8'));
 const firstPriceRecord = priceCatalog.items[0];
 const itemName = firstPriceRecord.name;
 const itemPrice = Number(firstPriceRecord.fields[0].default);
@@ -16,6 +18,8 @@ const itemPriceKey = firstPriceRecord.id;
 const ownerEmail = 'integration-owner@example.test';
 const ownerPassword = 'Integration-Owner-Password-2026!';
 let server;
+let githubMockServer;
+const githubMockFiles = new Map();
 let ownerCookie = '';
 let staffCookie = '';
 let createdOrderId = '';
@@ -60,14 +64,43 @@ async function login(email, password) {
   assert.match(cookie, /minerva_admin=/, 'login should issue the admin session cookie');
   return cookie.split(';')[0];
 }
+function startGitHubMock() {
+  const categoryFolders = visibilityCatalog.categories.map(category => ({ name: category.label, type: 'dir' }));
+  githubMockServer = http.createServer(async (req, res) => {
+    const send = (status, value) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(value)); };
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const prefix = '/repos/minervacafe/minerva-cafe-ordering/contents/';
+    if (!pathname.startsWith(prefix)) return send(404, { message: 'Not found' });
+    const relativePath = pathname.slice(prefix.length);
+    if (req.method === 'GET' && relativePath === 'public/images/All pictures') return send(200, categoryFolders);
+    if (req.method === 'GET' && visibilityCatalog.categories.some(category => relativePath === 'public/images/All pictures/' + category.label)) return send(200, []);
+    if (req.method === 'GET') {
+      const saved = githubMockFiles.get(relativePath);
+      return saved ? send(200, { name: relativePath.split('/').pop(), type: 'file', sha: saved.sha, content: saved.content, encoding: 'base64' }) : send(404, { message: 'Not found' });
+    }
+    if (req.method === 'PUT') {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      const payload = JSON.parse(body || '{}');
+      const sha = 'integration-sha-' + Buffer.from(relativePath).toString('hex').slice(0, 24);
+      githubMockFiles.set(relativePath, { sha, content: payload.content });
+      return send(200, { content: { name: relativePath.split('/').pop(), sha }, commit: { sha: 'integration-commit-' + sha } });
+    }
+    return send(405, { message: 'Method not allowed' });
+  });
+  return new Promise(resolve => githubMockServer.listen(18766, '127.0.0.1', resolve));
+}
 async function run() {
   assert.ok(process.env.DATABASE_URL, 'DATABASE_URL must point to the disposable test database');
+  await startGitHubMock();
   server = spawn(process.execPath, ['server.js'], {
     cwd: path.join(__dirname, '..'),
     env: {
       ...process.env,
       PORT: String(port),
       NODE_ENV: 'test',
+      GITHUB_TOKEN: 'integration-test-github-token',
+      GITHUB_API_BASE_URL: 'http://127.0.0.1:18766',
       RAZORPAY_KEY_ID: 'rzp_test_integration_key',
       RAZORPAY_KEY_SECRET: 'integration-test-secret',
       SESSION_SECRET: 'integration-test-session-secret-at-least-32-characters',
@@ -323,6 +356,36 @@ async function run() {
   assert.equal(response.status, 200);
   body = await json(response);
   assert.ok(body.items.some(item => item.id === addedMenuItem.id), 'available added items should appear on the public menu');
+  response = await request('/api/admin/images/upload', {
+    method: 'POST',
+    body: JSON.stringify({
+      category: firstMenuCategory.slug,
+      itemKey: 'new:' + addedMenuItem.id,
+      name: 'integration-added-item.png',
+      mime: 'image/png',
+      contentBase64: Buffer.from('integration image bytes').toString('base64')
+    })
+  }, staffCookie);
+  assert.equal(response.status, 403, 'staff must not upload menu images');
+  response = await request('/api/admin/images/upload', {
+    method: 'POST',
+    body: JSON.stringify({
+      category: firstMenuCategory.slug,
+      itemKey: 'new:' + addedMenuItem.id,
+      name: 'integration-added-item.png',
+      mime: 'image/png',
+      contentBase64: Buffer.from('integration image bytes').toString('base64')
+    })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'owner should upload and map an image for the new menu item');
+  body = await json(response);
+  assert.equal(body.verified, true, 'GitHub image and item mapping should be read back and verified');
+  response = await request('/api/admin/menu-items', {}, ownerCookie);
+  body = await json(response);
+  assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\\.png$/, 'database item should retain the uploaded image URL');
+  response = await request('/api/menu-items/public');
+  body = await json(response);
+  assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\\.png$/, 'customer menu should expose the assigned image URL');
 
   response = await request('/api/admin/menu-items', {
     method: 'POST',
@@ -392,6 +455,10 @@ async function run() {
   }, ownerCookie);
   assert.equal(response.status, 404, 'soft deletion must not be applied twice');
   assert.ok(addedItemOrderId, 'the valid checkout order should be created before the menu item is deleted');
+  response = await request('/api/orders/' + encodeURIComponent(addedItemOrderId) + '/receipt');
+  assert.equal(response.status, 200, 'historical receipt must remain available after menu item deletion');
+  body = await json(response);
+  assert.ok(body.items.some(item => item.name === addedMenuItemName + ' (Large)'), 'historical order must retain the deleted menu item name and size');
 
   const deliveryOrder = {
     customer: { name: 'Private Customer', phone: '9876543210', email: 'private.customer@example.test' },
@@ -573,4 +640,5 @@ run().catch(error => {
   process.exitCode = 1;
 }).finally(() => {
   if (server && server.exitCode === null) server.kill('SIGTERM');
+  if (githubMockServer) await new Promise(resolve => githubMockServer.close(resolve));
 });
