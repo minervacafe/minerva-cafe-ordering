@@ -30,8 +30,26 @@ const ready = (async () => {
     )
   `);
   const ownerEmail = String(process.env.OWNER_ADMIN_EMAIL || '').trim().toLowerCase();
+  const ownerEmailPrevious = String(process.env.OWNER_ADMIN_EMAIL_PREVIOUS || '').trim().toLowerCase();
   const ownerPassword = process.env.OWNER_ADMIN_PASSWORD || '';
-  const owners = await pool.query("SELECT id FROM admin_users WHERE role='owner' LIMIT 1");
+  const owners = await pool.query("SELECT id,email FROM admin_users WHERE role='owner' ORDER BY id LIMIT 1");
+
+  // One-time, explicitly gated owner-email correction. This preserves the existing
+  // password hash, role, active state, and owner ID; it never creates a second owner.
+  if (owners.rowCount && ownerEmail && ownerEmailPrevious && ownerEmail !== ownerEmailPrevious) {
+    const owner = owners.rows[0];
+    if (owner.email.toLowerCase() === ownerEmailPrevious) {
+      const target = await pool.query("SELECT id FROM admin_users WHERE email=$1 AND id<>$2 LIMIT 1", [ownerEmail, owner.id]);
+      if (target.rowCount) throw new Error('OWNER_ADMIN_EMAIL migration stopped: target email is already assigned to another admin account.');
+      await pool.query(
+        "UPDATE admin_users SET email=$1,updated_at=NOW() WHERE id=$2 AND role='owner' AND email=$3",
+        [ownerEmail, owner.id, ownerEmailPrevious]
+      );
+    } else if (owner.email.toLowerCase() !== ownerEmail) {
+      throw new Error('OWNER_ADMIN_EMAIL migration stopped: existing owner email does not match OWNER_ADMIN_EMAIL_PREVIOUS.');
+    }
+  }
+
   if (!owners.rowCount && ownerEmail && ownerPassword.length >= 14) {
     const passwordHash = await bcrypt.hash(ownerPassword, 12);
     await pool.query(
