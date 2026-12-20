@@ -37,9 +37,6 @@ window.Razorpay=function(options){
 async function createPage(browser){
  const context=await browser.newContext({viewport:{width:390,height:844}});
  await context.addInitScript(()=>{
-  localStorage.setItem('minervaCafeCart',JSON.stringify([
-   {name:'Browser Test Item',price:100,qty:1,priceKey:'browser:test'}
-  ]));
   window.addEventListener('beforeunload',()=>{
    const modal=document.getElementById('minerva-checkout-modal');
    const overlay=document.querySelector('.razorpay-container');
@@ -53,6 +50,7 @@ async function createPage(browser){
   });
  });
  const page=await context.newPage();
+ page.on('pageerror',error=>console.error('Checkout page script error:',error.message));
  // Keep the page offline except for its own static files and the mocked payment/API endpoints.
  await page.route('**/*',route=>{
   const url=route.request().url();
@@ -74,6 +72,8 @@ async function createPage(browser){
  }));
  await page.goto('http://127.0.0.1:18768/');
  await page.waitForFunction(()=>!!document.querySelector('#minerva-cart-checkout'));
+ await page.evaluate(()=>localStorage.setItem('minervaCafeCart',JSON.stringify([{name:'Browser Test Item',price:100,qty:1,priceKey:'browser:test'}])));
+ await page.reload();
  await page.waitForFunction(()=>document.getElementById('minerva-cart-count')?.textContent==='1');
  await page.locator('#mvc-open-cart').click();
  await page.locator('#minerva-cart-checkout').click();
