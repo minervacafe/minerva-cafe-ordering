@@ -5374,7 +5374,7 @@ body{padding-bottom:76px}
    const config=await api('/api/customer/google-config');
    if(!config.clientId){target.hidden=true;return;}
    const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;
-   script.onload=()=>{if(!window.google?.accounts?.id)return;window.google.accounts.id.initialize({client_id:config.clientId,callback:async response=>{
+   script.onload=()=>{if(!window.google?.accounts?.id)return;window.google.accounts.id.initialize({client_id:config.clientId,nonce:config.nonce,callback:async response=>{
     msg.textContent='Verifying Google account…';
     try{
      const data=await api('/api/customer/google',{method:'POST',body:JSON.stringify({credential:response.credential})});
