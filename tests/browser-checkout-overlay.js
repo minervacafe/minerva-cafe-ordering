@@ -9,7 +9,7 @@ const publicDir=path.resolve(__dirname,'..','public');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
- const relative=pathname==='/'?'index.html':pathname.replace(/^\\/+/, '');
+ const relative=pathname==='/'?'index.html':pathname.replace(/^\/+/, '');
  const file=path.resolve(publicDir,relative);
  if(file!==publicDir&&!file.startsWith(publicDir+path.sep)){res.writeHead(403);return res.end('Forbidden')}
  fs.readFile(file,(error,data)=>{
