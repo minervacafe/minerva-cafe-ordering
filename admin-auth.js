@@ -210,23 +210,38 @@ router.put('/orders/:orderId/status', async (req, res) => {
   if (!/^MVC-[0-9a-f-]{36}$/i.test(orderId) || !ORDER_PROGRESS.includes(nextStatus)) {
     return res.status(400).json({ error: 'Invalid order or delivery status.' });
   }
+  const client = await pool.connect();
   try {
-    const current = await pool.query('SELECT fulfillment_status FROM cafe_orders WHERE order_id=$1', [orderId]);
-    if (!current.rowCount) return res.status(404).json({ error: 'Order not found.' });
+    await client.query('BEGIN');
+    // Lock the order row so simultaneous owner/staff updates cannot skip or
+    // overwrite a delivery stage based on stale reads.
+    const current = await client.query(
+      'SELECT fulfillment_status FROM cafe_orders WHERE order_id=$1 FOR UPDATE',
+      [orderId]
+    );
+    if (!current.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Order not found.' });
+    }
     const currentStatus = ORDER_PROGRESS.includes(current.rows[0].fulfillment_status) ? current.rows[0].fulfillment_status : 'order_received';
     const currentIndex = ORDER_PROGRESS.indexOf(currentStatus);
     const nextIndex = ORDER_PROGRESS.indexOf(nextStatus);
     if (nextIndex !== currentIndex + 1 && nextIndex !== currentIndex) {
+      await client.query('ROLLBACK');
       return res.status(409).json({ error: 'Please move the order through the delivery stages in sequence.' });
     }
-    const updated = await pool.query(
+    const updated = await client.query(
       'UPDATE cafe_orders SET fulfillment_status=$1 WHERE order_id=$2 RETURNING order_id,fulfillment_status',
       [nextStatus, orderId]
     );
+    await client.query('COMMIT');
     return res.json({ orderId: updated.rows[0].order_id, fulfillmentStatus: updated.rows[0].fulfillment_status });
   } catch (e) {
+    await client.query('ROLLBACK');
     console.error('admin order progress update:', e.message);
     return res.status(500).json({ error: 'Could not update delivery status.' });
+  } finally {
+    client.release();
   }
 });
 // Attendance dates are always calculated by the server in India Standard Time.
