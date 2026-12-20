@@ -1,4 +1,5 @@
 'use strict';
+const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const fs = require('fs');
