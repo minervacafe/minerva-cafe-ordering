@@ -107,7 +107,7 @@ router.post('/reset-password',async(req,res)=>{
       RETURNING c.id\`,[passwordHash,hash]);
     if(!result.rowCount)return res.status(400).json({error:'This password reset link is invalid or expired.'});
     await pool.query('UPDATE customer_password_resets SET used_at=NOW() WHERE token_hash=$1',[hash]);
-    await pool.query('DELETE FROM customer_sessions WHERE sess::text LIKE $1',[ '%"id":"'+String(result.rows[0].id)+'"%' ]).catch(()=>{});
+    await pool.query("DELETE FROM customer_sessions WHERE sess->'customer'->>'id'=$1",[String(result.rows[0].id)]).catch(()=>{});
     res.json({ok:true,message:'Password updated. You can now sign in.'});
   }catch(e){console.error('customer password reset:',e.message);res.status(500).json({error:'Could not reset your password.'})}
 });
