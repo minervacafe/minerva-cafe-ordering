@@ -711,6 +711,19 @@ CSS
 #menu .item-price-row[data-added-menu-id]>.mc-add{justify-self:end;grid-column:4;margin-left:0!important}
 @media(max-width:480px){#menu .item-price-row[data-added-menu-id]{grid-template-columns:minmax(0,1fr) auto 42px auto;column-gap:6px;font-size:14px}}
 </style>
+
+<style id="icecream-size-picker-layout-adjustments">
+/* Give the inline selector enough room to show the full size and its price. */
+#icecreamsMenu .item-price-row.static-size-picker-row { grid-template-columns:minmax(0,1fr) minmax(150px,180px) auto !important; column-gap:7px !important; }
+#icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker { width:100% !important; min-width:150px !important; max-width:180px !important; box-sizing:border-box !important; white-space:nowrap !important; }
+@media(max-width:480px){
+ #icecreamsMenu .item-price-row.static-size-picker-row { grid-template-columns:minmax(0,1fr) minmax(132px,150px) auto !important; column-gap:4px !important; }
+ #icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker { min-width:132px !important; max-width:150px !important; font-size:12px !important; padding:6px 4px !important; }
+}
+/* Tighten only the two Icecream subsection headings; leave other menu headings unchanged. */
+#icecreamsMenu > h4 { margin-top:10px !important; margin-bottom:4px !important; }
+#icecreamsMenu > #icecreamsNoSugarTitle { margin-top:8px !important; }
+</style>
 </head>
 
  <body>
@@ -4602,7 +4615,7 @@ CSS
         <p>Minerva Cafe favourites, served by the scoop.</p>
        </div>
        <h4 id="icecreamsNoSugarTitle">Icecream (No sugar added)</h4>
-       <div class="item-price-row icecream-size-header"><span>Icecream</span><span>100 ml</span><span>500 ml</span></div>
+       <div class="item-price-row icecream-size-header"><span>Icecream</span><span>Size</span><span></span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Sitaphal</span><span>90.50</span><span>357.10</span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Belgium chocolate</span><span>128.57</span><span>500.00</span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Alphonso mango</span><span>104.76</span><span>428.57</span></div>
@@ -4611,7 +4624,7 @@ CSS
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Tender coconut</span><span>104.76</span><span>428.57</span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Kesar pista</span><span>104.76</span><span>428.57</span></div>
        <h4>Icecream</h4>
-       <div class="item-price-row icecream-size-header"><span>Icecream</span><span>100 ml</span><span>500 ml</span></div>
+       <div class="item-price-row icecream-size-header"><span>Icecream</span><span>Size</span><span></span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">French vanilla</span><span>104.80</span><span>428.60</span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Anjeer</span><span>90.50</span><span>381.00</span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Tender coconut</span><span>90.50</span><span>357.10</span></div>
@@ -5259,7 +5272,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
   const nameEl=row.querySelector('span:first-child');if(!nameEl)return;
   const name=nameEl.textContent.replace(/\s+/g,' ').trim();if(!name)return;
   const multiCake=row.classList.contains('cake-size-row');
-  const multiIcecream=!!row.closest('#icecreamsMenu')&&!row.classList.contains('icecream-size-header')&&row.querySelectorAll('span').length>=3;
+  const multiIcecream=!!row.closest('#icecreamsMenu')&&!row.classList.contains('icecream-size-header')&&!/\(\s*pack\s+of\s+2\s*\)/i.test(name)&&row.querySelectorAll('span').length>=3;
   if(multiCake||multiIcecream){
    const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';
    add.dataset.staticSizePicker='true';add.dataset.itemName=name;add.dataset.priceKey=row.dataset.priceKey||'';
