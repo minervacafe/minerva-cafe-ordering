@@ -808,7 +808,7 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
    await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category:categorySlug,itemKey:'new:'+createdItem.id,name:file.name,mime:file.type,contentBase64})});
   }
   $('#addMenuItemForm').reset();$('#addMenuSizes').replaceChildren();addMenuSizeRow('','');$('#addMenuAvailable').checked=true;
-  $('#addedMenuItemsStatus').textContent='Menu item added'+(file?' with its image':'')+'.';await loadAddedMenuItems();
+  $('#addedMenuItemsStatus').textContent='Menu item added'+(file?' with its image':'')+'.';await loadAddedMenuItems();if(file&&$('#imageCategory').value===categorySlug){latestGalleryManifest=null;latestGalleryMap=null;await loadImageFiles();}
  }catch(e){
   if(createdItem){
    $('#addedMenuItemsStatus').textContent='The menu item “'+createdItem.name+'” was saved, but its image step failed: '+e.message+' The item is still listed below; you can upload its image from Food image management without adding it again.';
