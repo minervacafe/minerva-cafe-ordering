@@ -131,7 +131,11 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}, s
       const record=menuPriceCatalog.items.find(entry=>entry.id===priceKey);
       if(!record) throw new Error('A menu item price reference is invalid. Refresh the menu and try again.');
       const category=menuVisibilityStructure.categories.find(entry=>entry.slug===record.category);
-      const visibilityItem=category&&category.items[record.index];
+      // Ice Cream price-record indexes include visual section headings, so they are not
+      // zero-based indexes into the visibility catalogue. Match by the record's
+      // ordinal within its category; both catalogues preserve the same item order.
+      const itemOrdinal=menuPriceCatalog.items.filter(entry=>entry.category===record.category).findIndex(entry=>entry.id===record.id);
+      const visibilityItem=category&&itemOrdinal>=0?category.items[itemOrdinal]:null;
       if(!visibilityItem) throw new Error('A menu item could not be matched to its menu section.');
       const fields=Array.isArray(savedFields[priceKey])&&savedFields[priceKey].length?savedFields[priceKey]:record.fields;
       const suffixMatch=name.match(/^(.*?)\s+\((.+)\)$/);
