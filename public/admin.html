@@ -633,7 +633,8 @@ $('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageNam
 $('#uploadImageButton').addEventListener('click',async()=>{
  const file=$('#imageFile').files[0],category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
- if(!category){$('#imageStatus').textContent='Choose a menu image folder first.';return}
+ // Let the server resolve a missing folder from the selected menu item's category.
+ // This covers stale category metadata on mobile browsers without weakening item/category validation.
  if(!itemKey){$('#imageStatus').textContent='Select the existing menu item this photo belongs to. Uploading a photo cannot create a menu item.';$('#imageMapItem').focus();return}
  if(!file){$('#imageStatus').textContent='Choose a photo first.';return}
  if(file.size>7.5*1024*1024){$('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return}
