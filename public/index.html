@@ -5208,8 +5208,14 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    const menu=document.getElementById(button.getAttribute('aria-controls'));if(!menu)return;
    // Section headings are styled as item-price-row too, but have no catalogue entry.
    // Exclude them so frontend keys match menu-price-catalog.json indexes exactly.
-   const rows=[...menu.querySelectorAll('.item-price-row')].filter(row=>!row.classList.contains('icecream-size-header')&&!row.classList.contains('cake-size-header'));
-   rows.forEach((row,index)=>{const catalogueIndex=index+(button.dataset.category==='ice creams'?1:0);row.dataset.priceKey=button.dataset.category+':'+catalogueIndex});
+   const rows=[...menu.querySelectorAll('.item-price-row')];
+   let catalogueIndex=0;
+   rows.forEach(row=>{
+    if(row.classList.contains('icecream-size-header')){catalogueIndex++;return;}
+    if(row.classList.contains('cake-size-header'))return;
+    row.dataset.priceKey=button.dataset.category+':'+catalogueIndex;
+    catalogueIndex++;
+   });
   });
  }
  assignMenuPriceKeys();
