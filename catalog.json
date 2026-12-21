@@ -2322,12 +2322,6 @@
     "category": "A little something for everyone"
   },
   {
-    "id": "alphonso-mango-27150",
-    "name": "Alphonso mango",
-    "pricePaise": 27150,
-    "category": "A little something for everyone"
-  },
-  {
     "id": "dry-fruit-overload-31440",
     "name": "Dry fruit overload",
     "pricePaise": 31440,
@@ -2336,18 +2330,6 @@
   {
     "id": "sitaphal-47620",
     "name": "Sitaphal",
-    "pricePaise": 47620,
-    "category": "A little something for everyone"
-  },
-  {
-    "id": "tender-coconut-47620",
-    "name": "Tender coconut",
-    "pricePaise": 47620,
-    "category": "A little something for everyone"
-  },
-  {
-    "id": "alphonso-mango-47620",
-    "name": "Alphonso mango",
     "pricePaise": 47620,
     "category": "A little something for everyone"
   },
@@ -3114,54 +3096,6 @@
     "category": "Icecreams"
   },
   {
-    "id": "alphonso-mango-100-ml-10476",
-    "name": "Alphonso mango (100 ml)",
-    "pricePaise": 10476,
-    "category": "Icecreams"
-  },
-  {
-    "id": "alphonso-mango-500-ml-42857",
-    "name": "Alphonso mango (500 ml)",
-    "pricePaise": 42857,
-    "category": "Icecreams"
-  },
-  {
-    "id": "roasted-almond-100-ml-10476",
-    "name": "Roasted Almond (100 ml)",
-    "pricePaise": 10476,
-    "category": "Icecreams"
-  },
-  {
-    "id": "roasted-almond-500-ml-42857",
-    "name": "Roasted Almond (500 ml)",
-    "pricePaise": 42857,
-    "category": "Icecreams"
-  },
-  {
-    "id": "tender-coconut-100-ml-10476",
-    "name": "Tender coconut (100 ml)",
-    "pricePaise": 10476,
-    "category": "Icecreams"
-  },
-  {
-    "id": "tender-coconut-500-ml-42857",
-    "name": "Tender coconut (500 ml)",
-    "pricePaise": 42857,
-    "category": "Icecreams"
-  },
-  {
-    "id": "kesar-pista-100-ml-10476",
-    "name": "Kesar pista (100 ml)",
-    "pricePaise": 10476,
-    "category": "Icecreams"
-  },
-  {
-    "id": "kesar-pista-500-ml-42857",
-    "name": "Kesar pista (500 ml)",
-    "pricePaise": 42857,
-    "category": "Icecreams"
-  },
-  {
     "id": "french-vanilla-100-ml-10480",
     "name": "French vanilla (100 ml)",
     "pricePaise": 10480,
@@ -3174,18 +3108,6 @@
     "category": "Icecreams"
   },
   {
-    "id": "tender-coconut-100-ml-9050",
-    "name": "Tender coconut (100 ml)",
-    "pricePaise": 9050,
-    "category": "Icecreams"
-  },
-  {
-    "id": "tender-coconut-500-ml-35710",
-    "name": "Tender coconut (500 ml)",
-    "pricePaise": 35710,
-    "category": "Icecreams"
-  },
-  {
     "id": "mixed-berries-100-ml-10480",
     "name": "Mixed berries (100 ml)",
     "pricePaise": 10480,
@@ -3195,18 +3117,6 @@
     "id": "mixed-berries-500-ml-42520",
     "name": "Mixed berries (500 ml)",
     "pricePaise": 42520,
-    "category": "Icecreams"
-  },
-  {
-    "id": "alphonso-mango-100-ml-9050",
-    "name": "Alphonso mango (100 ml)",
-    "pricePaise": 9050,
-    "category": "Icecreams"
-  },
-  {
-    "id": "alphonso-mango-500-ml-35710",
-    "name": "Alphonso mango (500 ml)",
-    "pricePaise": 35710,
     "category": "Icecreams"
   },
   {
@@ -3255,18 +3165,6 @@
     "id": "gulab-jamun-500-ml-38100",
     "name": "Gulab jamun (500 ml)",
     "pricePaise": 38100,
-    "category": "Icecreams"
-  },
-  {
-    "id": "roasted-almond-100-ml-9050",
-    "name": "Roasted Almond (100 ml)",
-    "pricePaise": 9050,
-    "category": "Icecreams"
-  },
-  {
-    "id": "roasted-almond-500-ml-35710",
-    "name": "Roasted Almond (500 ml)",
-    "pricePaise": 35710,
     "category": "Icecreams"
   },
   {
@@ -3366,18 +3264,6 @@
     "category": "Icecreams"
   },
   {
-    "id": "kesar-pista-100-ml-9075",
-    "name": "Kesar pista (100 ml)",
-    "pricePaise": 9075,
-    "category": "Icecreams"
-  },
-  {
-    "id": "kesar-pista-500-ml-35710",
-    "name": "Kesar pista (500 ml)",
-    "pricePaise": 35710,
-    "category": "Icecreams"
-  },
-  {
     "id": "velvetty-nutella-100-ml-10950",
     "name": "Velvetty Nutella (100 ml)",
     "pricePaise": 10950,
@@ -3447,6 +3333,54 @@
     "id": "anjeer-500-ml-35700",
     "name": "Anjeer (500 ml)",
     "pricePaise": 35700,
+    "category": "Icecreams"
+  },
+  {
+    "id": "alphonso-mango-100-ml-9050",
+    "name": "Alphonso mango (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "alphonso-mango-500-ml-35710",
+    "name": "Alphonso mango (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "roasted-almond-100-ml-9050",
+    "name": "Roasted Almond (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "roasted-almond-500-ml-35710",
+    "name": "Roasted Almond (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "tender-coconut-100-ml-9050",
+    "name": "Tender coconut (100 ml)",
+    "pricePaise": 9050,
+    "category": "Icecreams"
+  },
+  {
+    "id": "tender-coconut-500-ml-35710",
+    "name": "Tender coconut (500 ml)",
+    "pricePaise": 35710,
+    "category": "Icecreams"
+  },
+  {
+    "id": "kesar-pista-100-ml-9075",
+    "name": "Kesar pista (100 ml)",
+    "pricePaise": 9075,
+    "category": "Icecreams"
+  },
+  {
+    "id": "kesar-pista-500-ml-35710",
+    "name": "Kesar pista (500 ml)",
+    "pricePaise": 35710,
     "category": "Icecreams"
   }
 ]
