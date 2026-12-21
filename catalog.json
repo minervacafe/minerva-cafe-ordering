@@ -3126,12 +3126,6 @@
     "category": "Icecreams"
   },
   {
-    "id": "anjeer-500-ml-42857",
-    "name": "Anjeer (500 ml)",
-    "pricePaise": 42857,
-    "category": "Icecreams"
-  },
-  {
     "id": "roasted-almond-100-ml-10476",
     "name": "Roasted Almond (100 ml)",
     "pricePaise": 10476,
@@ -3177,18 +3171,6 @@
     "id": "french-vanilla-500-ml-42860",
     "name": "French vanilla (500 ml)",
     "pricePaise": 42860,
-    "category": "Icecreams"
-  },
-  {
-    "id": "anjeer-100-ml-9050",
-    "name": "Anjeer (100 ml)",
-    "pricePaise": 9050,
-    "category": "Icecreams"
-  },
-  {
-    "id": "anjeer-500-ml-38100",
-    "name": "Anjeer (500 ml)",
-    "pricePaise": 38100,
     "category": "Icecreams"
   },
   {
@@ -3454,5 +3436,11 @@
     "name": "Tiramisu",
     "pricePaise": 95000,
     "category": "A little something for everyone"
+  },
+  {
+    "id": "anjeer-500-ml-35700",
+    "name": "Anjeer (500 ml)",
+    "pricePaise": 35700,
+    "category": "Icecreams"
   }
 ]
