@@ -430,10 +430,10 @@ app.post('/api/admin/menu-items', async (req,res) => {
     const name=cleanText(body.name,180), description=cleanText(body.description,500);
     const sizes=Array.isArray(body.sizes)?body.sizes:[];
     if(!category) return res.status(400).json({error:'Choose an existing menu category.'});
-    const supportsMultipleSizes=category.slug==='ice creams';
+    const supportsMultipleSizes=category.slug==='ice creams'||category.slug==='cakes';
     if(name.length<2) return res.status(400).json({error:'Enter a valid menu item name.'});
     if(sizes.length<1||sizes.length>12) return res.status(400).json({error:'Add between 1 and 12 size and price entries.'});
-    if(!supportsMultipleSizes&&sizes.length>1) return res.status(400).json({error:'Multiple sizes are available only for Ice Cream. Use one price for this category.'});
+    if(!supportsMultipleSizes&&sizes.length>1) return res.status(400).json({error:'Multiple sizes are available only for Ice Cream and Cakes. Use one price for this category.'});
     const cleanSizes=sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
     const labels=cleanSizes.map(size=>normalizeMenuName(size.label));
     if((cleanSizes.length>1&&cleanSizes.some(size=>size.label.length<1))||cleanSizes.some(size=>!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels.filter(Boolean)).size!==labels.filter(Boolean).length)
@@ -480,12 +480,12 @@ app.put('/api/admin/menu-items/:id', async (req,res) => {
     }else if(Array.isArray(body.sizes)){
       const current=await pool.query("SELECT category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[id]);
       if(!current.rowCount) return res.status(404).json({error:'Menu item was not found or is deleted.'});
-      const supportsMultipleSizes=current.rows[0].category_slug==='ice creams';
+      const supportsMultipleSizes=['ice creams','cakes'].includes(current.rows[0].category_slug);
       const sizes=body.sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
       const labels=sizes.map(size=>normalizeMenuName(size.label));
       if(sizes.length<1||sizes.length>12||sizes.some(size=>!size.label||!Number.isFinite(size.price)||size.price<=0||size.price>500000)||new Set(labels).size!==labels.length)
         return res.status(400).json({error:'Each size needs a unique name and a valid price.'});
-      if(!supportsMultipleSizes&&sizes.length>1) return res.status(400).json({error:'Multiple sizes are available only for Ice Cream. This item must have one price.'});
+      if(!supportsMultipleSizes&&sizes.length>1) return res.status(400).json({error:'Multiple sizes are available only for Ice Cream and Cakes. This item must have one price.'});
       result=await pool.query("UPDATE admin_menu_items SET price=$2,size_options=$3::jsonb,is_available=$4,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,size_options,is_available",[id,sizes[0].price,JSON.stringify(sizes),body.isAvailable]);
     }else{
       const price=Number(body.price);
