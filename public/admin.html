@@ -755,10 +755,11 @@ function addMenuSizeRow(label='',price='',targetRoot=$('#addMenuSizes')){
  const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=false;name.placeholder='Size name (optional for one size)';name.value=label;name.setAttribute('aria-label','Size name');
  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=false;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
  const actions=document.createElement('div');actions.className='add-menu-size-actions';
- const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>{if(root.id==='addMenuSizes'&&!categorySupportsMultipleSizes($('#addMenuCategory').value)){ $('#addedMenuItemsStatus').textContent='Multiple sizes are available only for Ice Cream and Cakes.';return;}addMenuSizeRow('','',root)});
+ const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>{const slug=root.id==='addMenuSizes'?$('#addMenuCategory').value:root.dataset.categorySlug;if(!categorySupportsMultipleSizes(slug)){if(root.id==='addMenuSizes')$('#addedMenuItemsStatus').textContent='Multiple sizes are available only for Ice Cream and Cakes.';return;}addMenuSizeRow('','',root)});
  const remove=document.createElement('button');remove.type='button';remove.className='secondary size-remove';remove.textContent='−';remove.title='Remove this size';remove.setAttribute('aria-label','Remove this size');remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
  actions.append(add,remove);row.append(name,amount,actions);root.append(row);
  if(root.id==='addMenuSizes')syncAddMenuSizeControls();
+ else if(root.dataset.categorySlug&&!categorySupportsMultipleSizes(root.dataset.categorySlug))add.hidden=true;
 }
 function syncAddMenuSizeControls(){
  const root=$('#addMenuSizes'),multi=categorySupportsMultipleSizes($('#addMenuCategory').value);
@@ -786,7 +787,7 @@ async function loadAddedMenuItems(){
    del.addEventListener('click',async()=>{if(!confirm('Permanently delete “'+item.name+'”? This removes it from the customer menu. To hide it temporarily, untick Available and choose Save availability instead. Historical orders will be retained.'))return;del.disabled=true;try{await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'DELETE'});status.textContent='Item deleted. Historical orders were preserved.';await loadAddedMenuItems()}catch(e){status.textContent=e.message;del.disabled=false}});
    const editSizes=document.createElement('button');editSizes.type='button';editSizes.className='secondary';editSizes.textContent='Edit sizes & prices';
    const sizeEditor=document.createElement('div');sizeEditor.hidden=true;sizeEditor.style.cssText='width:100%;display:grid;gap:9px;padding:10px;background:#fbf7f1;border:1px solid var(--line);border-radius:9px';
-   const sizeRows=document.createElement('div');sizeRows.style.cssText='display:grid;gap:8px';
+   const sizeRows=document.createElement('div');sizeRows.style.cssText='display:grid;gap:8px';sizeRows.dataset.categorySlug=item.category_slug;
    const existingSizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'Standard',price:item.price}];
    existingSizes.forEach(option=>addMenuSizeRow(String(option.label||'Standard'),String(option.price),sizeRows));
    const sizeEditorActions=document.createElement('div');sizeEditorActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center';
