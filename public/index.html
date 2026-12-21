@@ -5213,7 +5213,9 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    rows.forEach(row=>{
     if(row.classList.contains('icecream-size-header')){catalogueIndex++;return;}
     if(row.classList.contains('cake-size-header'))return;
-    row.dataset.priceKey=button.dataset.category+':'+catalogueIndex;
+    // The final soup row retains its original catalogue ID after an earlier item was removed.
+    const priceKeyIndex=button.dataset.category==='soups'&&catalogueIndex===10?11:catalogueIndex;
+    row.dataset.priceKey=button.dataset.category+':'+priceKeyIndex;
     catalogueIndex++;
    });
   });
