@@ -5216,16 +5216,15 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
   try{
    const response=await fetch('/api/menu-prices/public',{cache:'no-store'});if(!response.ok)return;
    const data=await response.json(),prices=data.prices&&typeof data.prices==='object'?data.prices:{},catalog=Array.isArray(data.catalog)?data.catalog:[];
-   staticMenuPriceRecords={};staticMenuPriceValues=prices;catalog.forEach(item=>{staticMenuPriceRecords[item.id]=item});
+   staticMenuPriceCatalog.clear();Object.keys(staticMenuPriceValues).forEach(key=>delete staticMenuPriceValues[key]);Object.assign(staticMenuPriceValues,prices);catalog.forEach(item=>staticMenuPriceCatalog.set(item.id,item));
    for(const item of catalog){const values=Array.isArray(prices[item.id])?prices[item.id]:item.fields.map(field=>field.default);const row=[...document.querySelectorAll('.item-price-row[data-price-key]')].find(el=>el.dataset.priceKey===item.id);if(!row)continue;const cells=row.classList.contains('icecream-pack-row')?[row.querySelector('strong')]:row.classList.contains('cake-size-row')||row.closest('#icecreamsMenu')?[...row.querySelectorAll('span')].slice(1):[row.querySelector('strong')||row.querySelectorAll('span')[1]];values.forEach((value,index)=>{const cell=cells[index];if(!cell)return;const formatted=value===null||value===undefined?'--':(Number(value)%1===0?String(Number(value)):Number(value).toFixed(2));cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\\.[0-9]+)?/,formatted)})}
    document.querySelectorAll('.static-menu-size-picker').forEach(picker=>syncStaticSizePicker(picker.closest('.item-price-row')));
   }catch(error){console.warn('Saved menu prices could not be loaded:',error)}
  } function chooseIcecreamSize(size){if(pendingCake){const p=pendingCake;const isSlice=size===100;const price=Number(isSlice?p.priceSlice:p.priceKg);const name=p.name+' ('+(isSlice?'Single slice':'1 kg')+')';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey);return}if(!pendingIcecream)return;const p=pendingIcecream;const raw=size===100?p.price100:p.price500;if(raw===''||raw==null)return;const price=Number(raw);const name=p.name+' ('+size+' ml)';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey)}
  size100.addEventListener('click',()=>chooseIcecreamSize(100));size500.addEventListener('click',()=>chooseIcecreamSize(500));
- let staticMenuPriceRecords={},staticMenuPriceValues={};
  function syncStaticSizePicker(row){
   const picker=row&&row.querySelector('.static-menu-size-picker');if(!picker)return;
-  const id=row.dataset.priceKey,record=staticMenuPriceRecords[id],fields=record&&Array.isArray(record.fields)?record.fields:[];
+  const id=row.dataset.priceKey,record=staticMenuPriceCatalog.get(id),fields=record&&Array.isArray(record.fields)?record.fields:[];
   const values=Array.isArray(staticMenuPriceValues[id])?staticMenuPriceValues[id]:fields.map(field=>field.default);
   const previous=picker.value,choices=fields.length?fields:[{label:'100 ml',default:null},{label:'500 ml',default:null}];
   picker.replaceChildren(...choices.map((field,index)=>{const raw=values[index]===null||values[index]===undefined?'':Number(values[index]),price=raw===''||!Number.isFinite(raw)?null:raw,label=String(field.label||'').trim();const option=new Option(label+(price===null?' — Unavailable':' — ₹'+price.toLocaleString('en-IN',{maximumFractionDigits:2})),String(index));option.disabled=price===null;option.dataset.label=label;option.dataset.price=price===null?'':String(price);return option}));
