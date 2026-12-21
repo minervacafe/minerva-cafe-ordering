@@ -748,22 +748,32 @@ async function loadMenuPrices(){
   $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Each Save Prices button updates only its own item.';
  }catch(error){$('#menuPriceStatus').textContent=error.message}
 }
+function categorySupportsMultipleSizes(slug){return slug==='ice creams'||slug==='cakes'}
 function addMenuSizeRow(label='',price='',targetRoot=$('#addMenuSizes')){
  const root=targetRoot;if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
  const row=document.createElement('div');row.className='add-menu-size-row';
  const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=false;name.placeholder='Size name (optional for one size)';name.value=label;name.setAttribute('aria-label','Size name');
  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=false;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
  const actions=document.createElement('div');actions.className='add-menu-size-actions';
- const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>addMenuSizeRow('','',root));
+ const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>{if(root.id==='addMenuSizes'&&!categorySupportsMultipleSizes($('#addMenuCategory').value)){ $('#addedMenuItemsStatus').textContent='Multiple sizes are available only for Ice Cream and Cakes.';return;}addMenuSizeRow('','',root)});
  const remove=document.createElement('button');remove.type='button';remove.className='secondary size-remove';remove.textContent='−';remove.title='Remove this size';remove.setAttribute('aria-label','Remove this size');remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
  actions.append(add,remove);row.append(name,amount,actions);root.append(row);
+ if(root.id==='addMenuSizes')syncAddMenuSizeControls();
 }
+function syncAddMenuSizeControls(){
+ const root=$('#addMenuSizes'),multi=categorySupportsMultipleSizes($('#addMenuCategory').value);
+ root.querySelectorAll('.size-add').forEach(button=>button.hidden=!multi);
+ if(!multi&&root.children.length>1){while(root.children.length>1)root.lastElementChild.remove();root.firstElementChild.querySelector('input[type="text"]').value='';}
+ const help=root.parentElement.querySelector('small');if(help)help.textContent=multi?'Add one or more sizes with a separate name and price for each.':'This category uses one price per item. Multiple sizes are available only for Ice Cream and Cakes.';
+}
+$('#addMenuCategory').addEventListener('change',syncAddMenuSizeControls);
 addMenuSizeRow('','');
 async function loadAddedMenuItems(){
  const status=$('#addedMenuItemsStatus'),root=$('#addedMenuItemsList'),select=$('#addMenuCategory');
  try{
   const [catalogData,data]=await Promise.all([api('/api/admin/menu-visibility'),api('/api/admin/menu-items')]);
   select.replaceChildren();for(const category of catalogData.catalog.categories){const option=document.createElement('option');option.value=category.slug;option.textContent=category.label||category.slug;select.append(option)}
+  syncAddMenuSizeControls();
   root.replaceChildren();
   const items=Array.isArray(data.items)?data.items:[];
   if(!items.length)addText(root,'p','No additional menu items yet.');
