@@ -5211,7 +5211,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  }
  assignMenuPriceKeys();
  function addToCart(name,price,priceKey){const found=cart.find(x=>x.name===name&&x.price===price&&x.priceKey===priceKey);if(found)found.qty++;else cart.push({name,price,priceKey,qty:1});render()}
- let staticMenuCatalogById={},staticMenuPriceValues={};
+ let staticMenuPriceCatalog={},staticMenuPriceValues={};
  const staticMenuPriceCatalog=new Map(),staticMenuPriceValues={};
  async function applySavedMenuPrices(){
   try{
@@ -5237,7 +5237,6 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  }
  function chooseIcecreamSize(size){if(pendingCake){const p=pendingCake;const isSlice=size===100;const price=Number(isSlice?p.priceSlice:p.priceKg);const name=p.name+' ('+(isSlice?'Single slice':'1 kg')+')';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey);return}if(!pendingIcecream)return;const p=pendingIcecream;const raw=size===100?p.price100:p.price500;if(raw===''||raw==null)return;const price=Number(raw);const name=p.name+' ('+size+' ml)';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey)}
  size100.addEventListener('click',()=>chooseIcecreamSize(100));size500.addEventListener('click',()=>chooseIcecreamSize(500));
- let staticMenuPriceCatalog={},staticMenuPriceValues={};
  function syncStaticSizePicker(row){
   const picker=row&&row.querySelector('.static-menu-size-picker');if(!picker)return;
   const key=row.dataset.priceKey||'',record=staticMenuPriceCatalog.get(key);if(!record)return;
