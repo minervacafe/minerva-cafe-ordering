@@ -810,12 +810,14 @@ app.post('/api/admin/images/upload', async (req,res) => {
       addedMenuItem=found.rows[0]||null;
       if(addedMenuItem)menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===addedMenuItem.category_slug)||null;
     }
-    const category=await resolveImageCategory(requestedCategory)
-      || (menuCategory ? await resolveImageCategory(menuCategory.label) : null);
     if(!menuCategory) return res.status(400).json({error:'Choose a valid menu item before uploading a photo.'});
+    // The selected menu item is authoritative. Resolve its folder from the server-side
+    // catalogue so stale/mobile browser category metadata cannot block a valid upload.
+    const category=await resolveImageCategory(menuCategory.label)||await resolveImageCategory(menuCategory.slug);
+    const requestedFolder=requestedCategory?await resolveImageCategory(requestedCategory):null;
     const allowedExtensions=imageMimeExtensions[mime];
-    if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
-    if(![menuCategory.slug,menuCategory.label].some(value=>normalizeImageCategoryName(value)===normalizeImageCategoryName(category))) return res.status(400).json({error:'The selected menu item does not belong to the chosen image category. Choose an item from the selected category.'});
+    if(!category) return res.status(400).json({error:'No GitHub image folder matches the selected menu category "'+(menuCategory.label||menuCategory.slug)+'". Check the folder name on the TEST branch.'});
+    if(requestedFolder&&requestedFolder!==category) return res.status(400).json({error:'The selected menu item belongs to the "'+category+'" image folder, not "'+requestedFolder+'". Re-select the item under its correct menu category.'});
     if(!name||name.length>180||name==='.'||name==='..'||name.includes('/')||name.includes('\\')||!allowedExtensions||!allowedExtensions.includes(path.extname(name).toLowerCase())) return res.status(400).json({error:'Invalid image filename or format.'});
     if(!/^[A-Za-z0-9+/]+={0,2}$/.test(contentBase64)) return res.status(400).json({error:'The uploaded image data is invalid.'});
     const bytes=Buffer.from(contentBase64,'base64');
