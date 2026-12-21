@@ -1804,10 +1804,6 @@
       "label": "Icecream",
       "items": [
         {
-          "name": "Icecream",
-          "key": "ice creams|icecream"
-        },
-        {
           "name": "Sitaphal",
           "key": "ice creams|sitaphal"
         },
@@ -1834,10 +1830,6 @@
         {
           "name": "Kesar pista",
           "key": "ice creams|kesar pista"
-        },
-        {
-          "name": "Icecream",
-          "key": "ice creams|icecream"
         },
         {
           "name": "French vanilla",
