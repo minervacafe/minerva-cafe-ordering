@@ -796,17 +796,22 @@ app.post('/api/admin/images/upload', async (req,res) => {
   if(repository!=='minervacafe/minerva-cafe-ordering') return res.status(503).json({error:'Image uploads are restricted to the Minerva Cafe test repository.'});
   try {
     const requestedCategory=String(req.body&&req.body.category||'');
-    const selectedMenuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===requestedCategory)||null;
-    // The add-item form sends the stable category slug, while GitHub image
-    // folders are named with the human-readable category label. Accept either
-    // and resolve to the canonical folder name returned by GitHub.
-    const category=await resolveImageCategory(requestedCategory) || (selectedMenuCategory ? await resolveImageCategory(selectedMenuCategory.label) : null);
     const name=String(req.body&&req.body.name||'');
     const mime=String(req.body&&req.body.mime||'');
     const contentBase64=String(req.body&&req.body.contentBase64||'');
     const itemKey=String(req.body&&req.body.itemKey||'');
+    // Resolve the selected menu item's category as a fallback as well as the
+    // folder/slug sent by the browser. This avoids rejecting a valid selection
+    // when a mobile file picker or stale form state omits the folder metadata.
     let menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.items.some(item=>item.key===itemKey));
-    let addedMenuItem=null;
+    let addedMenuItem=null;    if(itemKey.startsWith('new:')){
+      const found=await pool.query("SELECT id,category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[itemKey.slice(4)]);
+      addedMenuItem=found.rows[0]||null;
+      if(addedMenuItem)menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===addedMenuItem.category_slug)||null;
+    }
+    const category=await resolveImageCategory(requestedCategory)
+      || (menuCategory ? await resolveImageCategory(menuCategory.label) : null);
+
     if(itemKey.startsWith('new:')){
       const found=await pool.query("SELECT id,category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[itemKey.slice(4)]);
       addedMenuItem=found.rows[0]||null;
