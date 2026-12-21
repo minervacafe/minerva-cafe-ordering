@@ -4660,10 +4660,12 @@ CSS
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Apricot</span><span>--</span><span>428.60</span></div>
        <div class="item-price-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Chikoo</span><span>--</span><span>357.10</span></div>
        <h4>300 ml packs</h4>
+        <div class="item-price-row icecream-pack-price-heading" aria-label="Price column"><span></span><strong>Price</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Choco chip</span><strong>271.50</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Alphonso mango</span><strong>271.50</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Dry fruit overload</span><strong>314.40</strong></div>
        <h4>750 ml packs</h4>
+        <div class="item-price-row icecream-pack-price-heading" aria-label="Price column"><span></span><strong>Price</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Sitaphal</span><strong>476.20</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Tender coconut</span><strong>476.20</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Alphonso mango</span><strong>476.20</strong></div>
@@ -4671,6 +4673,7 @@ CSS
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Madagascar chocolate</span><strong>576.40</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Dry fruit overload</span><strong>523.80</strong></div>
        <h4>Kulfi</h4>
+        <div class="item-price-row icecream-pack-price-heading" aria-label="Price column"><span></span><strong>Price</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Stick malai kulfi</span><strong>76.19</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Stick gulkhand kulfi</span><strong>76.19</strong></div>
        <div class="item-price-row icecream-pack-row"><span><img class="item-thumb" src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=120&q=75" alt="" loading="lazy" decoding="async">Stick jaggery almond kulfi</span><strong>76.19</strong></div>
@@ -5757,7 +5760,7 @@ window.setInterval(()=>window.refreshLocalMenuImages(),15000);
    preload.onerror=()=>{index=nextIndex;};
    preload.src=nextUrl;
   };
-  timers.push(window.setInterval(showNext,4200+cardIndex*350));
+  timers.push(window.setInterval(showNext,4200));
  });
  window.addEventListener('pagehide',()=>timers.forEach(window.clearInterval),{once:true});
 })();
@@ -5837,6 +5840,14 @@ html body #indian-main-courseMenu .item-price-row[hidden] {
 }
 </style>
 
+
+<style id="icecream-pack-price-subheadings-and-synced-carousel">
+/* Add a clear Price label above the values in the three pack/kulfi sections. */
+#icecreamsMenu .icecream-pack-price-heading{display:flex!important;align-items:center!important;gap:8px!important;margin:5px 0 2px!important;padding:0!important;color:#6b4328!important;font-size:13px!important;font-weight:700!important;}
+#icecreamsMenu .icecream-pack-price-heading>span{flex:1 1 auto!important;min-width:0!important;}
+#icecreamsMenu .icecream-pack-price-heading>strong{flex:0 0 auto!important;min-width:68px!important;text-align:right!important;margin:0!important;color:#6b4328!important;font-weight:800!important;}
+@media(max-width:480px){#icecreamsMenu .icecream-pack-price-heading>strong{min-width:60px!important;}}
+</style>
 </body>
 </html>
 
