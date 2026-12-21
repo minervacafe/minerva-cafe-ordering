@@ -5299,7 +5299,12 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
      const label=document.createElement('span');label.className='added-menu-item-name';row.append(label);
      const price=document.createElement('strong');price.className='added-menu-item-price';row.append(price);
      const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add);
-     menu.append(row);
+     // Keep dashboard-added Pistachio Icecream in the regular Icecream subsection,
+     // before the pack-size sections and Kulfi, rather than appending after Kulfi.
+     const regularIcecreamHeading=menu.id==='icecreamsMenu'&&item.name.trim().toLowerCase()==='pistachio icecream'
+      ? [...menu.querySelectorAll(':scope > h4')].find(heading=>heading.textContent.trim().toLowerCase()==='300 ml packs')
+      : null;
+     if(regularIcecreamHeading)menu.insertBefore(row,regularIcecreamHeading);else menu.append(row);
     }
     // Refresh the existing row in place: size changes and image assignments must
     // update without creating a second row on the 15-second background refresh.
