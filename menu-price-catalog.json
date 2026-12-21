@@ -7433,7 +7433,9 @@
           "default": 2074
         }
       ]
-    },
+    }
+  ],
+  "historicalItems": [
     {
       "id": "ice creams:0",
       "category": "ice creams",
@@ -7449,7 +7451,8 @@
           "label": "500 ml",
           "default": 357
         }
-      ]
+      ],
+      "historyNote": "Preserved from the previous catalogue; not an active menu price record and never used for checkout."
     },
     {
       "id": "ice creams:8",
@@ -7466,7 +7469,8 @@
           "label": "500 ml",
           "default": 357
         }
-      ]
+      ],
+      "historyNote": "Preserved from the previous catalogue; not an active menu price record and never used for checkout."
     }
   ]
 }
