@@ -417,11 +417,11 @@ $('#timeInButton').addEventListener('click',()=>attendanceAction('time-in'));
 $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
 $('#leaveButton').addEventListener('click',()=>{if(confirm('Record leave for today? You cannot mark attendance on the same day afterwards.'))attendanceAction('leave')});
 $('#refreshButton').addEventListener('click',loadOrders);
-let selectedImageName='',selectedImageCategory='',imageUploadMode='replace',selectedImageFile=null;
+let selectedImageName='',selectedImageCategory='',imageUploadMode='replace',selectedImageFile=null,selectedImageItemKey='';
 let latestAddedMenuItems=[];
 function populateImageMapItems(){const select=$('#imageMapItem');if(!select||!menuVisibilityCatalog)return;const previous=select.value,slug=$('#imageCategory')?.value||'';select.replaceChildren(new Option(slug?'Choose a menu item in this category':'Choose a category first',''));const category=menuVisibilityCatalog.categories.find(entry=>entry.slug===slug);if(category){const group=document.createElement('optgroup');group.label=category.label||category.slug;for(const item of category.items){const option=new Option((menuVisibilityDraft?.names?.[item.key]||item.name),item.key);group.appendChild(option)}select.appendChild(group)}const added=latestAddedMenuItems.filter(item=>item.category_slug===slug);if(added.length){const group=document.createElement('optgroup');group.label='Items added in dashboard';for(const item of added){group.appendChild(new Option(item.name,'new:'+item.id))}select.appendChild(group)}if([...select.options].some(option=>option.value===previous))select.value=previous;}
 function resetImageManager(){
- selectedImageName='';selectedImageCategory='';imageUploadMode='replace';
+ selectedImageName='';selectedImageCategory='';imageUploadMode='replace';selectedImageItemKey='';
  latestGalleryManifest=null;latestGalleryMap=null;
  $('#newImageName').value='';
  $('#newImageNameLabel').hidden=true;
@@ -493,6 +493,7 @@ async function loadImageFiles(keepSelectedName=''){
  const categorySlug=$('#imageCategory').value,option=$('#imageCategory').selectedOptions[0];
  const folder=option?.dataset.folder||'',root=$('#imageGallery');
  root.replaceChildren();selectedImageName='';selectedImageCategory=folder;
+ selectedImageItemKey=keepSelectedName?($('#imageMapItem').value||''):'';
  if(!categorySlug){$('#imageStatus').textContent='Choose a menu category first.';return}
  if(!menuVisibilityCatalog||!menuVisibilityDraft)await loadMenuVisibility();
  const category=menuVisibilityCatalog?.categories.find(entry=>entry.slug===categorySlug);
@@ -527,7 +528,6 @@ async function loadImageFiles(keepSelectedName=''){
    'chocolate milkshakes':'chocolate milkshake','black forest pastry':'blackforest',
    'tiramisu cake':'tiramisu','chocolate butterscotch':'butterscotch',
    'chocolate cake with gold cake':'designer chocolate cake with gold gel',
-   'orange mocktail':'orange chatpata',
    'img 20261216':'black coffee',
    'screenshot 2026 12 16 11 37 09 366 com android chrome edit':'irish coffee'
   };
@@ -540,7 +540,6 @@ async function loadImageFiles(keepSelectedName=''){
     for(const name of names){
      const key=imageManagerNormalize(name).replace(/\s+\d+\s+pcs$/,'');
      if(key&&alias===key)score=Math.max(score,10000+key.length);
-     else if(key&&alias.startsWith(key+' '))score=Math.max(score,5000+key.length);
     }
     return {file,score};
    }).filter(candidate=>candidate.score>0).sort((x,y)=>y.score-x.score);
@@ -577,6 +576,7 @@ async function loadImageFiles(keepSelectedName=''){
    action.textContent=file?'Replace photo':'Add photo';
    action.addEventListener('click',()=>{
     $('#imageMapItem').value=item.key;
+    selectedImageItemKey=item.key;
     selectedImageName=file?file.name:'';
     imageUploadMode=file?'replace':'add';
     $('#newImageName').value=itemName;
@@ -592,7 +592,7 @@ async function loadImageFiles(keepSelectedName=''){
   $('#imageStatus').textContent=(folder?'Showing ':'Showing ')+count+' actual menu items in '+(category.label||category.slug)+'. '+files.length+' image files found in the linked folder; unmatched files are not shown as menu items.';
  }catch(e){$('#imageStatus').textContent=e.message}
 }
-$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').selectedOptions[0]?.dataset.folder||'';selectedImageName='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';populateImageMapItems();loadImageFiles();});
+$('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#imageCategory').selectedOptions[0]?.dataset.folder||'';selectedImageName='';selectedImageItemKey='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;$('#selectedImageItem').textContent='No gallery photo selected. Choose a photo below.';populateImageMapItems();loadImageFiles();});
  async function checkGithubConnection(){
  const indicator=$('#githubConnectionStatus');
  if(!indicator)return;
@@ -608,6 +608,10 @@ $('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#ima
  }
 }
 $('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing latest image versions…';try{const [manifest,mapResponse]=await Promise.all([api('/api/menu-images?refresh='+Date.now()),api('/api/menu-image-map')]);if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');latestGalleryManifest=manifest.images;latestGalleryMap=mapResponse.mappings&&typeof mapResponse.mappings==='object'?mapResponse.mappings:{};if($('#imageCategory').value)await loadImageFiles(selectedImageName);$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
+$('#imageMapItem').addEventListener('change',()=>{
+ const next=$('#imageMapItem').value;
+ if(next!==selectedImageItemKey){selectedImageItemKey='';selectedImageName='';imageUploadMode='add';$('#selectedImageItem').textContent='Menu item changed. Choose its card below to add or replace the correct photo.';$('#uploadImageButton').textContent='Add photo and assign to selected item';}
+});
 function imageFileMime(file){
  const allowed={'image/jpeg':'image/jpeg','image/jpg':'image/jpeg','image/png':'image/png','image/webp':'image/webp','image/gif':'image/gif'};
  const declared=allowed[String(file?.type||'').toLowerCase()];
