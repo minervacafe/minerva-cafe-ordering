@@ -804,19 +804,14 @@ app.post('/api/admin/images/upload', async (req,res) => {
     // folder/slug sent by the browser. This avoids rejecting a valid selection
     // when a mobile file picker or stale form state omits the folder metadata.
     let menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.items.some(item=>item.key===itemKey));
-    let addedMenuItem=null;    if(itemKey.startsWith('new:')){
+    let addedMenuItem=null;
+    if(itemKey.startsWith('new:')){
       const found=await pool.query("SELECT id,category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[itemKey.slice(4)]);
       addedMenuItem=found.rows[0]||null;
       if(addedMenuItem)menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===addedMenuItem.category_slug)||null;
     }
     const category=await resolveImageCategory(requestedCategory)
       || (menuCategory ? await resolveImageCategory(menuCategory.label) : null);
-
-    if(itemKey.startsWith('new:')){
-      const found=await pool.query("SELECT id,category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[itemKey.slice(4)]);
-      addedMenuItem=found.rows[0]||null;
-      if(addedMenuItem)menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===addedMenuItem.category_slug)||null;
-    }
     if(!menuCategory) return res.status(400).json({error:'Choose a valid menu item before uploading a photo.'});
     const allowedExtensions=imageMimeExtensions[mime];
     if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
