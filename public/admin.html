@@ -686,84 +686,59 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 
 
 let menuPriceCatalog=[],menuPriceValues={};
+function menuPriceSupportsSizes(item){return (item.category==='ice creams'&&Number(item.index)<=34)||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name||'').trim().toLocaleLowerCase()))}
 async function loadMenuPrices(){
  const root=$('#menuPriceList');root.replaceChildren();$('#menuPriceStatus').textContent='Loading menu prices…';
  try{
-  const data=await api('/api/admin/menu-prices');
-  menuPriceCatalog=Array.isArray(data.catalog)?data.catalog:[];
-  menuPriceValues=data.prices&&typeof data.prices==='object'?data.prices:{};
-  const groups=new Map();
-  const duplicatePriceNames=new Map();
-  for(const item of menuPriceCatalog){
-   const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();
-   duplicatePriceNames.set(duplicateKey,(duplicatePriceNames.get(duplicateKey)||0)+1);
-   if(!groups.has(item.category))groups.set(item.category,{label:item.categoryLabel||item.category,items:[]});
-   groups.get(item.category).items.push(item);
-  }
+  const data=await api('/api/admin/menu-prices');menuPriceCatalog=Array.isArray(data.catalog)?data.catalog:[];menuPriceValues=data.prices&&typeof data.prices==='object'?data.prices:{};
+  const groups=new Map(),duplicatePriceNames=new Map();
+  for(const item of menuPriceCatalog){const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();duplicatePriceNames.set(duplicateKey,(duplicatePriceNames.get(duplicateKey)||0)+1);if(!groups.has(item.category))groups.set(item.category,{label:item.categoryLabel||item.category,items:[]});groups.get(item.category).items.push(item)}
   for(const [category,group] of groups){
-   const details=document.createElement('details');
-   details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';
-   const summary=document.createElement('summary');summary.style.cssText='font-weight:700;cursor:pointer';
-   summary.textContent=group.label+' · '+group.items.length+' items';details.appendChild(summary);
+   const details=document.createElement('details');details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';const summary=document.createElement('summary');summary.style.cssText='font-weight:700;cursor:pointer';summary.textContent=group.label+' · '+group.items.length+' items';details.appendChild(summary);
    for(const item of group.items){
-    const card=document.createElement('div');card.dataset.priceSearch=(item.name+' '+group.label).toLowerCase();
-    card.style.cssText='border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px';
-    const heading=document.createElement('strong');heading.textContent=item.name;card.appendChild(heading);
-    const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();
-    if((duplicatePriceNames.get(duplicateKey)||0)>1){
-     const record=document.createElement('span');
-     record.textContent='Separate menu entry #'+Number(item.index)+' · edit this price record only';
-     record.style.cssText='font-size:12px;color:var(--muted);margin-top:-5px';
-     card.appendChild(record);
-    }
-    const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px';
-    const current=Array.isArray(menuPriceValues[item.id])?menuPriceValues[item.id]:item.fields.map(field=>field.default);
-    item.fields.forEach((field,index)=>{
-     const label=document.createElement('label');label.style.cssText='font-size:12px;margin:0';
-     label.textContent=field.label;
-     const input=document.createElement('input');input.type='number';input.min='0.01';input.max='500000';input.step='0.01';input.inputMode='decimal';
-     input.value=current[index]===null||current[index]===undefined?'':String(current[index]);input.dataset.priceField=String(index);
-     input.style.cssText='display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;margin-top:4px';
-     label.appendChild(input);fields.appendChild(label);
-    });
-    card.appendChild(fields);
-    const actions=document.createElement('div');actions.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
-    const save=document.createElement('button');save.type='button';save.textContent='Save Prices';
-    const status=document.createElement('span');status.setAttribute('role','status');status.style.cssText='font-size:12px;color:var(--muted)';
-    save.addEventListener('click',async()=>{
-     const inputs=[...fields.querySelectorAll('input[data-price-field]')];
-     const values=inputs.map(input=>input.value.trim()===''?null:Number(input.value));
-     if(values.some(value=>value!==null&&(!Number.isFinite(value)||value<=0||value>500000))||values.every(value=>value===null)){status.textContent='Enter valid prices; at least one size is required.';return}
-     save.disabled=true;status.textContent='Saving…';
-     try{
-      const result=await api('/api/admin/menu-prices/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({prices:values})});
-      if(!result.saved)throw new Error('The server did not confirm this price update.');
-      menuPriceValues[item.id]=result.prices;status.textContent='Saved and verified.';
-     }catch(error){status.textContent=error.message}finally{save.disabled=false}
-    });
+    const card=document.createElement('div');card.dataset.priceSearch=(item.name+' '+group.label).toLowerCase();card.style.cssText='border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px';const heading=document.createElement('strong');heading.textContent=item.name;card.appendChild(heading);
+    const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();if((duplicatePriceNames.get(duplicateKey)||0)>1){const record=document.createElement('span');record.textContent='Separate menu entry #'+Number(item.index)+' · edit this price record only';record.style.cssText='font-size:12px;color:var(--muted);margin-top:-5px';card.appendChild(record)}
+    const fields=document.createElement('div');fields.style.cssText='display:grid;gap:8px';const current=Array.isArray(menuPriceValues[item.id])?menuPriceValues[item.id]:item.fields.map(field=>field.default);
+    const renderFields=()=>{fields.replaceChildren();item.fields.forEach((field,index)=>{
+     const line=document.createElement('div');line.style.cssText='display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,140px) auto;gap:7px;align-items:end';
+     const labelWrap=document.createElement('label');labelWrap.style.cssText='font-size:12px;margin:0';labelWrap.textContent=menuPriceSupportsSizes(item)?'Size name':'Price label';const labelInput=document.createElement('input');labelInput.type='text';labelInput.maxLength=60;labelInput.required=true;labelInput.value=field.label;labelInput.dataset.sizeLabel='true';labelInput.readOnly=!menuPriceSupportsSizes(item);labelInput.style.cssText='display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;margin-top:4px';labelWrap.appendChild(labelInput);
+     const priceWrap=document.createElement('label');priceWrap.style.cssText='font-size:12px;margin:0';priceWrap.textContent='Price ₹';const priceInput=document.createElement('input');priceInput.type='number';priceInput.min='0.01';priceInput.max='500000';priceInput.step='0.01';priceInput.inputMode='decimal';priceInput.value=current[index]===null||current[index]===undefined?'':String(current[index]);priceInput.dataset.priceField='true';priceInput.style.cssText='display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;margin-top:4px';priceWrap.appendChild(priceInput);line.append(labelWrap,priceWrap);
+     if(menuPriceSupportsSizes(item)){const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='−';remove.title='Remove this size';remove.disabled=item.fields.length<=1;remove.addEventListener('click',()=>{if(item.fields.length<=1)return;[...fields.querySelectorAll('input[data-size-label]')].forEach((input,i)=>{if(item.fields[i])item.fields[i].label=input.value});item.fields.splice(index,1);current.splice(index,1);renderFields()});line.appendChild(remove)}fields.appendChild(line);
+    })};renderFields();card.appendChild(fields);
+    const actions=document.createElement('div');actions.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';if(menuPriceSupportsSizes(item)){const addSize=document.createElement('button');addSize.type='button';addSize.className='secondary';addSize.textContent='+ Add size';addSize.addEventListener('click',()=>{if(item.fields.length>=12){status.textContent='A maximum of 12 sizes is allowed.';return}[...fields.querySelectorAll('input[data-size-label]')].forEach((input,i)=>{if(item.fields[i])item.fields[i].label=input.value});item.fields.push({label:'',default:0});current.push(null);renderFields()});actions.appendChild(addSize)}
+    const save=document.createElement('button');save.type='button';save.textContent='Save Prices';const status=document.createElement('span');status.setAttribute('role','status');status.style.cssText='font-size:12px;color:var(--muted)';
+    save.addEventListener('click',async()=>{const rows=[...fields.children],labels=rows.map(row=>row.querySelector('input[data-size-label]').value.trim()),values=rows.map(row=>row.querySelector('input[data-price-field]').value.trim()===''?null:Number(row.querySelector('input[data-price-field]').value));if(labels.some(label=>!label)||new Set(labels.map(label=>label.toLocaleLowerCase())).size!==labels.length){status.textContent='Enter a unique name for every size.';return}if(values.some(value=>value!==null&&(!Number.isFinite(value)||value<=0||value>500000))||values.every(value=>value===null)){status.textContent='Enter valid prices; at least one price is required.';return}save.disabled=true;status.textContent='Saving…';try{const result=await api('/api/admin/menu-prices/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({fields:labels.map(label=>({label})),prices:values})});if(!result.saved)throw new Error('The server did not confirm this price update.');item.fields=result.fields;menuPriceValues[item.id]=result.prices;status.textContent='Saved and verified.'}catch(error){status.textContent=error.message}finally{save.disabled=false}});
     actions.append(save,status);card.appendChild(actions);details.appendChild(card);
-   }
-   root.appendChild(details);
-  }
-  $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Each Save Prices button updates only its own item.';
+   }root.appendChild(details);
+  }$('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. 33 Ice Cream entries and the two multi-size Cake entries can have editable size rows; 17 pack/kulfi entries and all other items keep one fixed price.';
  }catch(error){$('#menuPriceStatus').textContent=error.message}
-}
+}function categorySupportsMultipleSizes(slug){return slug==='ice creams'}
 function addMenuSizeRow(label='',price='',targetRoot=$('#addMenuSizes')){
  const root=targetRoot;if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
  const row=document.createElement('div');row.className='add-menu-size-row';
  const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=false;name.placeholder='Size name (optional for one size)';name.value=label;name.setAttribute('aria-label','Size name');
  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=false;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
  const actions=document.createElement('div');actions.className='add-menu-size-actions';
- const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>addMenuSizeRow('','',root));
+ const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>{const slug=root.id==='addMenuSizes'?$('#addMenuCategory').value:root.dataset.categorySlug;if(!categorySupportsMultipleSizes(slug)){if(root.id==='addMenuSizes')$('#addedMenuItemsStatus').textContent='Multiple sizes are available only for Ice Cream.';return;}addMenuSizeRow('','',root)});
  const remove=document.createElement('button');remove.type='button';remove.className='secondary size-remove';remove.textContent='−';remove.title='Remove this size';remove.setAttribute('aria-label','Remove this size');remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
  actions.append(add,remove);row.append(name,amount,actions);root.append(row);
+ if(root.id==='addMenuSizes')syncAddMenuSizeControls();
+ else if(root.dataset.categorySlug&&!categorySupportsMultipleSizes(root.dataset.categorySlug))add.hidden=true;
 }
+function syncAddMenuSizeControls(){
+ const root=$('#addMenuSizes'),multi=categorySupportsMultipleSizes($('#addMenuCategory').value);
+ root.querySelectorAll('.size-add').forEach(button=>button.hidden=!multi);
+ if(!multi&&root.children.length>1){while(root.children.length>1)root.lastElementChild.remove();root.firstElementChild.querySelector('input[type="text"]').value='';}
+ const help=root.parentElement.querySelector('small');if(help)help.textContent=multi?'Add one or more sizes with a separate name and price for each.':'This category uses one price per item. Multiple sizes are available only for Ice Cream.';
+}
+$('#addMenuCategory').addEventListener('change',syncAddMenuSizeControls);
 addMenuSizeRow('','');
 async function loadAddedMenuItems(){
  const status=$('#addedMenuItemsStatus'),root=$('#addedMenuItemsList'),select=$('#addMenuCategory');
  try{
   const [catalogData,data]=await Promise.all([api('/api/admin/menu-visibility'),api('/api/admin/menu-items')]);
   select.replaceChildren();for(const category of catalogData.catalog.categories){const option=document.createElement('option');option.value=category.slug;option.textContent=category.label||category.slug;select.append(option)}
+  syncAddMenuSizeControls();
   root.replaceChildren();
   const items=Array.isArray(data.items)?data.items:[];
   if(!items.length)addText(root,'p','No additional menu items yet.');
@@ -776,7 +751,7 @@ async function loadAddedMenuItems(){
    del.addEventListener('click',async()=>{if(!confirm('Permanently delete “'+item.name+'”? This removes it from the customer menu. To hide it temporarily, untick Available and choose Save availability instead. Historical orders will be retained.'))return;del.disabled=true;try{await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'DELETE'});status.textContent='Item deleted. Historical orders were preserved.';await loadAddedMenuItems()}catch(e){status.textContent=e.message;del.disabled=false}});
    const editSizes=document.createElement('button');editSizes.type='button';editSizes.className='secondary';editSizes.textContent='Edit sizes & prices';
    const sizeEditor=document.createElement('div');sizeEditor.hidden=true;sizeEditor.style.cssText='width:100%;display:grid;gap:9px;padding:10px;background:#fbf7f1;border:1px solid var(--line);border-radius:9px';
-   const sizeRows=document.createElement('div');sizeRows.style.cssText='display:grid;gap:8px';
+   const sizeRows=document.createElement('div');sizeRows.style.cssText='display:grid;gap:8px';sizeRows.dataset.categorySlug=item.category_slug;
    const existingSizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'Standard',price:item.price}];
    existingSizes.forEach(option=>addMenuSizeRow(String(option.label||'Standard'),String(option.price),sizeRows));
    const sizeEditorActions=document.createElement('div');sizeEditorActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center';
