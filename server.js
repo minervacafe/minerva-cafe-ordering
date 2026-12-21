@@ -96,7 +96,7 @@ function resolveMenuName(name, names={}) {
   const matches=menuVisibilityStructure.categories.flatMap(category=>category.items.filter(entry=>normalizeMenuName(names[entry.key]||entry.name)===normalizeMenuName(base)).map(entry=>entry.name));
   return matches.length===1?matches[0]+suffix:name;
 }
-async function buildItems(input, names={}, savedPrices={}, savedVisibility={}) {
+async function buildItems(input, names={}, savedPrices={}, savedVisibility={}, savedFields={}) {
   if (!Array.isArray(input) || input.length < 1 || input.length > 100) throw new Error('Your cart is empty or contains too many different items.');
   const items = await Promise.all(input.map(async (item) => {
     const name = cleanText(item && item.name, 180);
@@ -133,23 +133,25 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}) {
       const category=menuVisibilityStructure.categories.find(entry=>entry.slug===record.category);
       const visibilityItem=category&&category.items[record.index];
       if(!visibilityItem) throw new Error('A menu item could not be matched to its menu section.');
-      const sizeMatch=name.match(/^(.*?)(?:\s+\((single slice|1 kg|\d+\s*ml)\))$/i);
-      const baseName=sizeMatch?sizeMatch[1]:name;
+      const fields=Array.isArray(savedFields[priceKey])&&savedFields[priceKey].length?savedFields[priceKey]:record.fields;
+      const suffixMatch=name.match(/^(.*?)\\s+\\((.+)\\)$/);
+      const baseName=suffixMatch?suffixMatch[1]:name;
+      const selectedLabel=suffixMatch?suffixMatch[2]:'';
       const expectedName=names[visibilityItem.key]||visibilityItem.name;
       if(normalizeMenuName(baseName)!==normalizeMenuName(expectedName)) throw new Error('A cart item no longer matches its menu section. Refresh the menu and try again.');
       let fieldIndex=0;
-      if(record.fields.length>1) {
-        if(!sizeMatch) throw new Error('Choose a size for “'+name+'” before adding it to the cart.');
-        fieldIndex=record.fields.findIndex(field=>normalizeMenuName(field.label)===normalizeMenuName(sizeMatch[2]));
+      if(fields.length>1) {
+        if(!suffixMatch) throw new Error('Choose a size for “'+name+'” before adding it to the cart.');
+        fieldIndex=fields.findIndex(field=>normalizeMenuName(field.label)===normalizeMenuName(selectedLabel));
         if(fieldIndex<0) throw new Error('The selected size for “'+name+'” is invalid.');
-      }
-      const configured=Array.isArray(savedPrices[priceKey])?savedPrices[priceKey]:record.fields.map(field=>field.default);
+      } else if(suffixMatch) throw new Error('The selected size for “'+name+'” is no longer available. Refresh the menu and try again.');
+      const configured=Array.isArray(savedPrices[priceKey])?savedPrices[priceKey]:fields.map(field=>field.default);
       const allowedPrice=configured[fieldIndex];
       if(allowedPrice===null||allowedPrice===undefined||!Number.isFinite(Number(allowedPrice))||Math.round(Number(allowedPrice)*100)!==Math.round(clientPrice*100)) {
         throw new Error('The price for “'+name+'” has changed. Refresh the menu and try again.');
       }
       const price=Number(allowedPrice);
-      return {name,price,quantity:qty,priceKey,priceField:record.fields[fieldIndex].label,lineTotal:Math.round(price*100)*qty};
+      return {name,price,quantity:qty,priceKey,priceField:fields[fieldIndex].label,lineTotal:Math.round(price*100)*qty};
     }
     const canonicalName=resolveMenuName(name,names);
     const allowedPrices = catalog[canonicalName] || catalog[name];
@@ -188,10 +190,14 @@ app.post('/api/checkout', async (req, res) => {
       names: asObject(savedVisibility.names)
     };
     const names=visibility.names;
-    const pricesRow=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
-    let savedPrices={};
+    const [pricesRow,fieldsRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_price_fields'")
+    ]);
+    let savedPrices={},savedFields={};
     if(pricesRow.rowCount) { try { savedPrices=JSON.parse(pricesRow.rows[0].setting_value)||{}; } catch {} }
-    const { items, amountPaise } = await buildItems(body.items,names,savedPrices,visibility);
+    if(fieldsRow.rowCount) { try { savedFields=JSON.parse(fieldsRow.rows[0].setting_value)||{}; } catch {} }
+    const { items, amountPaise } = await buildItems(body.items,names,savedPrices,visibility,savedFields);
     for (const item of items) {
       if(item.priceKey) {
         const record=menuPriceCatalog.items.find(entry=>entry.id===item.priceKey);
@@ -365,11 +371,15 @@ app.get('/api/menu-visibility/public', async (_req,res) => {
 });
 app.get('/api/menu-prices/public', async (_req,res) => {
   try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
-    let prices={};
-    if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    const [pricesRow,fieldsRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_price_fields'")
+    ]);
+    let prices={},savedFields={};
+    if(pricesRow.rowCount) { try { prices=JSON.parse(pricesRow.rows[0].setting_value)||{}; } catch {} }
+    if(fieldsRow.rowCount) { try { savedFields=JSON.parse(fieldsRow.rows[0].setting_value)||{}; } catch {} }
     res.set('Cache-Control','no-store, max-age=0, must-revalidate');
-    res.json({prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{},catalog:menuPriceCatalog.items});
+    res.json({prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{},catalog:effectiveMenuPriceFields(savedFields)});
   } catch(e) { console.error('public menu prices:',e.message); res.status(503).json({error:'Menu prices unavailable.'}); }
 });
 app.get('/api/menu-item-descriptions/public', async (_req,res) => {
@@ -572,14 +582,26 @@ app.get('/api/admin/menu-visibility', async (req,res) => {
     res.json({catalog:menuVisibilityCatalog,visibility});
   } catch(e) { console.error('menu visibility load:',e.message); res.status(500).json({error:'Could not load menu availability.'}); }
 });
+function effectiveMenuPriceFields(savedFields={}) {
+  return menuPriceCatalog.items.map(item => ({
+    ...item,
+    fields: Array.isArray(savedFields[item.id]) && savedFields[item.id].length
+      ? savedFields[item.id].map(field=>({label:String(field.label||'').trim(),default:field.default??null}))
+      : item.fields
+  }));
+}
 app.get('/api/admin/menu-prices', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
-    let prices={};
-    if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    const [pricesRow,fieldsRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_price_fields'")
+    ]);
+    let prices={},savedFields={};
+    if(pricesRow.rowCount) { try { prices=JSON.parse(pricesRow.rows[0].setting_value)||{}; } catch {} }
+    if(fieldsRow.rowCount) { try { savedFields=JSON.parse(fieldsRow.rows[0].setting_value)||{}; } catch {} }
     res.set('Cache-Control','no-store');
-    res.json({catalog:menuPriceCatalog.items,prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{}});
+    res.json({catalog:effectiveMenuPriceFields(savedFields),prices:prices&&typeof prices==='object'&&!Array.isArray(prices)?prices:{},fields:savedFields});
   } catch(e) { console.error('menu prices load:',e.message); res.status(500).json({error:'Could not load menu prices.'}); }
 });
 app.put('/api/admin/menu-prices/:id', async (req,res) => {
@@ -588,8 +610,18 @@ app.put('/api/admin/menu-prices/:id', async (req,res) => {
     const id=String(req.params.id||'');
     const item=menuPriceCatalog.items.find(entry=>entry.id===id);
     if(!item) return res.status(400).json({error:'Unknown menu item price record.'});
-    const input=req.body&&req.body.prices;
-    if(!Array.isArray(input)||input.length!==item.fields.length) return res.status(400).json({error:'Enter a price for every size of this item.'});
+    const multiAllowed=item.category==='ice creams'||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(normalizeMenuName(item.name)));
+    const labelsInput=req.body&&req.body.fields,input=req.body&&req.body.prices;
+    if(!Array.isArray(input)||!Array.isArray(labelsInput)||input.length!==labelsInput.length||input.length<1||input.length>12) return res.status(400).json({error:'Enter a price and size label for every row.'});
+    if(!multiAllowed&&input.length!==1) return res.status(400).json({error:'Multiple sizes are available only for Ice Cream and the two multi-size Cake entries.'});
+    const fields=labelsInput.map((field,index)=>{
+      let label=String(field&&field.label||'').trim().slice(0,60);
+      if(!label) throw new Error('Every size row needs a name.');
+      if(!multiAllowed) label='Price';
+      return {label,default:null};
+    });
+    const normalized=fields.map(field=>normalizeMenuName(field.label));
+    if(new Set(normalized).size!==normalized.length) return res.status(400).json({error:'Size names must be unique for this item.'});
     const values=input.map(value=>{
       if(value===null||value==='') return null;
       const n=Number(value);
@@ -597,17 +629,27 @@ app.put('/api/admin/menu-prices/:id', async (req,res) => {
       return Math.round(n*100)/100;
     });
     if(values.every(value=>value===null)) return res.status(400).json({error:'At least one size must have a price.'});
-    const row=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
-    let prices={};
-    if(row.rowCount) { try { prices=JSON.parse(row.rows[0].setting_value)||{}; } catch {} }
+    const [pricesRow,fieldsRow]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_price_fields'")
+    ]);
+    let prices={},savedFields={};
+    if(pricesRow.rowCount) { try { prices=JSON.parse(pricesRow.rows[0].setting_value)||{}; } catch {} }
+    if(fieldsRow.rowCount) { try { savedFields=JSON.parse(fieldsRow.rows[0].setting_value)||{}; } catch {} }
     if(!prices||typeof prices!=='object'||Array.isArray(prices)) prices={};
-    prices[id]=values;
+    if(!savedFields||typeof savedFields!=='object'||Array.isArray(savedFields)) savedFields={};
+    prices[id]=values;savedFields[id]=fields;
     await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_prices',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(prices)]);
-    const check=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'");
-    const verified=check.rowCount?JSON.parse(check.rows[0].setting_value||'{}'):{};
-    if(JSON.stringify(verified[id])!==JSON.stringify(values)) throw new Error('Saved prices could not be verified. Please retry.');
+    await pool.query("INSERT INTO admin_settings(setting_key,setting_value,updated_at) VALUES('menu_price_fields',$1,NOW()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=NOW()",[JSON.stringify(savedFields)]);
+    const [checkPrices,checkFields]=await Promise.all([
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_prices'"),
+      pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_price_fields'")
+    ]);
+    const verifiedPrices=checkPrices.rowCount?JSON.parse(checkPrices.rows[0].setting_value||'{}'):{};
+    const verifiedFields=checkFields.rowCount?JSON.parse(checkFields.rows[0].setting_value||'{}'):{};
+    if(JSON.stringify(verifiedPrices[id])!==JSON.stringify(values)||JSON.stringify(verifiedFields[id])!==JSON.stringify(fields)) throw new Error('Saved size and price details could not be verified. Please retry.');
     res.set('Cache-Control','no-store');
-    res.json({saved:true,id,prices:values});
+    res.json({saved:true,id,prices:values,fields});
   } catch(e) { console.error('menu price save:',e.message); res.status(400).json({error:e.message||'Could not save menu prices.'}); }
 });
 app.put('/api/admin/menu-visibility', async (req,res) => {
