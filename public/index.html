@@ -5847,6 +5847,11 @@ html body #indian-main-courseMenu .item-price-row[hidden] {
 #icecreamsMenu .icecream-pack-price-heading>span{flex:1 1 auto!important;min-width:0!important;}
 #icecreamsMenu .icecream-pack-price-heading>strong{flex:0 0 auto!important;min-width:68px!important;text-align:right!important;margin:0!important;color:#6b4328!important;font-weight:800!important;}
 @media(max-width:480px){#icecreamsMenu .icecream-pack-price-heading>strong{min-width:60px!important;}}
+/* Hide the two legacy numeric price cells after an inline size picker is inserted.
+   The selected size and price are already shown together in the dropdown. */
+#icecreamsMenu .item-price-row.static-size-picker-row > span:not(:first-child) {
+  display:none!important;
+}
 </style>
 </body>
 </html>
