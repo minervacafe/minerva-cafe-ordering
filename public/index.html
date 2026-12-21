@@ -5221,12 +5221,12 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
     const row=[...document.querySelectorAll('.item-price-row[data-price-key]')].find(el=>el.dataset.priceKey===item.id);if(!row)continue;
     const values=Array.isArray(prices[item.id])?prices[item.id]:item.fields.map(field=>field.default);
     const cells=row.classList.contains('icecream-pack-row')?[row.querySelector('strong')]:row.classList.contains('cake-size-row')||row.closest('#icecreamsMenu')?[...row.querySelectorAll('span')].slice(1):[row.querySelector('strong')||row.querySelectorAll('span')[1]];
-    values.forEach((value,index)=>{const cell=cells[index];if(!cell)return;const formatted=value===null||value===undefined?'--':(Number(value)%1===0?String(Number(value)):Number(value).toFixed(2));cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\\.[0-9]+)?/,formatted)});
+    values.forEach((value,index)=>{const cell=cells[index];if(!cell)return;const formatted=value===null||value===undefined?'--':(Number(value)%1===0?String(Number(value)):Number(value).toFixed(2));cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\.[0-9]+)?/,formatted)});
     const nameEl=row.querySelector('span:first-child');let add=row.querySelector('.mc-add');
     if(item.fields.length>1){
      if(!nameEl)continue;
      if(!add){add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add)}
-     add.dataset.itemName=nameEl.textContent.replace(/\\s+/g,' ').trim();add.dataset.priceKey=item.id;add.dataset.staticSizePicker='true';
+     add.dataset.itemName=nameEl.textContent.replace(/\s+/g,' ').trim();add.dataset.priceKey=item.id;add.dataset.staticSizePicker='true';
      let picker=row.querySelector('.static-menu-size-picker');
      if(!picker){picker=document.createElement('select');picker.className='static-menu-size-picker';picker.setAttribute('aria-label','Choose size and price for '+add.dataset.itemName);nameEl.insertAdjacentElement('afterend',picker);picker.addEventListener('change',()=>syncStaticSizePicker(row))}
      row.classList.add('static-size-picker-row');syncStaticSizePicker(row);
@@ -5251,7 +5251,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  } function attachAddButtons(){document.querySelectorAll('.item-price-row').forEach(row=>{
   if(row.classList.contains('icecream-size-header')||row.classList.contains('cake-size-header')||row.querySelector('.mc-add'))return;
   const nameEl=row.querySelector('span:first-child');if(!nameEl)return;
-  const name=nameEl.textContent.replace(/\\s+/g,' ').trim();if(!name)return;
+  const name=nameEl.textContent.replace(/\s+/g,' ').trim();if(!name)return;
   const multiCake=row.classList.contains('cake-size-row');
   const multiIcecream=!!row.closest('#icecreamsMenu')&&!row.classList.contains('icecream-size-header')&&row.querySelectorAll('span').length>=3;
   if(multiCake||multiIcecream){
@@ -5262,7 +5262,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    syncStaticSizePicker(row);picker.addEventListener('change',()=>syncStaticSizePicker(row));return;
   }
   const priceEl=row.querySelector('strong');if(!priceEl)return;
-  const match=priceEl.textContent.replace(/,/g,'').match(/[0-9]+(?:\\.[0-9]+)?/);if(!match)return;
+  const match=priceEl.textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);if(!match)return;
   const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.itemName=name;add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemPrice=String(Number(match[0]));add.setAttribute('aria-label','Add '+name+' to cart');row.append(add);
  })}
  attachAddButtons();
