@@ -5211,8 +5211,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  }
  assignMenuPriceKeys();
  function addToCart(name,price,priceKey){const found=cart.find(x=>x.name===name&&x.price===price&&x.priceKey===priceKey);if(found)found.qty++;else cart.push({name,price,priceKey,qty:1});render()}
- let staticMenuPriceCatalog={},staticMenuPriceValues={};
- const staticMenuPriceCatalog=new Map(),staticMenuPriceValues={};
+ let staticMenuPriceCatalog=new Map(),staticMenuPriceValues={};
  async function applySavedMenuPrices(){
   try{
    const response=await fetch('/api/menu-prices/public',{cache:'no-store'});if(!response.ok)return;
