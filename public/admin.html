@@ -787,7 +787,10 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   const inAddedMenu=(addedData.items||[]).some(item=>item.category_slug===categorySlug&&normalizeAddedItemName(item.name)===normalizedName);
   if(inOriginalMenu||inAddedMenu){$('#addedMenuItemsStatus').textContent='This item already exists in the selected category. Please edit the existing menu item instead of adding a duplicate.';return;}
   const sizes=[...$('#addMenuSizes').children].map(row=>({label:row.children[0].value.trim(),price:Number(row.children[1].value)}));
-  if(!sizes.length||sizes.length>12)throw new Error('Add between 1 and 12 sizes.');\n  if(sizes.some(x=>!Number.isFinite(x.price)||x.price<=0||x.price>500000))throw new Error('Enter a price greater than ₹0 and no more than ₹500,000 for every size.');\n  if(sizes.length>1&&sizes.some(x=>!x.label))throw new Error('Each size needs a name when you add more than one size (for example, 100 ml and 500 ml).');\n  const namedSizes=sizes.map(x=>normalizeAddedItemName(x.label)).filter(Boolean);if(new Set(namedSizes).size!==namedSizes.length)throw new Error('Each size name must be unique.');
+  if(!sizes.length||sizes.length>12)throw new Error('Add between 1 and 12 sizes.');
+  if(sizes.some(x=>!Number.isFinite(x.price)||x.price<=0||x.price>500000))throw new Error('Enter a price greater than ₹0 and no more than ₹500,000 for every size.');
+  if(sizes.length>1&&sizes.some(x=>!x.label))throw new Error('Each size needs a name when you add more than one size (for example, 100 ml and 500 ml).');
+  const namedSizes=sizes.map(x=>normalizeAddedItemName(x.label)).filter(Boolean);if(new Set(namedSizes).size!==namedSizes.length)throw new Error('Each size name must be unique.');
   const file=$('#addMenuImageFile').files[0]||null;
   if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
