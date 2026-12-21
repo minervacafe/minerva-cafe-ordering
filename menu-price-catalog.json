@@ -5231,74 +5231,6 @@
       ]
     },
     {
-      "id": "ice creams:3",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 3,
-      "name": "Alphonso mango",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 104.76
-        },
-        {
-          "label": "500 ml",
-          "default": 428.57
-        }
-      ]
-    },
-    {
-      "id": "ice creams:5",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 5,
-      "name": "Roasted Almond",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 104.76
-        },
-        {
-          "label": "500 ml",
-          "default": 428.57
-        }
-      ]
-    },
-    {
-      "id": "ice creams:6",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 6,
-      "name": "Tender coconut",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 104.76
-        },
-        {
-          "label": "500 ml",
-          "default": 428.57
-        }
-      ]
-    },
-    {
-      "id": "ice creams:7",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 7,
-      "name": "Kesar pista",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 104.76
-        },
-        {
-          "label": "500 ml",
-          "default": 428.57
-        }
-      ]
-    },
-    {
       "id": "ice creams:9",
       "category": "ice creams",
       "categoryLabel": "Icecream",
@@ -5316,23 +5248,6 @@
       ]
     },
     {
-      "id": "ice creams:11",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 11,
-      "name": "Tender coconut",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 90.5
-        },
-        {
-          "label": "500 ml",
-          "default": 357.1
-        }
-      ]
-    },
-    {
       "id": "ice creams:12",
       "category": "ice creams",
       "categoryLabel": "Icecream",
@@ -5346,23 +5261,6 @@
         {
           "label": "500 ml",
           "default": 425.2
-        }
-      ]
-    },
-    {
-      "id": "ice creams:13",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 13,
-      "name": "Alphonso mango",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 90.5
-        },
-        {
-          "label": "500 ml",
-          "default": 357.1
         }
       ]
     },
@@ -5431,23 +5329,6 @@
         {
           "label": "500 ml",
           "default": 381
-        }
-      ]
-    },
-    {
-      "id": "ice creams:18",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 18,
-      "name": "Roasted Almond",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 90.5
-        },
-        {
-          "label": "500 ml",
-          "default": 357.1
         }
       ]
     },
@@ -5588,23 +5469,6 @@
       ]
     },
     {
-      "id": "ice creams:27",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 27,
-      "name": "Kesar pista",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 90.75
-        },
-        {
-          "label": "500 ml",
-          "default": 357.1
-        }
-      ]
-    },
-    {
       "id": "ice creams:28",
       "category": "ice creams",
       "categoryLabel": "Icecream",
@@ -5737,19 +5601,6 @@
       ]
     },
     {
-      "id": "ice creams:36",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 36,
-      "name": "Alphonso mango",
-      "fields": [
-        {
-          "label": "300 ml",
-          "default": 271.5
-        }
-      ]
-    },
-    {
       "id": "ice creams:37",
       "category": "ice creams",
       "categoryLabel": "Icecream",
@@ -5768,32 +5619,6 @@
       "categoryLabel": "Icecream",
       "index": 38,
       "name": "Sitaphal",
-      "fields": [
-        {
-          "label": "750 ml",
-          "default": 476.2
-        }
-      ]
-    },
-    {
-      "id": "ice creams:39",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 39,
-      "name": "Tender coconut",
-      "fields": [
-        {
-          "label": "750 ml",
-          "default": 476.2
-        }
-      ]
-    },
-    {
-      "id": "ice creams:40",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 40,
-      "name": "Alphonso mango",
       "fields": [
         {
           "label": "750 ml",
@@ -7414,6 +7239,74 @@
         {
           "label": "500 ml",
           "default": 357
+        }
+      ]
+    },
+    {
+      "id": "ice creams:13",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 13,
+      "name": "Alphonso mango",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:18",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 18,
+      "name": "Roasted Almond",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:11",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 11,
+      "name": "Tender coconut",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:27",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 27,
+      "name": "Kesar pista",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.75
+        },
+        {
+          "label": "500 ml",
+          "default": 357.1
         }
       ]
     }
