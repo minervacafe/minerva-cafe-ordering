@@ -3382,5 +3382,29 @@
     "name": "Kesar pista (500 ml)",
     "pricePaise": 35710,
     "category": "Icecreams"
+  },
+  {
+    "id": "dark-chocolate-single-slice-28500",
+    "name": "Dark chocolate (Single slice)",
+    "pricePaise": 28500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "dark-chocolate-1-kg-200000",
+    "name": "Dark chocolate (1 kg)",
+    "pricePaise": 200000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "twice-baked-chocolate-single-slice-27500",
+    "name": "Twice baked chocolate (Single slice)",
+    "pricePaise": 27500,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "twice-baked-chocolate-1-kg-200000",
+    "name": "Twice baked chocolate (1 kg)",
+    "pricePaise": 200000,
+    "category": "A little something for everyone"
   }
 ]
