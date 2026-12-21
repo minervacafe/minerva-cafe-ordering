@@ -509,12 +509,6 @@
   "Dark chocolate (1 kg)": [
     2000
   ],
-  "Twice baked chocolate cake (Single slice)": [
-    275
-  ],
-  "Twice baked chocolate cake (1 kg)": [
-    2000
-  ],
   "Carrot cake": [
     329
   ],
@@ -1685,5 +1679,11 @@
   ],
   "Delight (inclusive of taxes)": [
     2074
+  ],
+  "Twice baked chocolate (Single slice)": [
+    275
+  ],
+  "Twice baked chocolate (1 kg)": [
+    2000
   ]
 }
