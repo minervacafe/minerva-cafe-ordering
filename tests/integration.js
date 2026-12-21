@@ -462,6 +462,24 @@ async function run() {
   body = await json(response);
   assert.match(body.items.find(item => item.id === addedMenuItem.id).image_url, /integration-added-item\.png$/, 'customer menu should expose the assigned image URL');
 
+  // Mobile file pickers may leave the category field blank. The selected menu
+  // item's own catalog/DB category must still resolve the correct TEST image folder.
+  response = await request('/api/admin/images/upload', {
+    method: 'POST',
+    body: JSON.stringify({
+      category: '',
+      itemKey: 'new:' + addedMenuItem.id,
+      name: 'integration-category-fallback.png',
+      mime: 'image/png',
+      contentBase64: Buffer.from('integration category fallback bytes').toString('base64')
+    })
+  }, ownerCookie);
+  assert.equal(response.status, 200, 'image upload should resolve category from the selected added menu item when browser category metadata is blank');
+  body = await json(response);
+  assert.equal(body.verified, true, 'category fallback upload should verify GitHub image and mapping');
+  assert.equal(body.itemKey, 'new:' + addedMenuItem.id, 'category fallback must retain the selected menu item');
+  assert.match(body.imageUrl, /integration-category-fallback\.png$/, 'category fallback should save the selected image filename');
+
   response = await request('/api/admin/menu-items', {
     method: 'POST',
     body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName.toUpperCase(), sizes: [{ label: 'Regular', price: 99 }], isAvailable: true })
