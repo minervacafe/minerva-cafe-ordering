@@ -614,7 +614,7 @@ app.put('/api/admin/menu-prices/:id', async (req,res) => {
     const id=String(req.params.id||'');
     const item=menuPriceCatalog.items.find(entry=>entry.id===id);
     if(!item) return res.status(400).json({error:'Unknown menu item price record.'});
-    const multiAllowed=(item.category==='ice creams'&&Number(item.index)<=34)||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(normalizeMenuName(item.name)));
+    const multiAllowed=item.category==='ice creams'||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(normalizeMenuName(item.name)));
     const labelsInput=req.body&&req.body.fields,input=req.body&&req.body.prices;
     if(!Array.isArray(input)||!Array.isArray(labelsInput)||input.length!==labelsInput.length||input.length<1||input.length>12) return res.status(400).json({error:'Enter a price and size label for every row.'});
     if(!multiAllowed&&input.length!==1) return res.status(400).json({error:'Multiple sizes are available only for Ice Cream and the two multi-size Cake entries.'});
