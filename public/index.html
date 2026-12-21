@@ -713,12 +713,18 @@ CSS
 </style>
 
 <style id="icecream-size-picker-layout-adjustments">
-/* Give the inline selector enough room to show the full size and its price. */
-#icecreamsMenu .item-price-row.static-size-picker-row { grid-template-columns:minmax(0,1fr) minmax(150px,180px) auto !important; column-gap:7px !important; }
-#icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker { width:100% !important; min-width:150px !important; max-width:180px !important; box-sizing:border-box !important; white-space:nowrap !important; }
+/* Compact, clearly identifiable inline size dropdowns; reserve space for the Add button. */
+#icecreamsMenu .item-price-row.static-size-picker-row { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(112px,126px) auto!important; column-gap:6px!important; align-items:center!important; }
+#icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker { appearance:auto!important; -webkit-appearance:menulist!important; display:block!important; width:100%!important; min-width:0!important; max-width:126px!important; box-sizing:border-box!important; padding:7px 24px 7px 7px!important; border:1px solid #b98a55!important; border-radius:8px!important; background-color:#fffaf3!important; color:#21150f!important; font:600 12px var(--sans)!important; white-space:nowrap!important; }
+#icecreamsMenu .item-price-row.static-size-picker-row > .mc-add { justify-self:end!important; margin:0!important; white-space:nowrap!important; }
+#icecreamsMenu .item-price-row[data-added-menu-id] { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(112px,126px) auto!important; column-gap:6px!important; align-items:center!important; }
+#icecreamsMenu .item-price-row[data-added-menu-id] > .added-menu-size-picker { appearance:auto!important; -webkit-appearance:menulist!important; display:block!important; width:100%!important; min-width:0!important; max-width:126px!important; box-sizing:border-box!important; padding:7px 24px 7px 7px!important; border:1px solid #b98a55!important; border-radius:8px!important; background-color:#fffaf3!important; color:#21150f!important; font:600 12px var(--sans)!important; white-space:nowrap!important; }
+#icecreamsMenu .item-price-row[data-added-menu-id] > .added-menu-item-price[hidden] { display:none!important; }
+#icecreamsMenu .item-price-row[data-added-menu-id] > .mc-add { justify-self:end!important; margin:0!important; white-space:nowrap!important; }
 @media(max-width:480px){
- #icecreamsMenu .item-price-row.static-size-picker-row { grid-template-columns:minmax(0,1fr) minmax(132px,150px) auto !important; column-gap:4px !important; }
- #icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker { min-width:132px !important; max-width:150px !important; font-size:12px !important; padding:6px 4px !important; }
+ #icecreamsMenu .item-price-row.static-size-picker-row,#icecreamsMenu .item-price-row[data-added-menu-id] { grid-template-columns:minmax(0,1fr) minmax(104px,116px) auto!important; column-gap:4px!important; }
+ #icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker,#icecreamsMenu .item-price-row[data-added-menu-id] > .added-menu-size-picker { min-width:0!important; max-width:116px!important; font-size:11px!important; padding:6px 22px 6px 5px!important; }
+ #icecreamsMenu .item-price-row.static-size-picker-row > .mc-add,#icecreamsMenu .item-price-row[data-added-menu-id] > .mc-add { font-size:11px!important; padding:5px 7px!important; }
 }
 /* Tighten only the two Icecream subsection headings; leave other menu headings unchanged. */
 /* Keep both catalogue header rows in the DOM for price-key alignment, but show each size only in its item's dropdown. */
@@ -5336,13 +5342,14 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
     let picker=row.querySelector('.added-menu-size-picker');
     const previousIndex=picker?Math.min(Number(picker.value)||0,sizes.length-1):0;
     if(sizes.length>1){
-     if(!picker){picker=document.createElement('select');picker.className='added-menu-size-picker';picker.setAttribute('aria-label','Choose size for '+item.name);label.insertAdjacentElement('afterend',picker);}
-     picker.replaceChildren(...sizes.map((size,index)=>new Option(size.label||('Size '+(index+1)),String(index))));
+     if(!picker){picker=document.createElement('select');picker.className='added-menu-size-picker';picker.setAttribute('aria-label','Choose size and price for '+item.name);label.insertAdjacentElement('afterend',picker);}
+     picker.replaceChildren(...sizes.map((size,index)=>new Option((size.label||('Size '+(index+1)))+' — ₹'+Number(size.price).toLocaleString('en-IN',{maximumFractionDigits:2}),String(index))));
      picker.value=String(previousIndex);
     }else if(picker){picker.remove();picker=null;}
     const selected=sizes[picker?Number(picker.value):0]||sizes[0];
     const price=row.querySelector('.added-menu-item-price');
     price.textContent='₹'+Number(selected.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';
+    price.hidden=sizes.length>1;
     const add=row.querySelector('.mc-add');add.dataset.addedSizePicker=sizes.length>1?'true':'false';add.dataset.itemName=item.name;add.dataset.priceKey='new:'+item.id;add.dataset.itemPrice=String(Number(selected.price));add.setAttribute('aria-label','Add '+item.name+(picker?' ('+selected.label+')':'')+' to cart');
     if(picker)picker.onchange=()=>{const choice=sizes[Number(picker.value)]||sizes[0];price.textContent='₹'+Number(choice.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';add.dataset.itemPrice=String(Number(choice.price));add.setAttribute('aria-label','Add '+item.name+' ('+choice.label+') to cart')};
     const imageUrl=item.image_url&&/^(https?:\/\/|\/)/i.test(item.image_url)?item.image_url:'';
