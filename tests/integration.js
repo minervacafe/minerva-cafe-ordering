@@ -299,28 +299,42 @@ async function run() {
   assert.equal(response.status, 200, 'owner should load the menu price catalog');
   body = await json(response);
   assert.ok(body.catalog.length > 0, 'menu price catalog should contain editable items');
-  const firstPriceItem = body.catalog[0];
+  const firstPriceItem = body.catalog.find(item => item.category === 'ice creams' && Number(item.index) <= 34 && item.fields.length > 1);
+  assert.ok(firstPriceItem, 'menu price catalog should expose editable multi-size Ice Cream entries');
+  const originalFields = firstPriceItem.fields.map(field => ({ label: field.label }));
   const originalPrice = body.prices[firstPriceItem.id] || firstPriceItem.fields.map(field => field.default);
+  const updatedFields = originalFields.map((field, index) => ({ label: index === 0 ? 'Test 100 ml' : field.label }));
   const updatedPrice = originalPrice.map((value, index) => index === 0 ? Number(value) + 1.25 : value);
   response = await request('/api/admin/menu-prices/' + encodeURIComponent(firstPriceItem.id), {
-    method: 'PUT', body: JSON.stringify({ prices: updatedPrice })
+    method: 'PUT', body: JSON.stringify({ fields: updatedFields, prices: updatedPrice })
   }, ownerCookie);
-  assert.equal(response.status, 200, 'owner should save a valid menu price');
+  assert.equal(response.status, 200, 'owner should save editable Ice Cream size labels and prices');
   body = await json(response);
   assert.deepEqual(body.prices, updatedPrice, 'menu price API should confirm the saved values');
+  assert.deepEqual(body.fields.map(field => field.label), updatedFields.map(field => field.label), 'menu price API should confirm saved size labels');
   response = await request('/api/admin/menu-prices', {}, ownerCookie);
   body = await json(response);
   assert.deepEqual(body.prices[firstPriceItem.id], updatedPrice, 'saved menu prices should persist after reload');
+  assert.deepEqual(body.catalog.find(item => item.id === firstPriceItem.id).fields.map(field => field.label), updatedFields.map(field => field.label), 'saved size labels should persist after reload');
+  response = await request('/api/menu-prices/public');
+  body = await json(response);
+  assert.deepEqual(body.catalog.find(item => item.id === firstPriceItem.id).fields.map(field => field.label), updatedFields.map(field => field.label), 'customer menu should receive the saved size labels');
   response = await request('/api/admin/menu-prices/' + encodeURIComponent(firstPriceItem.id), {
-    method: 'PUT', body: JSON.stringify({ prices: [0] })
+    method: 'PUT', body: JSON.stringify({ fields: updatedFields, prices: updatedPrice.map((value, index) => index === 0 ? 0 : value) })
   }, ownerCookie);
   assert.equal(response.status, 400, 'zero or negative menu prices must be rejected');
   response = await request('/api/admin/menu-prices/not-a-menu-item', {
-    method: 'PUT', body: JSON.stringify({ prices: [100] })
+    method: 'PUT', body: JSON.stringify({ fields: [{ label: 'Price' }], prices: [100] })
   }, ownerCookie);
   assert.equal(response.status, 400, 'unknown menu price records must be rejected');
+  const fixedPriceItem = body.catalog.find(item => item.category !== 'ice creams' && item.category !== 'desserts');
+  assert.ok(fixedPriceItem, 'catalog should include fixed-price entries outside Ice Cream and the configured Cake entries');
+  response = await request('/api/admin/menu-prices/' + encodeURIComponent(fixedPriceItem.id), {
+    method: 'PUT', body: JSON.stringify({ fields: [{ label: 'Regular' }, { label: 'Large' }], prices: [100, 150] })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'multiple sizes must be rejected for categories outside the configured Ice Cream and Cake entries');
   await request('/api/admin/menu-prices/' + encodeURIComponent(firstPriceItem.id), {
-    method: 'PUT', body: JSON.stringify({ prices: originalPrice })
+    method: 'PUT', body: JSON.stringify({ fields: originalFields, prices: originalPrice })
   }, ownerCookie);
 
   // Owner menu controls persist availability and item descriptions to public APIs.
@@ -328,6 +342,8 @@ async function run() {
   assert.equal(response.status, 200, 'owner should load the menu visibility catalog');
   body = await json(response);
   const firstMenuCategory = body.catalog.categories[0];
+  const iceCreamMenuCategory = body.catalog.categories.find(category => category.slug === 'ice creams');
+  assert.ok(iceCreamMenuCategory, 'menu visibility catalog should include Ice Cream');
   const firstMenuItem = firstMenuCategory.items[0];
   const visibilityUpdate = {
     categories: { [firstMenuCategory.slug]: false },
@@ -384,14 +400,19 @@ async function run() {
   const addedMenuItemName = 'Integration Added Item ' + Date.now();
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
   }, staffCookie);
   assert.equal(response.status, 403, 'staff must not create menu items');
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 201, 'owner should create a menu item');
+  response = await request('/api/admin/menu-items', {
+    method: 'POST',
+    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Non Ice Cream Multi Size ' + Date.now(), sizes: [{ label: 'Regular', price: 100 }, { label: 'Large', price: 150 }], isAvailable: true })
+  }, ownerCookie);
+  assert.equal(response.status, 400, 'new menu items outside Ice Cream must not accept multiple sizes');
   body = await json(response);
   const addedMenuItem = body.item;
   assert.ok(addedMenuItem.id);
@@ -411,7 +432,7 @@ async function run() {
   response = await request('/api/admin/images/upload', {
     method: 'POST',
     body: JSON.stringify({
-      category: firstMenuCategory.slug,
+      category: iceCreamMenuCategory.slug,
       itemKey: 'new:' + addedMenuItem.id,
       name: 'integration-added-item.png',
       mime: 'image/png',
@@ -422,7 +443,7 @@ async function run() {
   response = await request('/api/admin/images/upload', {
     method: 'POST',
     body: JSON.stringify({
-      category: firstMenuCategory.slug,
+      category: iceCreamMenuCategory.slug,
       itemKey: 'new:' + addedMenuItem.id,
       name: 'integration-added-item.png',
       mime: 'image/png',
@@ -441,12 +462,12 @@ async function run() {
 
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: addedMenuItemName.toUpperCase(), sizes: [{ label: 'Regular', price: 99 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName.toUpperCase(), sizes: [{ label: 'Regular', price: 99 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 409, 'normalized duplicate menu item names must be rejected');
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Invalid Price Item', sizes: [{ label: 'Regular', price: 0 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: 'Invalid Price Item', sizes: [{ label: 'Regular', price: 0 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 400, 'zero-priced menu items must be rejected');
   response = await request('/api/admin/menu-items', {
@@ -456,7 +477,7 @@ async function run() {
   assert.equal(response.status, 400, 'new menu items must use an existing category');
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Duplicate Size Item', sizes: [{ label: 'Regular', price: 100 }, { label: ' regular ', price: 120 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: 'Duplicate Size Item', sizes: [{ label: 'Regular', price: 100 }, { label: ' regular ', price: 120 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 400, 'new menu items must reject duplicate size labels');
   response = await request('/api/admin/menu-items/not-a-real-id', {
