@@ -5217,10 +5217,28 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    const response=await fetch('/api/menu-prices/public',{cache:'no-store'});if(!response.ok)return;
    const data=await response.json(),prices=data.prices&&typeof data.prices==='object'?data.prices:{},catalog=Array.isArray(data.catalog)?data.catalog:[];
    staticMenuPriceCatalog.clear();Object.keys(staticMenuPriceValues).forEach(key=>delete staticMenuPriceValues[key]);Object.assign(staticMenuPriceValues,prices);catalog.forEach(item=>staticMenuPriceCatalog.set(item.id,item));
-   for(const item of catalog){const values=Array.isArray(prices[item.id])?prices[item.id]:item.fields.map(field=>field.default);const row=[...document.querySelectorAll('.item-price-row[data-price-key]')].find(el=>el.dataset.priceKey===item.id);if(!row)continue;const cells=row.classList.contains('icecream-pack-row')?[row.querySelector('strong')]:row.classList.contains('cake-size-row')||row.closest('#icecreamsMenu')?[...row.querySelectorAll('span')].slice(1):[row.querySelector('strong')||row.querySelectorAll('span')[1]];values.forEach((value,index)=>{const cell=cells[index];if(!cell)return;const formatted=value===null||value===undefined?'--':(Number(value)%1===0?String(Number(value)):Number(value).toFixed(2));cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\\.[0-9]+)?/,formatted)})}
-   document.querySelectorAll('.static-menu-size-picker').forEach(picker=>syncStaticSizePicker(picker.closest('.item-price-row')));
+   for(const item of catalog){
+    const row=[...document.querySelectorAll('.item-price-row[data-price-key]')].find(el=>el.dataset.priceKey===item.id);if(!row)continue;
+    const values=Array.isArray(prices[item.id])?prices[item.id]:item.fields.map(field=>field.default);
+    const cells=row.classList.contains('icecream-pack-row')?[row.querySelector('strong')]:row.classList.contains('cake-size-row')||row.closest('#icecreamsMenu')?[...row.querySelectorAll('span')].slice(1):[row.querySelector('strong')||row.querySelectorAll('span')[1]];
+    values.forEach((value,index)=>{const cell=cells[index];if(!cell)return;const formatted=value===null||value===undefined?'--':(Number(value)%1===0?String(Number(value)):Number(value).toFixed(2));cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\\.[0-9]+)?/,formatted)});
+    const nameEl=row.querySelector('span:first-child');let add=row.querySelector('.mc-add');
+    if(item.fields.length>1){
+     if(!nameEl)continue;
+     if(!add){add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add)}
+     add.dataset.itemName=nameEl.textContent.replace(/\\s+/g,' ').trim();add.dataset.priceKey=item.id;add.dataset.staticSizePicker='true';
+     let picker=row.querySelector('.static-menu-size-picker');
+     if(!picker){picker=document.createElement('select');picker.className='static-menu-size-picker';picker.setAttribute('aria-label','Choose size and price for '+add.dataset.itemName);nameEl.insertAdjacentElement('afterend',picker);picker.addEventListener('change',()=>syncStaticSizePicker(row))}
+     row.classList.add('static-size-picker-row');syncStaticSizePicker(row);
+    }else if(add&&!add.dataset.addedSizePicker){
+     const picker=row.querySelector('.static-menu-size-picker');if(picker)picker.remove();
+     row.classList.remove('static-size-picker-row');delete add.dataset.staticSizePicker;delete add.dataset.selectedSizeLabel;
+     add.dataset.itemPrice=values[0]===null||values[0]===undefined?'':String(values[0]);
+    }
+   }
   }catch(error){console.warn('Saved menu prices could not be loaded:',error)}
- } function chooseIcecreamSize(size){if(pendingCake){const p=pendingCake;const isSlice=size===100;const price=Number(isSlice?p.priceSlice:p.priceKg);const name=p.name+' ('+(isSlice?'Single slice':'1 kg')+')';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey);return}if(!pendingIcecream)return;const p=pendingIcecream;const raw=size===100?p.price100:p.price500;if(raw===''||raw==null)return;const price=Number(raw);const name=p.name+' ('+size+' ml)';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey)}
+ }
+ function chooseIcecreamSize(size){if(pendingCake){const p=pendingCake;const isSlice=size===100;const price=Number(isSlice?p.priceSlice:p.priceKg);const name=p.name+' ('+(isSlice?'Single slice':'1 kg')+')';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey);return}if(!pendingIcecream)return;const p=pendingIcecream;const raw=size===100?p.price100:p.price500;if(raw===''||raw==null)return;const price=Number(raw);const name=p.name+' ('+size+' ml)';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey)}
  size100.addEventListener('click',()=>chooseIcecreamSize(100));size500.addEventListener('click',()=>chooseIcecreamSize(500));
  function syncStaticSizePicker(row){
   const picker=row&&row.querySelector('.static-menu-size-picker');if(!picker)return;
