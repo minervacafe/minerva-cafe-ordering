@@ -5261,7 +5261,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
      cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\.[0-9]+)?/,formatted);
     });
     const nameEl=row.querySelector('span:first-child');let add=row.querySelector('.mc-add');
-    const multiAllowed=item.fields.length>1&&((item.category==='ice creams'&&Number(item.index)<=34&&!/\(\s*pack\s+of\s+2\s*\)/i.test(item.name))||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name||'').trim().toLocaleLowerCase())));
+    const multiAllowed=item.fields.length>1&&(item.category==='ice creams'||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name||'').trim().toLocaleLowerCase())));
     if(multiAllowed){
      if(!nameEl)continue;
      if(!add){add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add)}
