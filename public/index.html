@@ -5234,7 +5234,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    let catalogueIndex=0;
    rows.forEach(row=>{
     if(row.classList.contains('icecream-size-header')){catalogueIndex++;return;}
-    if(row.classList.contains('cake-size-header'))return;
+    if(row.classList.contains('cake-size-header')||row.classList.contains('icecream-pack-price-heading'))return;
     row.dataset.priceKey=button.dataset.category+':'+catalogueIndex;
     catalogueIndex++;
    });
