@@ -452,8 +452,18 @@ app.put('/api/admin/menu-items/:id', async (req,res) => {
     const id=cleanText(req.params.id,80),body=req.body||{};
     if(typeof body.isAvailable!=='boolean') return res.status(400).json({error:'Choose whether this item is available.'});
     let result;
+    if(body.name!==undefined){
+      const name=cleanText(body.name,180);
+      if(name.length<2) return res.status(400).json({error:'Enter a valid menu item name.'});
+      const current=await pool.query("SELECT category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[id]);
+      if(!current.rowCount) return res.status(404).json({error:'Menu item was not found or is deleted.'});
+      const category=menuVisibilityCatalog.categories.find(x=>x.slug===current.rows[0].category_slug);
+      const duplicate=await pool.query("SELECT id,name FROM admin_menu_items WHERE category_slug=$1 AND deleted_at IS NULL AND id<>$2",[current.rows[0].category_slug,id]);
+      if(duplicate.rows.some(row=>normalizeMenuName(row.name)===normalizeMenuName(name))||(category&&category.items.some(item=>normalizeMenuName(item.name)===normalizeMenuName(name))))
+        return res.status(409).json({error:'An item with this name already exists in the selected category.'});
+      result=await pool.query("UPDATE admin_menu_items SET name=$2,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,name,category_slug,price::float AS price,size_options,is_available",[id,name,body.isAvailable]);
     // Availability-only saves must never rewrite or clear an item's prices/sizes.
-    if(body.sizes===undefined&&body.price===undefined){
+    }else if(body.sizes===undefined&&body.price===undefined){
       result=await pool.query("UPDATE admin_menu_items SET is_available=$2,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,price::float AS price,size_options,is_available",[id,body.isAvailable]);
     }else if(Array.isArray(body.sizes)){
       const sizes=body.sizes.map(size=>({label:cleanText(size&&size.label,60),price:Number(size&&size.price)}));
