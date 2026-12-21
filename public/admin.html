@@ -748,13 +748,13 @@ async function loadMenuPrices(){
   $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Each Save Prices button updates only its own item.';
  }catch(error){$('#menuPriceStatus').textContent=error.message}
 }
-function addMenuSizeRow(label='',price=''){
- const root=$('#addMenuSizes');if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
+function addMenuSizeRow(label='',price='',targetRoot=$('#addMenuSizes')){
+ const root=targetRoot;if(root.children.length>=12){$('#addedMenuItemsStatus').textContent='A menu item can have at most 12 sizes.';return}
  const row=document.createElement('div');row.className='add-menu-size-row';
  const name=document.createElement('input');name.type='text';name.maxLength=60;name.required=false;name.placeholder='Size name (optional for one size)';name.value=label;name.setAttribute('aria-label','Size name');
  const amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max='500000';amount.step='0.01';amount.required=false;amount.placeholder='Price ₹';amount.value=price;amount.setAttribute('aria-label','Price for size');
  const actions=document.createElement('div');actions.className='add-menu-size-actions';
- const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>addMenuSizeRow());
+ const add=document.createElement('button');add.type='button';add.className='secondary size-add';add.textContent='+';add.title='Add another size';add.setAttribute('aria-label','Add another size');add.addEventListener('click',()=>addMenuSizeRow('','',root));
  const remove=document.createElement('button');remove.type='button';remove.className='secondary size-remove';remove.textContent='−';remove.title='Remove this size';remove.setAttribute('aria-label','Remove this size');remove.addEventListener('click',()=>{if(root.children.length>1)row.remove();else{ name.value='';amount.value=''; }});
  actions.append(add,remove);row.append(name,amount,actions);root.append(row);
 }
@@ -774,7 +774,30 @@ async function loadAddedMenuItems(){
    const save=document.createElement('button');save.type='button';save.textContent='Save availability';save.addEventListener('click',async()=>{save.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({isAvailable:available.checked})});if(!result.saved)throw new Error('The server did not confirm the update.');status.textContent='Availability saved.'}catch(e){status.textContent=e.message}finally{save.disabled=false}});
    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Permanently delete';
    del.addEventListener('click',async()=>{if(!confirm('Permanently delete “'+item.name+'”? This removes it from the customer menu. To hide it temporarily, untick Available and choose Save availability instead. Historical orders will be retained.'))return;del.disabled=true;try{await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'DELETE'});status.textContent='Item deleted. Historical orders were preserved.';await loadAddedMenuItems()}catch(e){status.textContent=e.message;del.disabled=false}});
-   card.append(info,rename,availableLabel,save,del);root.append(card);
+   const editSizes=document.createElement('button');editSizes.type='button';editSizes.className='secondary';editSizes.textContent='Edit sizes & prices';
+   const sizeEditor=document.createElement('div');sizeEditor.hidden=true;sizeEditor.style.cssText='width:100%;display:grid;gap:9px;padding:10px;background:#fbf7f1;border:1px solid var(--line);border-radius:9px';
+   const sizeRows=document.createElement('div');sizeRows.style.cssText='display:grid;gap:8px';
+   const existingSizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'Standard',price:item.price}];
+   existingSizes.forEach(option=>addMenuSizeRow(String(option.label||'Standard'),String(option.price),sizeRows));
+   const sizeEditorActions=document.createElement('div');sizeEditorActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+   const saveSizes=document.createElement('button');saveSizes.type='button';saveSizes.textContent='Save sizes & prices';
+   const cancelSizes=document.createElement('button');cancelSizes.type='button';cancelSizes.className='secondary';cancelSizes.textContent='Cancel';
+   const sizeStatus=document.createElement('span');sizeStatus.setAttribute('role','status');sizeStatus.style.cssText='font-size:12px;color:var(--muted)';
+   editSizes.addEventListener('click',()=>{sizeEditor.hidden=!sizeEditor.hidden;editSizes.textContent=sizeEditor.hidden?'Edit sizes & prices':'Close size editor'});
+   cancelSizes.addEventListener('click',()=>{sizeEditor.hidden=true;editSizes.textContent='Edit sizes & prices';sizeStatus.textContent='';});
+   saveSizes.addEventListener('click',async()=>{
+    const sizes=[...sizeRows.children].map(row=>({label:row.children[0].value.trim(),price:Number(row.children[1].value)}));
+    if(!sizes.length||sizes.length>12||sizes.some(x=>!x.label||!Number.isFinite(x.price)||x.price<=0||x.price>500000)){sizeStatus.textContent='Enter a size name and valid price for every row.';return;}
+    if(new Set(sizes.map(x=>normalizeAddedItemName(x.label))).size!==sizes.length){sizeStatus.textContent='Size names must be unique.';return;}
+    saveSizes.disabled=true;sizeStatus.textContent='Saving…';
+    try{
+     const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({sizes,isAvailable:available.checked})});
+     if(!result.saved)throw new Error('The server did not confirm the size update.');
+     sizeStatus.textContent='Sizes and prices saved.';await loadAddedMenuItems();
+    }catch(error){sizeStatus.textContent=error.message;saveSizes.disabled=false;}
+   });
+   sizeEditorActions.append(saveSizes,cancelSizes,sizeStatus);sizeEditor.append(sizeRows,sizeEditorActions);
+   card.append(info,rename,availableLabel,save,del,editSizes,sizeEditor);root.append(card);
   }
   status.textContent='Loaded '+items.length+' added menu item'+(items.length===1?'':'s')+'.';
  }catch(e){status.textContent=e.message}
