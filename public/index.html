@@ -5535,8 +5535,9 @@ window.refreshLocalMenuImages=async function(){
    const rawKey=slug+'|'+normalize(original),key=rawKey==='pastries|tiramisu pastry'?'pastries|tiramisu':rawKey;
    const display=String(names[key]||original).trim();
    const possibleNames=[original,display];
-   const image=row.querySelector('img.item-thumb');
+   let image=row.querySelector('img.item-thumb');
    const explicitUrl=String(explicitMappings[row.dataset.menuItemKey]||explicitMappings[key]||'');
+   if(explicitUrl&&!image&&row.dataset.addedMenuId){image=document.createElement('img');image.className='item-thumb';image.alt=original;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
    if(explicitUrl&&image){const mappedFile=(Array.isArray(imageData.images)?imageData.images:[]).find(file=>{try{return decodeURIComponent(file.url)===decodeURIComponent(explicitUrl)}catch{return file.url===explicitUrl}});const version=mappedFile?.sha||Date.now();image.src=explicitUrl+(explicitUrl.includes('?')?'&':'?')+'v='+encodeURIComponent(version);image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
    const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
     let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
