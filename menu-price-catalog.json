@@ -7433,6 +7433,40 @@
           "default": 2074
         }
       ]
+    },
+    {
+      "id": "ice creams:0",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 0,
+      "name": "Sitaphal",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357
+        }
+      ]
+    },
+    {
+      "id": "ice creams:8",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 8,
+      "name": "Anjeer",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 90.5
+        },
+        {
+          "label": "500 ml",
+          "default": 357
+        }
+      ]
     }
   ]
 }
