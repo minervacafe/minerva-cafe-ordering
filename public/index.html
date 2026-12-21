@@ -5245,26 +5245,38 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
     const sizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'',price:item.price}];
     let row=menu.querySelector('[data-added-menu-id="'+CSS.escape(item.id)+'"]');
     if(!row){
-     row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;row.dataset.menuOriginalName=item.name;row.dataset.menuItemKey='new:'+item.id;
-     const label=document.createElement('span');label.className='added-menu-item-name';label.textContent=item.name;
-     const price=document.createElement('strong');price.className='added-menu-item-price';
-     row.title=item.name;row.append(label);
-     if(sizes.length>1){
-      const picker=document.createElement('select');picker.className='added-menu-size-picker';picker.setAttribute('aria-label','Choose size for '+item.name);
-      sizes.forEach((size,index)=>picker.add(new Option(size.label||('Size '+(index+1)),String(index))));
-      picker.addEventListener('change',()=>{const selected=sizes[Number(picker.value)]||sizes[0];price.textContent='₹'+Number(selected.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-'});
-      row.append(picker);
-     }
-     price.textContent='₹'+Number(sizes[0].price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';row.append(price);
-     const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.addedSizePicker=sizes.length>1?'true':'false';add.dataset.itemName=item.name;add.dataset.priceKey='new:'+item.id;add.dataset.itemPrice=String(Number(sizes[0].price));add.setAttribute('aria-label','Add '+item.name+' to cart');row.append(add);
+     row=document.createElement('div');row.className='item-price-row';row.dataset.addedMenuId=item.id;row.dataset.menuItemKey='new:'+item.id;
+     const label=document.createElement('span');label.className='added-menu-item-name';row.append(label);
+     const price=document.createElement('strong');price.className='added-menu-item-price';row.append(price);
+     const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add);
      menu.append(row);
     }
+    // Refresh the existing row in place: size changes and image assignments must
+    // update without creating a second row on the 15-second background refresh.
+    row.dataset.priceKey='new:'+item.id;row.dataset.menuOriginalName=item.name;row.title=item.name;
+    const label=row.querySelector('.added-menu-item-name');label.textContent=item.name;
+    let picker=row.querySelector('.added-menu-size-picker');
+    const previousIndex=picker?Math.min(Number(picker.value)||0,sizes.length-1):0;
+    if(sizes.length>1){
+     if(!picker){picker=document.createElement('select');picker.className='added-menu-size-picker';picker.setAttribute('aria-label','Choose size for '+item.name);label.insertAdjacentElement('afterend',picker);}
+     picker.replaceChildren(...sizes.map((size,index)=>new Option(size.label||('Size '+(index+1)),String(index))));
+     picker.value=String(previousIndex);
+    }else if(picker){picker.remove();picker=null;}
+    const selected=sizes[picker?Number(picker.value):0]||sizes[0];
+    const price=row.querySelector('.added-menu-item-price');
+    price.textContent='₹'+Number(selected.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';
+    const add=row.querySelector('.mc-add');add.dataset.addedSizePicker=sizes.length>1?'true':'false';add.dataset.itemName=item.name;add.dataset.priceKey='new:'+item.id;add.dataset.itemPrice=String(Number(selected.price));add.setAttribute('aria-label','Add '+item.name+(picker?' ('+selected.label+')':'')+' to cart');
+    if(picker)picker.onchange=()=>{const choice=sizes[Number(picker.value)]||sizes[0];price.textContent='₹'+Number(choice.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';add.dataset.itemPrice=String(Number(choice.price));add.setAttribute('aria-label','Add '+item.name+' ('+choice.label+') to cart')};
     const imageUrl=item.image_url&&/^(https?:\/\/|\/)/i.test(item.image_url)?item.image_url:'';
     let image=row.querySelector('img.item-thumb');
     if(imageUrl){
-     if(!image){image=document.createElement('img');image.className='item-thumb';image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
+     if(!image){image=document.createElement('img');image.className='item-thumb';image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.insertBefore(image,label);}
      if(image.getAttribute('src')!==imageUrl)image.src=imageUrl;
+     image.alt=item.name;
     }else if(image)image.remove();
+    // Collapse any accidental duplicate rows for this database item.
+    const duplicates=[...menu.querySelectorAll('[data-added-menu-id]')].filter(candidate=>candidate!==row&&candidate.dataset.addedMenuId===String(item.id));
+    duplicates.forEach(candidate=>candidate.remove());
    }
   }catch(error){console.warn('Added menu items could not be loaded:',error)}
  }
