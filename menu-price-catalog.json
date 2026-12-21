@@ -5248,23 +5248,6 @@
       ]
     },
     {
-      "id": "ice creams:4",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 4,
-      "name": "Anjeer",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 104.76
-        },
-        {
-          "label": "500 ml",
-          "default": 428.57
-        }
-      ]
-    },
-    {
       "id": "ice creams:5",
       "category": "ice creams",
       "categoryLabel": "Icecream",
@@ -5329,23 +5312,6 @@
         {
           "label": "500 ml",
           "default": 428.6
-        }
-      ]
-    },
-    {
-      "id": "ice creams:10",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 10,
-      "name": "Anjeer",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 90.5
-        },
-        {
-          "label": "500 ml",
-          "default": 381
         }
       ]
     },
@@ -7433,6 +7399,19 @@
           "default": 2074
         }
       ]
+    },
+    {
+      "id": "ice creams:10",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 10,
+      "name": "Anjeer",
+      "fields": [
+        {
+          "label": "500 ml",
+          "default": 357
+        }
+      ]
     }
   ],
   "historicalItems": [
@@ -7442,24 +7421,6 @@
       "categoryLabel": "Icecream",
       "index": 0,
       "name": "Sitaphal",
-      "fields": [
-        {
-          "label": "100 ml",
-          "default": 90.5
-        },
-        {
-          "label": "500 ml",
-          "default": 357
-        }
-      ],
-      "historyNote": "Preserved from the previous catalogue; not an active menu price record and never used for checkout."
-    },
-    {
-      "id": "ice creams:8",
-      "category": "ice creams",
-      "categoryLabel": "Icecream",
-      "index": 8,
-      "name": "Anjeer",
       "fields": [
         {
           "label": "100 ml",
