@@ -721,6 +721,8 @@ CSS
  #icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker { min-width:132px !important; max-width:150px !important; font-size:12px !important; padding:6px 4px !important; }
 }
 /* Tighten only the two Icecream subsection headings; leave other menu headings unchanged. */
+/* Keep both catalogue header rows in the DOM for price-key alignment, but show each size only in its item's dropdown. */
+#icecreamsMenu > .icecream-size-header{display:none!important;}
 #icecreamsMenu > #icecreamsRegularTitle { margin-top:8px !important; margin-bottom:4px !important; }
 #icecreamsMenu > #icecreamsNoSugarTitle { margin-top:8px !important; margin-bottom:4px !important; }
 </style>
