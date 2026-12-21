@@ -617,7 +617,7 @@ app.put('/api/admin/menu-prices/:id', async (req,res) => {
     const fields=labelsInput.map((field,index)=>{
       let label=String(field&&field.label||'').trim().slice(0,60);
       if(!label) throw new Error('Every size row needs a name.');
-      if(!multiAllowed) label='Price';
+      if(!multiAllowed) label=item.category==='ice creams'?String(item.fields[0]?.label||'Price'):'Price';
       return {label,default:null};
     });
     const normalized=fields.map(field=>normalizeMenuName(field.label));
