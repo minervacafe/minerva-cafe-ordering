@@ -5867,3 +5867,67 @@ html body #indian-main-courseMenu .item-price-row[hidden] {
 .item-price-row.static-size-picker-row>.mc-add{margin:0!important;justify-self:end;}
 @media(max-width:480px){.item-price-row.static-size-picker-row{grid-template-columns:minmax(0,1fr) minmax(112px,auto) auto!important;column-gap:5px!important;font-size:13px;}.item-price-row.static-size-picker-row>.static-menu-size-picker{font-size:12px;padding:6px 5px;}.item-price-row.static-size-picker-row>.mc-add{padding:4px 6px;font-size:11px;}}
 </style>
+
+<style id="icecream-size-dropdown-and-price-final-fix">
+/* TEST-only: compact inline selectors, visible chevrons, and no duplicate price beside a size selector. */
+#icecreamsMenu .item-price-row.static-size-picker-row,
+#icecreamsMenu .item-price-row[data-added-menu-id]:has(> .added-menu-size-picker) {
+  display:grid!important;
+  width:100%!important;
+  grid-template-columns:minmax(0,1fr) 108px max-content!important;
+  column-gap:6px!important;
+  align-items:center!important;
+  min-width:0!important;
+}
+#icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker,
+#icecreamsMenu .item-price-row[data-added-menu-id] > .added-menu-size-picker {
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  display:block!important;
+  width:108px!important;
+  min-width:0!important;
+  max-width:108px!important;
+  box-sizing:border-box!important;
+  padding:7px 27px 7px 8px!important;
+  border:1px solid #a97943!important;
+  border-radius:8px!important;
+  background-color:#fffaf3!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a2c18' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 8px center!important;
+  color:#21150f!important;
+  font:600 12px var(--sans)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+#icecreamsMenu .item-price-row[data-added-menu-id]:has(> .added-menu-size-picker) > .added-menu-item-price[hidden] {
+  display:none!important;
+}
+#icecreamsMenu .item-price-row[data-added-menu-id]:has(> .added-menu-size-picker) > .mc-add,
+#icecreamsMenu .item-price-row.static-size-picker-row > .mc-add {
+  justify-self:end!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  min-width:max-content!important;
+}
+@media(max-width:480px) {
+  #icecreamsMenu .item-price-row.static-size-picker-row,
+  #icecreamsMenu .item-price-row[data-added-menu-id]:has(> .added-menu-size-picker) {
+    grid-template-columns:minmax(0,1fr) 96px max-content!important;
+    column-gap:4px!important;
+  }
+  #icecreamsMenu .item-price-row.static-size-picker-row > .static-menu-size-picker,
+  #icecreamsMenu .item-price-row[data-added-menu-id] > .added-menu-size-picker {
+    width:96px!important;
+    max-width:96px!important;
+    padding:6px 24px 6px 6px!important;
+    font-size:11px!important;
+  }
+  #icecreamsMenu .item-price-row.static-size-picker-row > .mc-add,
+  #icecreamsMenu .item-price-row[data-added-menu-id]:has(> .added-menu-size-picker) > .mc-add {
+    padding:5px 7px!important;
+    font-size:11px!important;
+  }
+}
+</style>
