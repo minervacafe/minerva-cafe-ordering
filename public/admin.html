@@ -686,7 +686,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
 
 
 let menuPriceCatalog=[],menuPriceValues={};
-function menuPriceSupportsSizes(item){return item.category==='ice creams'||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name||'').trim().toLocaleLowerCase()))}
+function menuPriceSupportsSizes(item){return (item.category==='ice creams'&&Number(item.index)<=34)||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name||'').trim().toLocaleLowerCase()))}
 async function loadMenuPrices(){
  const root=$('#menuPriceList');root.replaceChildren();$('#menuPriceStatus').textContent='Loading menu prices…';
  try{
