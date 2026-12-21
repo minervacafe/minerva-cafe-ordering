@@ -5233,22 +5233,38 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  }
  assignMenuPriceKeys();
  function addToCart(name,price,priceKey){const found=cart.find(x=>x.name===name&&x.price===price&&x.priceKey===priceKey);if(found)found.qty++;else cart.push({name,price,priceKey,qty:1});render()}
+ const staticMenuPriceCatalog=new Map(),staticMenuPriceValues={};
  async function applySavedMenuPrices(){
   try{
    const response=await fetch('/api/menu-prices/public',{cache:'no-store'});if(!response.ok)return;
-   const data=await response.json(),prices=data.prices&&typeof data.prices==='object'?data.prices:{};
-   for(const [key,values] of Object.entries(prices)){
-    if(!Array.isArray(values))continue;
-    const row=[...document.querySelectorAll('.item-price-row[data-price-key]')].find(el=>el.dataset.priceKey===key);if(!row)continue;
+   const data=await response.json(),prices=data.prices&&typeof data.prices==='object'?data.prices:{},catalog=Array.isArray(data.catalog)?data.catalog:[];
+   staticMenuPriceCatalog.clear();
+   Object.keys(staticMenuPriceValues).forEach(key=>delete staticMenuPriceValues[key]);
+   Object.assign(staticMenuPriceValues,prices);
+   catalog.forEach(item=>staticMenuPriceCatalog.set(item.id,item));
+   for(const item of catalog){
+    const row=[...document.querySelectorAll('.item-price-row[data-price-key]')].find(el=>el.dataset.priceKey===item.id);if(!row)continue;
+    const values=Array.isArray(prices[item.id])?prices[item.id]:item.fields.map(field=>field.default);
     const cells=row.classList.contains('icecream-pack-row')?[row.querySelector('strong')]:row.classList.contains('cake-size-row')||row.closest('#icecreamsMenu')?[...row.querySelectorAll('span')].slice(1):[row.querySelector('strong')||row.querySelectorAll('span')[1]];
     values.forEach((value,index)=>{
      const cell=cells[index];if(!cell)return;
      const formatted=value===null||value===undefined?'--':(Number(value)%1===0?String(Number(value)):Number(value).toFixed(2));
      cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\.[0-9]+)?/,formatted);
     });
-    const add=row.querySelector('.mc-add');if(!add)continue;
-    if(add.dataset.staticSizePicker==='true')syncStaticSizePicker(row);
-    else add.dataset.itemPrice=values[0]==null?'':String(values[0]);
+    const nameEl=row.querySelector('span:first-child');let add=row.querySelector('.mc-add');
+    const multiAllowed=item.fields.length>1&&((item.category==='ice creams'&&Number(item.index)<=34&&!/\(\s*pack\s+of\s+2\s*\)/i.test(item.name))||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name||'').trim().toLocaleLowerCase())));
+    if(multiAllowed){
+     if(!nameEl)continue;
+     if(!add){add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add)}
+     add.dataset.itemName=nameEl.textContent.replace(/\s+/g,' ').trim();add.dataset.priceKey=item.id;add.dataset.staticSizePicker='true';
+     let picker=row.querySelector('.static-menu-size-picker');
+     if(!picker){picker=document.createElement('select');picker.className='static-menu-size-picker';picker.setAttribute('aria-label','Choose size and price for '+add.dataset.itemName);nameEl.insertAdjacentElement('afterend',picker);picker.addEventListener('change',()=>syncStaticSizePicker(row))}
+     row.classList.add('static-size-picker-row');syncStaticSizePicker(row);
+    }else if(add&&!add.dataset.addedSizePicker){
+     const picker=row.querySelector('.static-menu-size-picker');if(picker)picker.remove();
+     row.classList.remove('static-size-picker-row');delete add.dataset.staticSizePicker;delete add.dataset.selectedSizeLabel;
+     add.dataset.itemPrice=values[0]===null||values[0]===undefined?'':String(values[0]);
+    }
    }
   }catch(error){console.warn('Saved menu prices could not be loaded:',error)}
  }
@@ -5256,12 +5272,17 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  size100.addEventListener('click',()=>chooseIcecreamSize(100));size500.addEventListener('click',()=>chooseIcecreamSize(500));
  function syncStaticSizePicker(row){
   const picker=row&&row.querySelector('.static-menu-size-picker');if(!picker)return;
-  const labels=row.classList.contains('cake-size-row')?['Single slice','1 kg']:['100 ml','500 ml'];
+  const id=row.dataset.priceKey,record=staticMenuPriceCatalog.get(id),fields=record&&Array.isArray(record.fields)?record.fields:[];
+  const values=Array.isArray(staticMenuPriceValues[id])?staticMenuPriceValues[id]:fields.map(field=>field.default);
+  const fallbackLabels=row.classList.contains('cake-size-row')?['Single slice','1 kg']:['100 ml','500 ml'];
+  const choices=fields.length?fields:fallbackLabels.map(label=>({label}));
   const cells=[...row.querySelectorAll('span')].slice(1),previous=picker.value;
-  picker.replaceChildren(...labels.map((label,index)=>{
-   const raw=(cells[index]?.textContent||'').replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/),price=raw?Number(raw[0]):null;
-   const option=new Option(label+(price===null?' — Unavailable':' — ₹'+price.toLocaleString('en-IN',{maximumFractionDigits:2})),String(index));
-   option.disabled=price===null;option.dataset.label=label;option.dataset.price=price===null?'':String(price);return option;
+  picker.replaceChildren(...choices.map((field,index)=>{
+   let raw=values.length?values[index]:null;
+   if(raw===null||raw===undefined){const match=(cells[index]?.textContent||'').replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);raw=match?Number(match[0]):null}
+   const price=raw===null||raw===undefined||raw===''?null:Number(raw),label=String(field.label||fallbackLabels[index]||'').trim();
+   const option=new Option(label+(price===null||!Number.isFinite(price)?' — Unavailable':' — ₹'+price.toLocaleString('en-IN',{maximumFractionDigits:2})),String(index));
+   option.disabled=price===null||!Number.isFinite(price);option.dataset.label=label;option.dataset.price=option.disabled?'':String(price);return option;
   }));
   if([...picker.options].some(option=>option.value===previous&&!option.disabled))picker.value=previous;
   const selected=picker.selectedOptions[0],add=row.querySelector('.mc-add');
