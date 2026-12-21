@@ -5225,15 +5225,43 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
      cell.textContent=cell.textContent.replace(/--|[0-9][0-9,]*(?:\.[0-9]+)?/,formatted);
     });
     const add=row.querySelector('.mc-add');if(!add)continue;
-    if(row.classList.contains('cake-size-row')){add.dataset.priceSlice=values[0]==null?'':String(values[0]);add.dataset.priceKg=values[1]==null?'':String(values[1])}
-    else if(row.closest('#icecreamsMenu')&&!row.classList.contains('icecream-pack-row')){add.dataset.price100=values[0]==null?'':String(values[0]);add.dataset.price500=values[1]==null?'':String(values[1])}
+    if(add.dataset.staticSizePicker==='true')syncStaticSizePicker(row);
     else add.dataset.itemPrice=values[0]==null?'':String(values[0]);
    }
   }catch(error){console.warn('Saved menu prices could not be loaded:',error)}
  }
  function chooseIcecreamSize(size){if(pendingCake){const p=pendingCake;const isSlice=size===100;const price=Number(isSlice?p.priceSlice:p.priceKg);const name=p.name+' ('+(isSlice?'Single slice':'1 kg')+')';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey);return}if(!pendingIcecream)return;const p=pendingIcecream;const raw=size===100?p.price100:p.price500;if(raw===''||raw==null)return;const price=Number(raw);const name=p.name+' ('+size+' ml)';closeSizeModal();if(Number.isFinite(price))addToCart(name,price,p.priceKey)}
  size100.addEventListener('click',()=>chooseIcecreamSize(100));size500.addEventListener('click',()=>chooseIcecreamSize(500));
- function attachAddButtons(){document.querySelectorAll('.item-price-row').forEach(row=>{if(row.classList.contains('icecream-size-header')||row.classList.contains('cake-size-header')||row.querySelector('.mc-add'))return;const nameEl=row.querySelector('span:first-child');if(row.classList.contains('cake-size-row')){const vals=[...row.querySelectorAll('span')].slice(1).map(el=>el.textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/));if(vals.length<2||!vals[0]||!vals[1])return;const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.cake='true';add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemName=nameEl.textContent.replace(/\s+/g,' ').trim();add.dataset.priceSlice=String(Number(vals[0][0]));add.dataset.priceKg=String(Number(vals[1][0]));add.setAttribute('aria-label','Choose size and add '+add.dataset.itemName);row.append(add);return;}if(!nameEl)return;const name=nameEl.textContent.replace(/\s+/g,' ').trim();if(!name)return;const priceEl=row.querySelector('strong');if(priceEl){const match=priceEl.textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);if(!match)return;const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.itemName=name;add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemPrice=String(Number(match[0]));add.setAttribute('aria-label','Add '+name+' to cart');row.append(add);return}if(row.closest('#icecreamsMenu')){const spans=[...row.querySelectorAll('span')].slice(1);if(spans.length<2)return;const price100=spans[0].textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);const price500=spans[1].textContent.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);if(!price100&&!price500)return;const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.icecream='true';add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemName=name;add.dataset.price100=price100?String(Number(price100[0])):'';add.dataset.price500=price500?String(Number(price500[0])):'';add.setAttribute('aria-label','Choose size and add '+name);row.append(add)}})}
+ function syncStaticSizePicker(row){
+  const picker=row&&row.querySelector('.static-menu-size-picker');if(!picker)return;
+  const labels=row.classList.contains('cake-size-row')?['Single slice','1 kg']:['100 ml','500 ml'];
+  const cells=[...row.querySelectorAll('span')].slice(1),previous=picker.value;
+  picker.replaceChildren(...labels.map((label,index)=>{
+   const raw=(cells[index]?.textContent||'').replace(/,/g,'').match(/[0-9]+(?:\\.[0-9]+)?/),price=raw?Number(raw[0]):null;
+   const option=new Option(label+(price===null?' — Unavailable':' — ₹'+price.toLocaleString('en-IN',{maximumFractionDigits:2})),String(index));
+   option.disabled=price===null;option.dataset.label=label;option.dataset.price=price===null?'':String(price);return option;
+  }));
+  if([...picker.options].some(option=>option.value===previous&&!option.disabled))picker.value=previous;
+  const selected=picker.selectedOptions[0],add=row.querySelector('.mc-add');
+  if(add){add.dataset.itemPrice=selected?.dataset.price||'';add.dataset.selectedSizeLabel=selected?.dataset.label||'';}
+ }
+ function attachAddButtons(){document.querySelectorAll('.item-price-row').forEach(row=>{
+  if(row.classList.contains('icecream-size-header')||row.classList.contains('cake-size-header')||row.querySelector('.mc-add'))return;
+  const nameEl=row.querySelector('span:first-child');if(!nameEl)return;
+  const name=nameEl.textContent.replace(/\\s+/g,' ').trim();if(!name)return;
+  const multiCake=row.classList.contains('cake-size-row');
+  const multiIcecream=!!row.closest('#icecreamsMenu')&&!row.classList.contains('icecream-size-header')&&row.querySelectorAll('span').length>=3;
+  if(multiCake||multiIcecream){
+   const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';
+   add.dataset.staticSizePicker='true';add.dataset.itemName=name;add.dataset.priceKey=row.dataset.priceKey||'';
+   const picker=document.createElement('select');picker.className='static-menu-size-picker';picker.setAttribute('aria-label','Choose size and price for '+name);
+   nameEl.insertAdjacentElement('afterend',picker);row.append(add);row.classList.add('static-size-picker-row');
+   syncStaticSizePicker(row);picker.addEventListener('change',()=>syncStaticSizePicker(row));return;
+  }
+  const priceEl=row.querySelector('strong');if(!priceEl)return;
+  const match=priceEl.textContent.replace(/,/g,'').match(/[0-9]+(?:\\.[0-9]+)?/);if(!match)return;
+  const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.itemName=name;add.dataset.priceKey=row.dataset.priceKey||'';add.dataset.itemPrice=String(Number(match[0]));add.setAttribute('aria-label','Add '+name+' to cart');row.append(add);
+ })}
  attachAddButtons();
  async function loadAddedMenuItems(){
   try{
@@ -5289,7 +5317,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  markFriedRiceNoodlesRows();
  function markSouthIndianThaliRow(){document.querySelectorAll('#indian-main-courseMenu .item-price-row').forEach(row=>{const name=row.querySelector('span:first-child')?.textContent.replace(/\s+/g,' ').trim();if(name&&name.toLowerCase().startsWith('south indian thali'))row.classList.add('south-indian-thali-design')})}
  markSouthIndianThaliRow();
- document.addEventListener('click',e=>{const add=e.target.closest('.mc-add');if(!add)return;e.preventDefault();e.stopPropagation();if(add.dataset.cake==='true'){pendingCake={name:add.dataset.itemName,priceKey:add.dataset.priceKey,priceSlice:add.dataset.priceSlice,priceKg:add.dataset.priceKg};document.getElementById('ic-modal-title').textContent='Choose Cake Size';sizeName.textContent=pendingCake.name;size100.querySelector('span:first-child').textContent='Single slice';price100Label.textContent='₹'+Number(pendingCake.priceSlice).toLocaleString('en-IN')+'/-';size500.querySelector('span:first-child').textContent='1 kg';price500Label.textContent='₹'+Number(pendingCake.priceKg).toLocaleString('en-IN')+'/-';size100.disabled=false;size500.disabled=false;sizeModal.hidden=false;size100.focus();return}if(add.dataset.icecream==='true'){document.getElementById('ic-modal-title').textContent='Choose Icecream Size';size100.querySelector('span:first-child').textContent='100 ml';size500.querySelector('span:first-child').textContent='500 ml';pendingIcecream={name:add.dataset.itemName,priceKey:add.dataset.priceKey,price100:add.dataset.price100,price500:add.dataset.price500};sizeName.textContent=add.dataset.itemName;price100Label.textContent=pendingIcecream.price100!==''?'₹'+Number(pendingIcecream.price100).toFixed(2):'Unavailable';price500Label.textContent=pendingIcecream.price500!==''?'₹'+Number(pendingIcecream.price500).toFixed(2):'Unavailable';size100.disabled=pendingIcecream.price100==='';size500.disabled=pendingIcecream.price500==='';sizeModal.hidden=false;size100.focus();return}const name=add.dataset.itemName;if(add.dataset.addedSizePicker==='true'){const row=add.closest('[data-added-menu-id]'),picker=row&&row.querySelector('.added-menu-size-picker'),options=picker&&[...picker.options];const selected=options&&options[Number(picker.value)];const sizeLabel=selected?selected.textContent:'';const priceText=row?.querySelector('strong')?.textContent||'';const match=priceText.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);const price=match?Number(match[0]):NaN;if(!name||!Number.isFinite(price))return;addToCart(name+' ('+sizeLabel+')',price,add.dataset.priceKey)}else{const price=Number(add.dataset.itemPrice);if(!name||!Number.isFinite(price))return;addToCart(name,price,add.dataset.priceKey);}add.textContent='Added ✓';window.setTimeout(()=>{if(add.isConnected)add.textContent='+ Add'},900)});
+ document.addEventListener('click',e=>{const add=e.target.closest('.mc-add');if(!add)return;e.preventDefault();e.stopPropagation();if(add.dataset.staticSizePicker==='true'){const row=add.closest('.static-size-picker-row'),picker=row&&row.querySelector('.static-menu-size-picker'),option=picker&&picker.selectedOptions[0],price=Number(option?.dataset.price),label=option?.dataset.label;if(!name||!label||!Number.isFinite(price)||price<=0)return;addToCart(name+' ('+label+')',price,add.dataset.priceKey);add.textContent='Added ✓';window.setTimeout(()=>{if(add.isConnected)add.textContent='+ Add'},900);return}const name=add.dataset.itemName;if(add.dataset.addedSizePicker==='true'){const row=add.closest('[data-added-menu-id]'),picker=row&&row.querySelector('.added-menu-size-picker'),options=picker&&[...picker.options];const selected=options&&options[Number(picker.value)];const sizeLabel=selected?selected.textContent:'';const priceText=row?.querySelector('strong')?.textContent||'';const match=priceText.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);const price=match?Number(match[0]):NaN;if(!name||!Number.isFinite(price))return;addToCart(name+' ('+sizeLabel+')',price,add.dataset.priceKey)}else{const price=Number(add.dataset.itemPrice);if(!name||!Number.isFinite(price))return;addToCart(name,price,add.dataset.priceKey);}add.textContent='Added ✓';window.setTimeout(()=>{if(add.isConnected)add.textContent='+ Add'},900)});
  const observer=new MutationObserver(()=>{attachAddButtons();markBreakfastDosaRows();markFriedRiceNoodlesRows();markSouthIndianThaliRow()});observer.observe(document.body,{childList:true,subtree:true});
  render();
 })();
@@ -5774,4 +5802,11 @@ html body #indian-main-courseMenu .item-price-row[hidden] {
   left: -34px !important;
   text-align: right !important;
 }
+
+/* Built-in multi-size items use an inline size-and-price selector, never a modal. */
+.item-price-row.static-size-picker-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(125px,auto) auto!important;column-gap:8px!important;align-items:center!important;}
+.item-price-row.static-size-picker-row>span:not(:first-child){display:none!important;}
+.item-price-row.static-size-picker-row>.static-menu-size-picker{min-width:0;max-width:100%;padding:7px 8px;border:1px solid #d8c2a8;border-radius:7px;background:#fff;color:#49301f;font:inherit;font-size:13px;}
+.item-price-row.static-size-picker-row>.mc-add{margin:0!important;justify-self:end;}
+@media(max-width:480px){.item-price-row.static-size-picker-row{grid-template-columns:minmax(0,1fr) minmax(112px,auto) auto!important;column-gap:5px!important;font-size:13px;}.item-price-row.static-size-picker-row>.static-menu-size-picker{font-size:12px;padding:6px 5px;}.item-price-row.static-size-picker-row>.mc-add{padding:4px 6px;font-size:11px;}}
 </style>
