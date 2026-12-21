@@ -2229,7 +2229,7 @@
       "category": "desserts",
       "categoryLabel": "Desserts",
       "index": 3,
-      "name": "Kunafa cheese cake",
+      "name": "Kunafa cheese",
       "fields": [
         {
           "label": "Price",
@@ -2268,7 +2268,7 @@
       "category": "desserts",
       "categoryLabel": "Desserts",
       "index": 6,
-      "name": "Blueberry cold cheese cake",
+      "name": "Blueberry cold cheese",
       "fields": [
         {
           "label": "Price",
@@ -2320,7 +2320,7 @@
       "category": "desserts",
       "categoryLabel": "Desserts",
       "index": 10,
-      "name": "Dark chocolate cake",
+      "name": "Dark chocolate",
       "fields": [
         {
           "label": "Single slice",
