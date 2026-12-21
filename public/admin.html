@@ -692,8 +692,7 @@ async function loadMenuPrices(){
   const data=await api('/api/admin/menu-prices');
   menuPriceCatalog=Array.isArray(data.catalog)?data.catalog:[];
   menuPriceValues=data.prices&&typeof data.prices==='object'?data.prices:{};
-  const groups=new Map();
-  const duplicatePriceNames=new Map();
+  const groups=new Map(),duplicatePriceNames=new Map();
   for(const item of menuPriceCatalog){
    const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();
    duplicatePriceNames.set(duplicateKey,(duplicatePriceNames.get(duplicateKey)||0)+1);
@@ -701,51 +700,54 @@ async function loadMenuPrices(){
    groups.get(item.category).items.push(item);
   }
   for(const [category,group] of groups){
-   const details=document.createElement('details');
-   details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';
-   const summary=document.createElement('summary');summary.style.cssText='font-weight:700;cursor:pointer';
-   summary.textContent=group.label+' · '+group.items.length+' items';details.appendChild(summary);
+   const details=document.createElement('details');details.style.cssText='border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px';
+   const summary=document.createElement('summary');summary.style.cssText='font-weight:700;cursor:pointer';summary.textContent=group.label+' · '+group.items.length+' items';details.appendChild(summary);
    for(const item of group.items){
-    const card=document.createElement('div');card.dataset.priceSearch=(item.name+' '+group.label).toLowerCase();
-    card.style.cssText='border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px';
+    const card=document.createElement('div');card.dataset.priceSearch=(item.name+' '+group.label).toLowerCase();card.style.cssText='border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px';
     const heading=document.createElement('strong');heading.textContent=item.name;card.appendChild(heading);
     const duplicateKey=String(item.category)+'|'+String(item.name).trim().toLocaleLowerCase();
-    if((duplicatePriceNames.get(duplicateKey)||0)>1){
-     const record=document.createElement('span');
-     record.textContent='Separate menu entry #'+Number(item.index)+' · edit this price record only';
-     record.style.cssText='font-size:12px;color:var(--muted);margin-top:-5px';
-     card.appendChild(record);
+    if((duplicatePriceNames.get(duplicateKey)||0)>1){const record=document.createElement('span');record.textContent='Separate menu entry #'+Number(item.index)+' · edit this price record only';record.style.cssText='font-size:12px;color:var(--muted);margin-top:-5px';card.appendChild(record)}
+    const canResize=item.category==='ice creams'||(item.category==='desserts'&&['dark chocolate cake','twice baked chocolate cake'].includes(String(item.name).trim().toLowerCase()));
+    const fields=document.createElement('div');fields.style.cssText='display:grid;gap:8px';
+    const currentPrices=Array.isArray(menuPriceValues[item.id])?menuPriceValues[item.id]:item.fields.map(field=>field.default);
+    let fieldRows=(Array.isArray(item.fields)&&item.fields.length?item.fields:[{label:'Price'}]).map((field,index)=>({label:field.label||'Price',price:currentPrices[index]??''}));
+    function renderFieldRows(){
+     fields.replaceChildren();
+     fieldRows.forEach((field,index)=>{
+      const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,1fr) auto;gap:8px;align-items:center';
+      const labelInput=document.createElement('input');labelInput.type='text';labelInput.maxLength=60;labelInput.value=canResize?field.label:'Price';labelInput.placeholder='Size name';labelInput.disabled=!canResize;labelInput.setAttribute('aria-label','Size name '+(index+1));labelInput.style.cssText='min-width:0;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit';
+      const priceInput=document.createElement('input');priceInput.type='number';priceInput.min='0.01';priceInput.max='500000';priceInput.step='0.01';priceInput.inputMode='decimal';priceInput.value=field.price===null||field.price===undefined?'':String(field.price);priceInput.placeholder='Price ₹';priceInput.setAttribute('aria-label','Price for '+field.label);priceInput.style.cssText='min-width:0;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit';
+      labelInput.addEventListener('input',()=>{fieldRows[index].label=labelInput.value});
+      priceInput.addEventListener('input',()=>{fieldRows[index].price=priceInput.value});
+      row.append(labelInput,priceInput);
+      if(canResize){
+       const remove=document.createElement('button');remove.type='button';remove.textContent='−';remove.title='Remove this size';remove.setAttribute('aria-label','Remove size '+(index+1));remove.disabled=fieldRows.length<=1;remove.addEventListener('click',()=>{fieldRows.splice(index,1);renderFieldRows()});row.append(remove);
+      }
+      fields.append(row);
+     });
     }
-    const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px';
-    const current=Array.isArray(menuPriceValues[item.id])?menuPriceValues[item.id]:item.fields.map(field=>field.default);
-    item.fields.forEach((field,index)=>{
-     const label=document.createElement('label');label.style.cssText='font-size:12px;margin:0';
-     label.textContent=field.label;
-     const input=document.createElement('input');input.type='number';input.min='0.01';input.max='500000';input.step='0.01';input.inputMode='decimal';
-     input.value=current[index]===null||current[index]===undefined?'':String(current[index]);input.dataset.priceField=String(index);
-     input.style.cssText='display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;margin-top:4px';
-     label.appendChild(input);fields.appendChild(label);
-    });
-    card.appendChild(fields);
+    renderFieldRows();card.appendChild(fields);
     const actions=document.createElement('div');actions.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    if(canResize){const add=document.createElement('button');add.type='button';add.textContent='+ Add size';add.className='secondary';add.addEventListener('click',()=>{if(fieldRows.length>=12){status.textContent='A menu item can have at most 12 sizes.';return}fieldRows.push({label:'',price:''});renderFieldRows()});actions.append(add)}
     const save=document.createElement('button');save.type='button';save.textContent='Save Prices';
     const status=document.createElement('span');status.setAttribute('role','status');status.style.cssText='font-size:12px;color:var(--muted)';
     save.addEventListener('click',async()=>{
-     const inputs=[...fields.querySelectorAll('input[data-price-field]')];
-     const values=inputs.map(input=>input.value.trim()===''?null:Number(input.value));
-     if(values.some(value=>value!==null&&(!Number.isFinite(value)||value<=0||value>500000))||values.every(value=>value===null)){status.textContent='Enter valid prices; at least one size is required.';return}
+     const fieldsToSave=fieldRows.map(field=>({label:canResize?String(field.label||'').trim():'Price'}));
+     const values=fieldRows.map(field=>String(field.price??'').trim()===''?null:Number(field.price));
+     if(fieldsToSave.some(field=>!field.label)||new Set(fieldsToSave.map(field=>field.label.toLocaleLowerCase())).size!==fieldsToSave.length){status.textContent='Enter a unique name for every size.';return}
+     if(values.some(value=>value!==null&&(!Number.isFinite(value)||value<=0||value>500000))||values.every(value=>value===null)){status.textContent='Enter valid prices; at least one price is required.';return}
      save.disabled=true;status.textContent='Saving…';
      try{
-      const result=await api('/api/admin/menu-prices/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({prices:values})});
+      const result=await api('/api/admin/menu-prices/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({fields:fieldsToSave,prices:values})});
       if(!result.saved)throw new Error('The server did not confirm this price update.');
-      menuPriceValues[item.id]=result.prices;status.textContent='Saved and verified.';
+      menuPriceValues[item.id]=result.prices;item.fields=result.fields;fieldRows=fieldsToSave.map((field,index)=>({label:field.label,price:values[index]}));renderFieldRows();status.textContent='Saved and verified.';
      }catch(error){status.textContent=error.message}finally{save.disabled=false}
     });
     actions.append(save,status);card.appendChild(actions);details.appendChild(card);
    }
    root.appendChild(details);
   }
-  $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Each Save Prices button updates only its own item.';
+  $('#menuPriceStatus').textContent='Loaded '+menuPriceCatalog.length+' menu items. Size labels and prices are editable for Ice Cream and the two multi-size Cake entries.';
  }catch(error){$('#menuPriceStatus').textContent=error.message}
 }
 function categorySupportsMultipleSizes(slug){return slug==='ice creams'||slug==='cakes'}
