@@ -5241,18 +5241,31 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    const data=await response.json(),buttons=[...document.querySelectorAll('.category-item[data-category][aria-controls]')];
    for(const item of (Array.isArray(data.items)?data.items:[])){
     const button=buttons.find(x=>x.dataset.category===item.category_slug);if(!button)continue;
-    const menu=document.getElementById(button.getAttribute('aria-controls'));if(!menu||menu.querySelector('[data-added-menu-id="'+CSS.escape(item.id)+'"]'))continue;
+    const menu=document.getElementById(button.getAttribute('aria-controls'));if(!menu)continue;
     const sizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'',price:item.price}];
-    for(const size of sizes){
-     const row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;row.dataset.menuOriginalName=item.name;row.dataset.menuItemKey='new:'+item.id;
-     const label=document.createElement('span');label.textContent=item.name+(sizes.length>1&&size.label?' ('+size.label+')':'');
-     const price=document.createElement('strong');price.textContent='₹'+Number(size.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';
-     row.title=item.name;row.append(label,price);
-     if(item.image_url&&(/^(https?:\/\/|\/)/i.test(item.image_url))){const image=document.createElement('img');image.className='item-thumb';image.src=item.image_url;image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
+    let row=menu.querySelector('[data-added-menu-id="'+CSS.escape(item.id)+'"]');
+    if(!row){
+     row=document.createElement('div');row.className='item-price-row';row.dataset.priceKey='new:'+item.id;row.dataset.addedMenuId=item.id;row.dataset.menuOriginalName=item.name;row.dataset.menuItemKey='new:'+item.id;
+     const label=document.createElement('span');label.className='added-menu-item-name';label.textContent=item.name;
+     const price=document.createElement('strong');price.className='added-menu-item-price';
+     row.title=item.name;row.append(label);
+     if(sizes.length>1){
+      const picker=document.createElement('select');picker.className='added-menu-size-picker';picker.setAttribute('aria-label','Choose size for '+item.name);
+      sizes.forEach((size,index)=>picker.add(new Option(size.label||('Size '+(index+1)),String(index))));
+      picker.addEventListener('change',()=>{const selected=sizes[Number(picker.value)]||sizes[0];price.textContent='₹'+Number(selected.price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-'});
+      row.append(picker);
+     }
+     price.textContent='₹'+Number(sizes[0].price).toLocaleString('en-IN',{maximumFractionDigits:2})+'/-';row.append(price);
+     const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';add.dataset.addedSizePicker=sizes.length>1?'true':'false';add.dataset.itemName=item.name;add.dataset.priceKey='new:'+item.id;add.dataset.itemPrice=String(Number(sizes[0].price));add.setAttribute('aria-label','Add '+item.name+' to cart');row.append(add);
      menu.append(row);
     }
+    const imageUrl=item.image_url&&/^(https?:\/\/|\/)/i.test(item.image_url)?item.image_url:'';
+    let image=row.querySelector('img.item-thumb');
+    if(imageUrl){
+     if(!image){image=document.createElement('img');image.className='item-thumb';image.alt=item.name;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
+     if(image.getAttribute('src')!==imageUrl)image.src=imageUrl;
+    }else if(image)image.remove();
    }
-   attachAddButtons();
   }catch(error){console.warn('Added menu items could not be loaded:',error)}
  }
  loadAddedMenuItems();
@@ -5264,7 +5277,7 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
  markFriedRiceNoodlesRows();
  function markSouthIndianThaliRow(){document.querySelectorAll('#indian-main-courseMenu .item-price-row').forEach(row=>{const name=row.querySelector('span:first-child')?.textContent.replace(/\s+/g,' ').trim();if(name&&name.toLowerCase().startsWith('south indian thali'))row.classList.add('south-indian-thali-design')})}
  markSouthIndianThaliRow();
- document.addEventListener('click',e=>{const add=e.target.closest('.mc-add');if(!add)return;e.preventDefault();e.stopPropagation();if(add.dataset.cake==='true'){pendingCake={name:add.dataset.itemName,priceKey:add.dataset.priceKey,priceSlice:add.dataset.priceSlice,priceKg:add.dataset.priceKg};document.getElementById('ic-modal-title').textContent='Choose Cake Size';sizeName.textContent=pendingCake.name;size100.querySelector('span:first-child').textContent='Single slice';price100Label.textContent='₹'+Number(pendingCake.priceSlice).toLocaleString('en-IN')+'/-';size500.querySelector('span:first-child').textContent='1 kg';price500Label.textContent='₹'+Number(pendingCake.priceKg).toLocaleString('en-IN')+'/-';size100.disabled=false;size500.disabled=false;sizeModal.hidden=false;size100.focus();return}if(add.dataset.icecream==='true'){document.getElementById('ic-modal-title').textContent='Choose Icecream Size';size100.querySelector('span:first-child').textContent='100 ml';size500.querySelector('span:first-child').textContent='500 ml';pendingIcecream={name:add.dataset.itemName,priceKey:add.dataset.priceKey,price100:add.dataset.price100,price500:add.dataset.price500};sizeName.textContent=add.dataset.itemName;price100Label.textContent=pendingIcecream.price100!==''?'₹'+Number(pendingIcecream.price100).toFixed(2):'Unavailable';price500Label.textContent=pendingIcecream.price500!==''?'₹'+Number(pendingIcecream.price500).toFixed(2):'Unavailable';size100.disabled=pendingIcecream.price100==='';size500.disabled=pendingIcecream.price500==='';sizeModal.hidden=false;size100.focus();return}const name=add.dataset.itemName,price=Number(add.dataset.itemPrice);if(!name||!Number.isFinite(price))return;addToCart(name,price,add.dataset.priceKey);add.textContent='Added ✓';window.setTimeout(()=>{if(add.isConnected)add.textContent='+ Add'},900)});
+ document.addEventListener('click',e=>{const add=e.target.closest('.mc-add');if(!add)return;e.preventDefault();e.stopPropagation();if(add.dataset.cake==='true'){pendingCake={name:add.dataset.itemName,priceKey:add.dataset.priceKey,priceSlice:add.dataset.priceSlice,priceKg:add.dataset.priceKg};document.getElementById('ic-modal-title').textContent='Choose Cake Size';sizeName.textContent=pendingCake.name;size100.querySelector('span:first-child').textContent='Single slice';price100Label.textContent='₹'+Number(pendingCake.priceSlice).toLocaleString('en-IN')+'/-';size500.querySelector('span:first-child').textContent='1 kg';price500Label.textContent='₹'+Number(pendingCake.priceKg).toLocaleString('en-IN')+'/-';size100.disabled=false;size500.disabled=false;sizeModal.hidden=false;size100.focus();return}if(add.dataset.icecream==='true'){document.getElementById('ic-modal-title').textContent='Choose Icecream Size';size100.querySelector('span:first-child').textContent='100 ml';size500.querySelector('span:first-child').textContent='500 ml';pendingIcecream={name:add.dataset.itemName,priceKey:add.dataset.priceKey,price100:add.dataset.price100,price500:add.dataset.price500};sizeName.textContent=add.dataset.itemName;price100Label.textContent=pendingIcecream.price100!==''?'₹'+Number(pendingIcecream.price100).toFixed(2):'Unavailable';price500Label.textContent=pendingIcecream.price500!==''?'₹'+Number(pendingIcecream.price500).toFixed(2):'Unavailable';size100.disabled=pendingIcecream.price100==='';size500.disabled=pendingIcecream.price500==='';sizeModal.hidden=false;size100.focus();return}const name=add.dataset.itemName;if(add.dataset.addedSizePicker==='true'){const row=add.closest('[data-added-menu-id]'),picker=row&&row.querySelector('.added-menu-size-picker'),options=picker&&[...picker.options];const selected=options&&options[Number(picker.value)];const sizeLabel=selected?selected.textContent:'';const priceText=row?.querySelector('strong')?.textContent||'';const match=priceText.replace(/,/g,'').match(/[0-9]+(?:\.[0-9]+)?/);const price=match?Number(match[0]):NaN;if(!name||!Number.isFinite(price))return;addToCart(name+' ('+sizeLabel+')',price,add.dataset.priceKey)}else{const price=Number(add.dataset.itemPrice);if(!name||!Number.isFinite(price))return;addToCart(name,price,add.dataset.priceKey);}add.textContent='Added ✓';window.setTimeout(()=>{if(add.isConnected)add.textContent='+ Add'},900)});
  const observer=new MutationObserver(()=>{attachAddButtons();markBreakfastDosaRows();markFriedRiceNoodlesRows();markSouthIndianThaliRow()});observer.observe(document.body,{childList:true,subtree:true});
  render();
 })();
