@@ -327,6 +327,8 @@ async function run() {
     method: 'PUT', body: JSON.stringify({ fields: [{ label: 'Price' }], prices: [100] })
   }, ownerCookie);
   assert.equal(response.status, 400, 'unknown menu price records must be rejected');
+  response = await request('/api/admin/menu-prices', {}, ownerCookie);
+  body = await json(response);
   const fixedPriceItem = body.catalog.find(item => item.category !== 'ice creams' && item.category !== 'desserts');
   assert.ok(fixedPriceItem, 'catalog should include fixed-price entries outside Ice Cream and the configured Cake entries');
   response = await request('/api/admin/menu-prices/' + encodeURIComponent(fixedPriceItem.id), {
@@ -408,13 +410,13 @@ async function run() {
     body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 201, 'owner should create a menu item');
+  body = await json(response);
+  const addedMenuItem = body.item;
   response = await request('/api/admin/menu-items', {
     method: 'POST',
     body: JSON.stringify({ categorySlug: firstMenuCategory.slug, name: 'Non Ice Cream Multi Size ' + Date.now(), sizes: [{ label: 'Regular', price: 100 }, { label: 'Large', price: 150 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 400, 'new menu items outside Ice Cream must not accept multiple sizes');
-  body = await json(response);
-  const addedMenuItem = body.item;
   assert.ok(addedMenuItem.id);
   assert.equal(addedMenuItem.name, addedMenuItemName);
   assert.equal(addedMenuItem.price, 123.45);
