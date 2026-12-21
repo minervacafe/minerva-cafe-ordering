@@ -134,7 +134,7 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}, s
       const visibilityItem=category&&category.items[record.index];
       if(!visibilityItem) throw new Error('A menu item could not be matched to its menu section.');
       const fields=Array.isArray(savedFields[priceKey])&&savedFields[priceKey].length?savedFields[priceKey]:record.fields;
-      const suffixMatch=name.match(/^(.*?)\\s+\\((.+)\\)$/);
+      const suffixMatch=name.match(/^(.*?)\s+\((.+)\)$/);
       const baseName=suffixMatch?suffixMatch[1]:name;
       const selectedLabel=suffixMatch?suffixMatch[2]:'';
       const expectedName=names[visibilityItem.key]||visibilityItem.name;
