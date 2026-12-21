@@ -643,7 +643,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
  const itemKey=$('#imageMapItem').value;
  // Let the server resolve a missing folder from the selected menu item's category.
  // This covers stale category metadata on mobile browsers without weakening item/category validation.
- if(!itemKey){$('#imageStatus').textContent='Select the existing menu item this photo belongs to. Uploading a photo cannot create a menu item.';$('#imageMapItem').focus();return}
+ if(!itemKey||itemKey!==selectedImageItemKey){$('#imageStatus').textContent='Select the menu item card below first. This prevents a photo from being assigned to a different item by mistake.';$('#imageMapItem').focus();return}
  if(!file){$('#imageStatus').textContent='Choose a photo first.';return}
  if(file.size>7.5*1024*1024){$('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return}
  const fileMime=imageFileMime(file);
