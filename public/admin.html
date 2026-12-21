@@ -213,7 +213,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <label>Selected menu item<select id="imageMapItem" style="display:block;width:100%;padding:12px;border:1px solid #cdbba8;border-radius:9px;font:inherit;margin-top:7px"><option value="">Load menu items first</option></select></label>
 
 <p class="privacy">Select a menu item card first. The card controls whether this upload replaces its existing photo or adds a first photo.</p>
-<label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
+<label>Replacement photo (its filename will not change the menu item)<input id="imageFile" type="file" accept="image/*"><input id="imageFileFromDevice" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" hidden><button id="browseDeviceImageButton" type="button" class="secondary" style="margin-top:8px">Browse device files (Downloads / folders)</button><button id="clearImageFileButton" type="button" class="secondary" style="margin-top:8px">Clear chosen file</button></label>
 <p class="privacy">Maximum file size: 7.5 MB. Replacements keep the existing GitHub filename. A new filename is required only for an item that does not yet have a photo.</p>
 <img id="replacementImagePreview" alt="Selected replacement image preview" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:10px;margin:10px 0">
 <button id="uploadImageButton" type="button">Replace selected photo</button>
@@ -417,7 +417,7 @@ $('#timeInButton').addEventListener('click',()=>attendanceAction('time-in'));
 $('#timeOutButton').addEventListener('click',()=>attendanceAction('time-out'));
 $('#leaveButton').addEventListener('click',()=>{if(confirm('Record leave for today? You cannot mark attendance on the same day afterwards.'))attendanceAction('leave')});
 $('#refreshButton').addEventListener('click',loadOrders);
-let selectedImageName='',selectedImageCategory='',imageUploadMode='replace';
+let selectedImageName='',selectedImageCategory='',imageUploadMode='replace',selectedImageFile=null;
 let latestAddedMenuItems=[];
 function populateImageMapItems(){const select=$('#imageMapItem');if(!select||!menuVisibilityCatalog)return;const previous=select.value,slug=$('#imageCategory')?.value||'';select.replaceChildren(new Option(slug?'Choose a menu item in this category':'Choose a category first',''));const category=menuVisibilityCatalog.categories.find(entry=>entry.slug===slug);if(category){const group=document.createElement('optgroup');group.label=category.label||category.slug;for(const item of category.items){const option=new Option((menuVisibilityDraft?.names?.[item.key]||item.name),item.key);group.appendChild(option)}select.appendChild(group)}const added=latestAddedMenuItems.filter(item=>item.category_slug===slug);if(added.length){const group=document.createElement('optgroup');group.label='Items added in dashboard';for(const item of added){group.appendChild(new Option(item.name,'new:'+item.id))}select.appendChild(group)}if([...select.options].some(option=>option.value===previous))select.value=previous;}
 function resetImageManager(){
@@ -427,7 +427,7 @@ function resetImageManager(){
  $('#newImageNameLabel').hidden=true;
  $('#imageCategory').replaceChildren(new Option('Choose a menu category',''));
  $('#imageMapItem').replaceChildren(new Option('Load menu items first',''));
- $('#imageFile').value='';
+ $('#imageFile').value='';$('#imageFileFromDevice').value='';selectedImageFile=null;
  clearReplacementPreview();
  $('#uploadImageButton').disabled=false;
  $('#uploadImageButton').textContent='Replace selected photo';
@@ -616,21 +616,26 @@ function imageFileMime(file){
  return ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'})[extension]||'';
 }
 function clearReplacementPreview(){const preview=$('#replacementImagePreview');preview.removeAttribute('src');preview.hidden=true;preview.style.display='none';}
-$('#imageFile').addEventListener('change',()=>{
- const file=$('#imageFile').files[0],preview=$('#replacementImagePreview');
- clearReplacementPreview();
- if(!file)return;
- if(!imageFileMime(file)){ $('#imageStatus').textContent='Choose a JPG, PNG, WEBP or GIF image. If selecting from Photos, choose the original image file.';return; }
+function handleImageFileSelection(file,source){
+ selectedImageFile=file||null;
+ if(source==='photos')$('#imageFileFromDevice').value='';
+ if(source==='device')$('#imageFile').value='';
+ const preview=$('#replacementImagePreview');clearReplacementPreview();
+ if(!file){$('#imageStatus').textContent='No image selected.';return;}
+ if(!imageFileMime(file)){ $('#imageStatus').textContent='This image format is not supported. Choose a JPG, PNG, WEBP or GIF image.';return; }
  if(file.size>7.5*1024*1024){ $('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return; }
  const reader=new FileReader();
  reader.onload=()=>{preview.src=String(reader.result);preview.hidden=false;preview.style.display='block';$('#imageStatus').textContent='Preview the selected photo below before uploading.';};
  reader.onerror=()=>{$('#imageStatus').textContent='Could not preview the selected image.';};
  reader.readAsDataURL(file);
-});
-$('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
+}
+$('#imageFile').addEventListener('change',()=>handleImageFileSelection($('#imageFile').files[0],'photos'));
+$('#imageFileFromDevice').addEventListener('change',()=>handleImageFileSelection($('#imageFileFromDevice').files[0],'device'));
+$('#browseDeviceImageButton').addEventListener('click',()=>$('#imageFileFromDevice').click());
+$('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';$('#imageFileFromDevice').value='';selectedImageFile=null;clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName)$('#imageStatus').textContent='Gallery display name: '+typedName+'. The actual photo filename is handled separately.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
- const file=$('#imageFile').files[0],category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||'',button=$('#uploadImageButton');
+ const file=selectedImageFile,category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
  // Let the server resolve a missing folder from the selected menu item's category.
  // This covers stale category metadata on mobile browsers without weakening item/category validation.
@@ -676,7 +681,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   const result=await api('/api/admin/images/upload',{method:'POST',body:JSON.stringify({category,name:targetName,mime:targetMime,contentBase64,itemKey})});
   if(result.success!==true||result.verified!==true||result.itemKey!==itemKey||!result.imageUrl||!result.fileSha)throw new Error('GitHub did not verify both the replacement image and its assignment to the selected menu item. Refresh the gallery before retrying.');
   $('#imageStatus').textContent=(result.replaced?'Photo replaced':'Photo uploaded')+' and verified on the TEST GitHub branch for: '+$('#imageMapItem').selectedOptions[0].text+'. The menu item name was not changed. Updating the gallery…';
-  $('#imageFile').value='';$('#newImageName').value='';$('#newImageNameLabel').hidden=true;imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
+  $('#imageFile').value='';$('#imageFileFromDevice').value='';selectedImageFile=null;clearReplacementPreview();$('#newImageName').value='';$('#newImageNameLabel').hidden=true;imageUploadMode='replace';$('#uploadImageButton').textContent='Replace selected photo';
   const [freshManifest,freshMap]=await Promise.all([api('/api/menu-images?refresh='+Date.now()),api('/api/menu-image-map')]);
   if(!Array.isArray(freshManifest.images))throw new Error('Photo was saved and verified, but the latest gallery image list could not be refreshed. Use Refresh Images.');
   latestGalleryManifest=freshManifest.images;latestGalleryMap=freshMap.mappings&&typeof freshMap.mappings==='object'?freshMap.mappings:{};
