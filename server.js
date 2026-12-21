@@ -35,7 +35,6 @@ const PORT = Number(process.env.PORT || 10000);
 const KEY_ID = process.env.RAZORPAY_KEY_ID || '';
 const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
 const DATABASE_URL = process.env.DATABASE_URL || '';
-const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'menu-catalog.json'), 'utf8'));
 const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL, ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined }) : null;
 let razorpay = null;
 function testModeConfigured() { return KEY_ID.startsWith('rzp_test_') && KEY_SECRET.length >= 8; }
@@ -157,13 +156,7 @@ async function buildItems(input, names={}, savedPrices={}, savedVisibility={}, s
       const price=Number(allowedPrice);
       return {name,price,quantity:qty,priceKey,priceField:fields[fieldIndex].label,lineTotal:Math.round(price*100)*qty};
     }
-    const canonicalName=resolveMenuName(name,names);
-    const allowedPrices = catalog[canonicalName] || catalog[name];
-    if (!Array.isArray(allowedPrices) || !allowedPrices.some(p => Math.round(Number(p)*100) === Math.round(clientPrice*100))) {
-      throw new Error('The price for “'+name+'” could not be validated against the cafe menu. Refresh the menu and try again.');
-    }
-    const price = Number(allowedPrices.find(p => Math.round(Number(p)*100) === Math.round(clientPrice*100)));
-    return { name, price, quantity: qty, priceKey:null, lineTotal: Math.round(price * 100) * qty };
+    throw new Error('This menu item is missing its current price reference. Refresh the menu and try again.');
   }));
   const amountPaise = items.reduce((sum, item) => sum + item.lineTotal, 0);
   if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 50000000) throw new Error('Order total is outside the permitted range.');
