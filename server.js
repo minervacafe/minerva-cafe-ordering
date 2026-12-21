@@ -464,7 +464,10 @@ app.put('/api/admin/menu-items/:id', async (req,res) => {
     const id=cleanText(req.params.id,80),body=req.body||{};
     if(typeof body.isAvailable!=='boolean') return res.status(400).json({error:'Choose whether this item is available.'});
     let result;
-    if(body.name!==undefined){
+    if(body.description!==undefined){
+      const description=cleanText(body.description,500);
+      result=await pool.query("UPDATE admin_menu_items SET description=$2,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,name,category_slug,description,price::float AS price,size_options,is_available",[id,description,body.isAvailable]);
+    }else if(body.name!==undefined){
       const name=cleanText(body.name,180);
       if(name.length<2) return res.status(400).json({error:'Enter a valid menu item name.'});
       const current=await pool.query("SELECT category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[id]);
