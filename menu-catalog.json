@@ -482,17 +482,11 @@
   "Gulab jamun fusion": [
     230
   ],
-  "Kunafa cheese": [
-    230
-  ],
   "Belgian chocolate brownie": [
     120
   ],
   "Chocolate donut": [
     120
-  ],
-  "Blueberry cold cheese": [
-    170
   ],
   "Biscoff baked cheesecake": [
     190
@@ -1683,5 +1677,11 @@
   ],
   "Twice baked chocolate (1 kg)": [
     2000
+  ],
+  "Kunafa cheese cake": [
+    230
+  ],
+  "Blueberry cold cheese cake": [
+    170
   ]
 }
