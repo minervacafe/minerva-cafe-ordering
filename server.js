@@ -206,7 +206,10 @@ app.post('/api/checkout', async (req, res) => {
       if(item.priceKey) {
         const record=menuPriceCatalog.items.find(entry=>entry.id===item.priceKey);
         const category=record&&menuVisibilityStructure.categories.find(entry=>entry.slug===record.category);
-        const entry=category&&category.items[record.index];
+        // Use the category's ordered item list, not the visual row index (which
+        // includes Ice Cream section headings).
+        const itemOrdinal=record?menuPriceCatalog.items.filter(entry=>entry.category===record.category).findIndex(entry=>entry.id===record.id):-1;
+        const entry=category&&itemOrdinal>=0?category.items[itemOrdinal]:null;
         if(entry&&(visibility.categories[record.category]===false||visibility.items[entry.key]===false)) {
           throw new Error('“'+item.name+'” is currently unavailable. Please refresh the menu and choose another item.');
         }
