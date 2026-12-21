@@ -5340,6 +5340,12 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
     // update without creating a second row on the 15-second background refresh.
     row.dataset.priceKey='new:'+item.id;row.dataset.menuOriginalName=item.name;row.title=item.name;
     const label=row.querySelector('.added-menu-item-name');label.textContent=item.name;
+    const descriptionText=String(item.description||'').trim();
+    let description=row.querySelector('.added-menu-item-description');
+    if(descriptionText){
+     if(!description){description=document.createElement('p');description.className='item-description added-menu-item-description';description.style.cssText='grid-column:1/-1;width:100%;box-sizing:border-box;margin:3px 0 5px;color:#796b60;font-size:12px;line-height:1.4;font-weight:400';row.append(description);}
+     description.textContent=descriptionText;
+    }else if(description)description.remove();
     let picker=row.querySelector('.added-menu-size-picker');
     const previousIndex=picker?Math.min(Number(picker.value)||0,sizes.length-1):0;
     if(sizes.length>1){
