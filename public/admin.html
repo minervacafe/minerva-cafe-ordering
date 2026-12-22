@@ -572,6 +572,16 @@ async function loadImageFiles(keepSelectedName=''){
    const descriptionText=String(item.description??menuVisibilityDraft.descriptions?.[item.key]??'').trim();
    const description=addText(card,'p',descriptionText||'No description added');description.style.cssText='margin:5px 0 2px;font-size:12px;line-height:1.45;color:'+(descriptionText?'var(--muted)':'#9a8d82')+';white-space:pre-wrap;overflow-wrap:anywhere';
    description.setAttribute('aria-label','Menu item description');
+   if(descriptionText){
+    description.style.display='-webkit-box';description.style.webkitBoxOrient='vertical';description.style.webkitLineClamp='1';description.style.overflow='hidden';
+    const more=document.createElement('button');more.type='button';more.className='secondary';more.textContent='more..';more.setAttribute('aria-expanded','false');more.style.cssText='display:inline-block;margin:2px 0 0;padding:2px 7px;font-size:11px;line-height:1.3;min-height:0';
+    more.addEventListener('click',()=>{
+     const expanded=more.getAttribute('aria-expanded')==='true';
+     if(expanded){description.style.display='-webkit-box';description.style.webkitLineClamp='1';description.style.overflow='hidden';more.textContent='more..';more.setAttribute('aria-expanded','false');}
+     else{description.style.display='block';description.style.webkitLineClamp='unset';description.style.overflow='visible';more.textContent='less';more.setAttribute('aria-expanded','true');}
+    });
+    card.appendChild(more);
+   }
    const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px';
    const rename=document.createElement('button');rename.type='button';rename.className='secondary';rename.textContent='Edit name';rename.style.cssText='padding:9px 6px;font-size:13px';
    if(item.key.startsWith('new:'))rename.hidden=true;else rename.addEventListener('click',()=>editMenuItemName(item.key,itemName));
