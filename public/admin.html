@@ -474,13 +474,24 @@ async function editMenuItemName(itemKey,currentName){
  const nextName=entered.trim();
  if(!nextName){$('#imageStatus').textContent='Menu item name cannot be blank.';return}
  if(nextName.length>180){$('#imageStatus').textContent='Menu item name must be 180 characters or fewer.';return}
+ const addedItem=itemKey.startsWith('new:')?latestAddedMenuItems.find(item=>'new:'+item.id===itemKey):null;
  const catalogItem=menuVisibilityCatalog.categories.flatMap(category=>category.items).find(item=>item.key===itemKey);
- if(!catalogItem){$('#imageStatus').textContent='Menu item was not found. Refresh the dashboard.';return}
- const nextDraft=normalizeMenuVisibilityDraft(menuVisibilityDraft);
- if(nextName===catalogItem.name)delete nextDraft.names[itemKey];else nextDraft.names[itemKey]=nextName;
+ if(!catalogItem&&!addedItem){$('#imageStatus').textContent='Menu item was not found. Refresh the dashboard.';return}
  try{
   $('#imageStatus').textContent='Saving menu item name…';
-  const saved=await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(nextDraft)});
+  if(addedItem){
+   const id=itemKey.slice(4);
+   await api('/api/admin/menu-items/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({name:nextName,isAvailable:addedItem.is_available!==false})});
+   const refreshed=await api('/api/menu-items/public');
+   latestAddedMenuItems=Array.isArray(refreshed.items)?refreshed.items:[];
+   populateImageMapItems();
+   await loadImageFiles(selectedImageName);
+   $('#imageStatus').textContent='Added menu item name updated and verified. Its existing photo was left unchanged.';
+   return;
+  }
+  const nextDraft=normalizeMenuVisibilityDraft(menuVisibilityDraft);
+  if(nextName===catalogItem.name)delete nextDraft.names[itemKey];else nextDraft.names[itemKey]=nextName;
+  await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(nextDraft)});
   const verified=await api('/api/admin/menu-visibility');
   const persisted=normalizeMenuVisibilityDraft(verified.visibility);
   if((persisted.names[itemKey]||catalogItem.name)!==nextName)throw new Error('The new item name could not be verified as saved.');
@@ -585,7 +596,7 @@ async function loadImageFiles(keepSelectedName=''){
    }
    const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px';
    const rename=document.createElement('button');rename.type='button';rename.className='secondary';rename.textContent='Edit name';rename.style.cssText='padding:9px 6px;font-size:13px';
-   if(item.key.startsWith('new:'))rename.hidden=true;else rename.addEventListener('click',()=>editMenuItemName(item.key,itemName));
+   rename.addEventListener('click',()=>editMenuItemName(item.key,itemName));
    const action=document.createElement('button');action.type='button';action.style.cssText='padding:9px 6px;font-size:13px';
    action.textContent=file?'Replace photo':'Add photo';
    action.addEventListener('click',()=>{
