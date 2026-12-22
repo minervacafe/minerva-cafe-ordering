@@ -5322,19 +5322,22 @@ setCheckoutBackdropSuppressed(true);try{rzp.open();checkoutMessage.textContent='
    for(const item of (Array.isArray(data.items)?data.items:[])){
     const button=buttons.find(x=>x.dataset.category===item.category_slug);if(!button)continue;
     const menu=document.getElementById(button.getAttribute('aria-controls'));if(!menu)continue;
-    const sizes=Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'',price:item.price}];
+    const sizes=(Array.isArray(item.size_options)&&item.size_options.length?item.size_options:[{label:'',price:item.price}]).slice().sort((a,b)=>{const ma=String(a.label||'').match(/^\s*(\d+(?:\.\d+)?)\s*(ml|l|g|kg)\b/i),mb=String(b.label||'').match(/^\s*(\d+(?:\.\d+)?)\s*(ml|l|g|kg)\b/i);return ma&&mb&&ma[2].toLowerCase()===mb[2].toLowerCase()?Number(ma[1])-Number(mb[1]):0});
     let row=menu.querySelector('[data-added-menu-id="'+CSS.escape(item.id)+'"]');
     if(!row){
      row=document.createElement('div');row.className='item-price-row';row.dataset.addedMenuId=item.id;row.dataset.menuItemKey='new:'+item.id;
      const label=document.createElement('span');label.className='added-menu-item-name';row.append(label);
      const price=document.createElement('strong');price.className='added-menu-item-price';row.append(price);
      const add=document.createElement('button');add.type='button';add.className='mc-add';add.textContent='+ Add';row.append(add);
-     // Keep dashboard-added Pistachio Icecream in the regular Icecream subsection,
-     // before the pack-size sections and Kulfi, rather than appending after Kulfi.
-     const regularIcecreamHeading=menu.id==='icecreamsMenu'&&item.name.trim().toLowerCase()==='pistachio icecream'
-      ? [...menu.querySelectorAll(':scope > h4')].find(heading=>heading.textContent.trim().toLowerCase()==='300 ml packs')
-      : null;
-     if(regularIcecreamHeading)menu.insertBefore(row,regularIcecreamHeading);else menu.append(row);
+     menu.append(row);
+    }
+    // Place added items under the saved subsection heading when the category has sections.
+    // Keep the former Pistachio placement only as a fallback for old records without a saved subsection.
+    const legacySubcategory=!item.subcategory&&menu.id==='icecreamsMenu'&&item.name.trim().toLowerCase()==='pistachio icecream'?'Icecream':'';
+    const targetSubcategory=String(item.subcategory||legacySubcategory).trim();
+    if(targetSubcategory){
+     const heading=[...menu.querySelectorAll(':scope > h4')].find(node=>node.textContent.replace(/\s+/g,' ').trim().toLowerCase()===targetSubcategory.replace(/\s+/g,' ').trim().toLowerCase());
+     if(heading){let nextHeading=heading.nextElementSibling;while(nextHeading&&nextHeading.tagName!=='H4')nextHeading=nextHeading.nextElementSibling;if(nextHeading)menu.insertBefore(row,nextHeading);else menu.append(row);}
     }
     // Refresh the existing row in place: size changes and image assignments must
     // update without creating a second row on the 15-second background refresh.
