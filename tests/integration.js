@@ -482,7 +482,7 @@ async function run() {
 
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName.toUpperCase(), sizes: [{ label: 'Regular', price: 99 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName.toUpperCase(), subcategory: 'Icecream no sugar added', sizes: [{ label: 'Regular', price: 99 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 409, 'normalized duplicate menu item names must be rejected');
   response = await request('/api/admin/menu-items', {
