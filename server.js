@@ -76,6 +76,7 @@ async function initDb() {
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await pool.query("ALTER TABLE admin_menu_items ADD COLUMN IF NOT EXISTS size_options JSONB NOT NULL DEFAULT '[]'::jsonb");
+  await pool.query("ALTER TABLE admin_menu_items ADD COLUMN IF NOT EXISTS subcategory TEXT NOT NULL DEFAULT ''");
   await pool.query("CREATE INDEX IF NOT EXISTS admin_menu_items_active_idx ON admin_menu_items(category_slug) WHERE deleted_at IS NULL");
 }
 let dbInitError = null;
@@ -89,6 +90,21 @@ function cleanText(v, max=500) { return typeof v === 'string' ? v.trim().slice(0
 function normalizeMenuName(value) { return String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' '); }
 const menuVisibilityStructure = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-visibility-catalog.json'),'utf8'));
 const menuPriceCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'menu-price-catalog.json'),'utf8'));
+const menuSubcategories = {
+  'chinese':['Starters','Chinese main course (lunch and dinner)'],
+  'indian-main-course':['Specialities','Jain specialities (lunch and dinner)','Rotis (lunch and dinner)','Biryani','Salad/Raitha','Papad','Desserts'],
+  'cakes':['Cool cakes (all cakes are also available in eggless version)','Specialities'],
+  'pizzas':['Speciality Pizzas','Flavor Fun Pizzas','Melts','Fun Fiesta'],
+  'ice creams':['Icecream','300 ml packs','750 ml packs','Kulfi'],
+  'biscuits':['Sugar Free Biscuits and Cookies','2 in 1 Biscuits','3 in 1 Assorted Collection','Hallmark Cookies','Rusks']
+};
+function validateMenuSubcategory(categorySlug,value) {
+  const options=menuSubcategories[categorySlug]||[];
+  const subcategory=cleanText(value,120);
+  if(options.length&&!options.includes(subcategory))throw new Error('Choose a valid subcategory for this menu category.');
+  if(!options.length&&subcategory)throw new Error('This menu category does not use subcategories.');
+  return subcategory;
+}
 function resolveMenuName(name, names={}) {
   const sizeMatch=name.match(/^(.*?)(\s+\((?:single slice|1 kg|\d+\s*ml)\))$/i);
   const base=sizeMatch?sizeMatch[1]:name, suffix=sizeMatch?sizeMatch[2]:'';
@@ -418,7 +434,7 @@ const menuVisibilityCatalog = JSON.parse(fs.readFileSync(path.join(__dirname,'me
 app.get('/api/admin/menu-items', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,size_options,image_url,is_available,created_at FROM admin_menu_items WHERE deleted_at IS NULL ORDER BY category_slug,name");
+    const result=await pool.query("SELECT id,category_slug,subcategory,name,description,price::float AS price,size_options,image_url,is_available,created_at FROM admin_menu_items WHERE deleted_at IS NULL ORDER BY category_slug,name");
     res.set('Cache-Control','no-store'); res.json({items:result.rows});
   } catch(e) { console.error('admin menu items:',e.message); res.status(500).json({error:'Could not load added menu items.'}); }
 });
@@ -428,6 +444,7 @@ app.post('/api/admin/menu-items', async (req,res) => {
   try {
     const body=req.body||{}, category=menuVisibilityCatalog.categories.find(x=>x.slug===String(body.categorySlug||''));
     const name=cleanText(body.name,180), description=cleanText(body.description,500);
+    const subcategory=validateMenuSubcategory(category?.slug||'',body.subcategory);
     const sizes=Array.isArray(body.sizes)?body.sizes:[];
     if(!category) return res.status(400).json({error:'Choose an existing menu category.'});
     const supportsMultipleSizes=category.slug==='ice creams'||category.slug==='cakes';
@@ -449,7 +466,7 @@ app.post('/api/admin/menu-items', async (req,res) => {
       await client.query('ROLLBACK');
       return res.status(409).json({error:'An item with this name already exists in the selected category.'});
     }
-    const inserted=await client.query("INSERT INTO admin_menu_items(category_slug,name,description,price,size_options,image_url,is_available) VALUES($1,$2,$3,$4,$5::jsonb,NULL,$6) RETURNING id,category_slug,name,description,price::float AS price,size_options,image_url,is_available",[category.slug,name,description,cleanSizes[0].price,JSON.stringify(cleanSizes),body.isAvailable!==false]);
+    const inserted=await client.query("INSERT INTO admin_menu_items(category_slug,subcategory,name,description,price,size_options,image_url,is_available) VALUES($1,$2,$3,$4,$5,$6::jsonb,NULL,$7) RETURNING id,category_slug,subcategory,name,description,price::float AS price,size_options,image_url,is_available",[category.slug,subcategory,name,description,cleanSizes[0].price,JSON.stringify(cleanSizes),body.isAvailable!==false]);
     await client.query('COMMIT');
     res.status(201).json({saved:true,item:inserted.rows[0]});
   } catch(e) {
@@ -464,7 +481,12 @@ app.put('/api/admin/menu-items/:id', async (req,res) => {
     const id=cleanText(req.params.id,80),body=req.body||{};
     if(typeof body.isAvailable!=='boolean') return res.status(400).json({error:'Choose whether this item is available.'});
     let result;
-    if(body.description!==undefined){
+    if(body.subcategory!==undefined){
+      const current=await pool.query("SELECT category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[id]);
+      if(!current.rowCount) return res.status(404).json({error:'Menu item was not found or is deleted.'});
+      const subcategory=validateMenuSubcategory(current.rows[0].category_slug,body.subcategory);
+      result=await pool.query("UPDATE admin_menu_items SET subcategory=$2,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,name,category_slug,subcategory,description,price::float AS price,size_options,image_url,is_available",[id,subcategory,body.isAvailable]);
+    }else if(body.description!==undefined){
       const description=cleanText(body.description,500);
       result=await pool.query("UPDATE admin_menu_items SET description=$2,is_available=$3,updated_at=NOW() WHERE id=$1 AND deleted_at IS NULL RETURNING id,name,category_slug,description,price::float AS price,size_options,is_available",[id,description,body.isAvailable]);
     }else if(body.name!==undefined){
@@ -510,7 +532,7 @@ app.delete('/api/admin/menu-items/:id', async (req,res) => {
 });
 app.get('/api/menu-items/public', async (_req,res) => {
   try {
-    const result=await pool.query("SELECT id,category_slug,name,description,price::float AS price,size_options,image_url FROM admin_menu_items WHERE deleted_at IS NULL AND is_available=TRUE ORDER BY created_at,id");
+    const result=await pool.query("SELECT id,category_slug,subcategory,name,description,price::float AS price,size_options,image_url FROM admin_menu_items WHERE deleted_at IS NULL AND is_available=TRUE ORDER BY created_at,id");
     const visibilityRow=await pool.query("SELECT setting_value FROM admin_settings WHERE setting_key='menu_visibility'");
     let visibility={}; if(visibilityRow.rowCount){try{visibility=JSON.parse(visibilityRow.rows[0].setting_value)||{}}catch{}}
     const categories=visibility.categories&&typeof visibility.categories==='object'?visibility.categories:{};
