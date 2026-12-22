@@ -624,7 +624,13 @@ $('#imageCategory').addEventListener('change',()=>{selectedImageCategory=$('#ima
 $('#refreshImagesButton').addEventListener('click',async()=>{const button=$('#refreshImagesButton');button.disabled=true;$('#imageStatus').textContent='Refreshing latest image versions…';try{const [manifest,mapResponse]=await Promise.all([api('/api/menu-images?refresh='+Date.now()),api('/api/menu-image-map')]);if(!Array.isArray(manifest.images))throw new Error('The latest image list could not be verified.');latestGalleryManifest=manifest.images;latestGalleryMap=mapResponse.mappings&&typeof mapResponse.mappings==='object'?mapResponse.mappings:{};if($('#imageCategory').value)await loadImageFiles(selectedImageName);$('#imageStatus').textContent='Images refreshed from the TEST GitHub branch. '+manifest.images.length+' image files checked.';}catch(error){$('#imageStatus').textContent='Image refresh failed: '+error.message;}finally{button.disabled=false;}});
 $('#imageMapItem').addEventListener('change',()=>{
  const next=$('#imageMapItem').value;
- if(next!==selectedImageItemKey){selectedImageItemKey='';selectedImageName='';imageUploadMode='add';$('#selectedImageItem').textContent='Menu item changed. Choose its card below to add or replace the correct photo.';$('#uploadImageButton').textContent='Add photo and assign to selected item';}
+ if(!next){selectedImageItemKey='';selectedImageName='';imageUploadMode='add';$('#selectedImageItem').textContent='Choose a menu item to add or replace its photo.';return;}
+ const card=[...$('#imageGallery').querySelectorAll('[data-menu-item-key]')].find(entry=>entry.dataset.menuItemKey===next);
+ const action=card?.querySelector('button:not(.secondary)');
+ if(action){action.click();return;}
+ selectedImageItemKey='';selectedImageName='';imageUploadMode='add';
+ $('#selectedImageItem').textContent='The selected item is not in the loaded gallery. Refresh images and choose it again.';
+ $('#uploadImageButton').textContent='Add photo and assign to selected item';
 });
 function imageFileMime(file){
  const allowed={'image/jpeg':'image/jpeg','image/jpg':'image/jpeg','image/png':'image/png','image/webp':'image/webp','image/gif':'image/gif'};
