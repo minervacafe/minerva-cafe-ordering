@@ -5695,9 +5695,9 @@ window.refreshLocalMenuImages=async function(){
 window.refreshLocalMenuImages();
 // Keep already-open customer menu tabs in sync with GitHub image replacements.
 window.setInterval(()=>window.refreshLocalMenuImages(),15000);
-(async function applyMenuSettings(){
+async function refreshCustomerMenuSettings(){
  try{
-  const response=await fetch('/api/menu-visibility/public',{cache:'no-store'});if(!response.ok)return;
+  const response=await fetch('/api/menu-visibility/public',{cache:'no-store'});if(!response.ok)throw new Error('Menu settings request failed ('+response.status+').');
   const settings=await response.json(),categories=settings.categories||{},items=settings.items||{},names=settings.names||{},descriptions=settings.descriptions||{};
   const normalize=value=>String(value||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
   document.querySelectorAll('.category-item[data-category]').forEach(button=>{
@@ -5705,18 +5705,30 @@ window.setInterval(()=>window.refreshLocalMenuImages(),15000);
    menu.querySelectorAll('.item-price-row:not(.icecream-size-header):not(.cake-size-header)').forEach(row=>{
     const label=row.querySelector('span:first-child');if(!label)return;
     if(!row.dataset.menuOriginalName)row.dataset.menuOriginalName=label.textContent.replace(/\s+/g,' ').trim();
-    if(row.dataset.addedMenuId)return;const original=row.dataset.menuOriginalName,rawKey=slug+'|'+normalize(original),key=rawKey==='pastries|tiramisu pastry'?'pastries|tiramisu':rawKey;row.dataset.menuItemKey=key;
+    if(row.dataset.addedMenuId)return;
+    const original=row.dataset.menuOriginalName,rawKey=slug+'|'+normalize(original),key=rawKey==='pastries|tiramisu pastry'?'pastries|tiramisu':rawKey;row.dataset.menuItemKey=key;
     const display=String(names[key]||original).trim();
     const textNodes=[...label.childNodes].filter(node=>node.nodeType===3);if(textNodes.length)textNodes[textNodes.length-1].nodeValue=' '+display;else label.appendChild(document.createTextNode(' '+display));
     const add=row.querySelector('.mc-add');if(add){add.dataset.itemName=display;add.setAttribute('aria-label','Add '+display+' to cart')}
-    row.hidden=items[key]===false;row.querySelectorAll('.item-description').forEach(p=>p.remove());
-    const description=String(descriptions[key]||'').trim();if(description){const p=document.createElement('p');p.className='item-description';p.textContent=description;p.style.cssText='grid-column:1/-1;margin:3px 0 0;color:#796b60;font-size:12px;line-height:1.4;font-weight:400;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden';row.appendChild(p);const toggle=document.createElement('button');toggle.type='button';toggle.className='menu-description-toggle';toggle.textContent='more..';toggle.setAttribute('aria-expanded','false');toggle.style.cssText='flex:0 0 100%;width:max-content;margin:0 0 5px;padding:1px 6px;border:0;background:transparent;color:#8a572d;font-size:11px;line-height:1.4;text-align:left;cursor:pointer';toggle.addEventListener('click',()=>{const expanded=toggle.getAttribute('aria-expanded')==='true';p.style.display=expanded?'-webkit-box':'block';p.style.webkitLineClamp=expanded?'1':'unset';p.style.overflow=expanded?'hidden':'visible';toggle.textContent=expanded?'more..':'less';toggle.setAttribute('aria-expanded',String(!expanded));});row.appendChild(toggle)}
+    row.hidden=items[key]===false;
+    let p=row.querySelector('.menu-admin-description'),toggle=row.querySelector('.menu-description-toggle');
+    const description=String(descriptions[key]||'').trim();
+    if(description){
+     if(!p){p=document.createElement('p');p.className='item-description menu-admin-description';p.style.cssText='grid-column:1/-1;margin:3px 0 0;color:#796b60;font-size:12px;line-height:1.4;font-weight:400;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden';row.appendChild(p);}
+     p.textContent=description;
+     if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='menu-description-toggle';toggle.textContent='more..';toggle.setAttribute('aria-expanded','false');toggle.style.cssText='flex:0 0 100%;width:max-content;margin:0 0 5px;padding:1px 6px;border:0;background:transparent;color:#8a572d;font-size:11px;line-height:1.4;text-align:left;cursor:pointer';toggle.addEventListener('click',()=>{const expanded=toggle.getAttribute('aria-expanded')==='true';const text=row.querySelector('.menu-admin-description');if(!text)return;text.style.display=expanded?'-webkit-box':'block';text.style.webkitLineClamp=expanded?'1':'unset';text.style.overflow=expanded?'hidden':'visible';toggle.textContent=expanded?'more..':'less';toggle.setAttribute('aria-expanded',String(!expanded));});row.appendChild(toggle);}
+    }else{if(p)p.remove();if(toggle)toggle.remove();}
    });
    if(button.hidden){menu.hidden=true;menu.classList.remove('is-open');}else{menu.hidden=false;}
   });
   if(typeof searchMenuByItemOrCategory==='function')searchMenuByItemOrCategory();
- }catch(error){console.warn('Menu settings could not be refreshed.',error)}
-})();</script>
+ }catch(error){console.warn('Customer menu settings could not be refreshed.',error)}
+}
+window.refreshCustomerMenuSettings=refreshCustomerMenuSettings;
+refreshCustomerMenuSettings();
+// Keep descriptions, renamed items and availability synchronized in already-open customer tabs.
+window.setInterval(refreshCustomerMenuSettings,15000);
+</script>
 
 
 <script id="homepage-image-carousel-controls">
