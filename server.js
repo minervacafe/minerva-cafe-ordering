@@ -743,18 +743,32 @@ app.get('/api/admin/images/files', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
     const requested=String(req.query.category||'').trim();
-    let category=await resolveImageCategory(requested);
-    // The admin UI may send the menu category slug (for example, "dark-passion-coffee")
-    // when a mobile browser drops the selected option's data-folder metadata.
-    // Resolve that slug through the server catalogue before rejecting the request.
+    const itemKey=String(req.query.itemKey||'').trim();
+    // Resolve the folder from the selected menu item first. This makes the
+    // filename pre-check use the same authoritative category as the upload route,
+    // even when Android/mobile form state sends an empty folder or a menu slug.
+    let menuCategory=itemKey
+      ? menuVisibilityCatalog.categories.find(entry=>entry.items.some(item=>item.key===itemKey))
+      : null;
+    if(itemKey.startsWith('new:')) {
+      const found=await pool.query("SELECT category_slug FROM admin_menu_items WHERE id=$1 AND deleted_at IS NULL",[itemKey.slice(4)]);
+      if(found.rows[0]) menuCategory=menuVisibilityCatalog.categories.find(entry=>entry.slug===found.rows[0].category_slug)||null;
+    }
+    let category=menuCategory
+      ? await resolveImageCategory(menuCategory.label)||await resolveImageCategory(menuCategory.slug)
+      : null;
+    // Backward-compatible fallback for gallery refreshes that do not include an item key.
+    if(!category) category=await resolveImageCategory(requested);
     if(!category && requested && menuVisibilityCatalog && Array.isArray(menuVisibilityCatalog.categories)) {
-      const menuCategory=menuVisibilityCatalog.categories.find(entry =>
+      const requestedMenuCategory=menuVisibilityCatalog.categories.find(entry =>
         String(entry.slug||'').toLowerCase()===requested.toLowerCase() ||
         normalizeImageCategoryName(entry.label)===normalizeImageCategoryName(requested)
       );
-      if(menuCategory) category=await resolveImageCategory(menuCategory.label)||await resolveImageCategory(menuCategory.slug);
+      if(requestedMenuCategory) category=await resolveImageCategory(requestedMenuCategory.label)||await resolveImageCategory(requestedMenuCategory.slug);
     }
-    if(!category) return res.status(400).json({error:'Choose a valid menu image category. Select the menu category again and refresh the image list.'});
+    if(!category) return res.status(400).json({error:'Could not resolve the image folder for the selected menu item. Re-select the category and refresh the gallery.'});
+    const requestedFolder=requested?await resolveImageCategory(requested):null;
+    if(menuCategory&&requestedFolder&&requestedFolder!==category) return res.status(400).json({error:'The selected item belongs to a different image category. Re-select the menu item and try again.'});
     const entries=await githubDirectory('public/images/All pictures/'+category);
     const files=entries.filter(entry=>entry.type==='file'&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>({
       name:entry.name,
