@@ -742,8 +742,19 @@ app.get('/api/admin/images/categories', async (req,res) => {
 app.get('/api/admin/images/files', async (req,res) => {
   if(!requireOwner(req,res)) return;
   try {
-    const category=await resolveImageCategory(req.query.category);
-    if(!category) return res.status(400).json({error:'Choose a valid menu image category.'});
+    const requested=String(req.query.category||'').trim();
+    let category=await resolveImageCategory(requested);
+    // The admin UI may send the menu category slug (for example, "dark-passion-coffee")
+    // when a mobile browser drops the selected option's data-folder metadata.
+    // Resolve that slug through the server catalogue before rejecting the request.
+    if(!category && requested && menuVisibilityCatalog && Array.isArray(menuVisibilityCatalog.categories)) {
+      const menuCategory=menuVisibilityCatalog.categories.find(entry =>
+        String(entry.slug||'').toLowerCase()===requested.toLowerCase() ||
+        normalizeImageCategoryName(entry.label)===normalizeImageCategoryName(requested)
+      );
+      if(menuCategory) category=await resolveImageCategory(menuCategory.label)||await resolveImageCategory(menuCategory.slug);
+    }
+    if(!category) return res.status(400).json({error:'Choose a valid menu image category. Select the menu category again and refresh the image list.'});
     const entries=await githubDirectory('public/images/All pictures/'+category);
     const files=entries.filter(entry=>entry.type==='file'&&/\.(jpe?g|png|webp|gif)$/i.test(entry.name)).map(entry=>({
       name:entry.name,
