@@ -190,6 +190,7 @@ button.secondary{background:#eee4d9;color:var(--ink)}button:disabled{opacity:.6}
 <p>Only existing categories can be selected. Deleted items are removed from the customer menu; historical orders are retained.</p>
 <form id="addMenuItemForm" style="display:grid;gap:10px">
 <label>Category<select id="addMenuCategory" required style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
+<label id="addMenuSubcategoryLabel" hidden>Subcategory<select id="addMenuSubcategory" style="display:block;width:100%;padding:10px;margin-top:5px"></select></label>
 <label>Item name<input id="addMenuName" type="text" maxlength="180" required></label>
 <label class="add-menu-description-field" for="addMenuDescription">Description<textarea id="addMenuDescription" maxlength="500" rows="3" placeholder="Optional — leave blank if not needed"></textarea></label>
 <div><strong>Sizes and prices</strong><div id="addMenuSizes" style="display:grid;gap:8px;margin-top:8px"></div><small>Enter a price for every size. If you add more than one size, give each size a name (for example, 100 ml and 500 ml).</small></div>
@@ -749,11 +750,32 @@ function addMenuSizeRow(label='',price='',targetRoot=$('#addMenuSizes')){
  if(root.id==='addMenuSizes')syncAddMenuSizeControls();
  else if(root.dataset.categorySlug&&!categorySupportsMultipleSizes(root.dataset.categorySlug))add.hidden=true;
 }
+const MENU_SUBCATEGORIES={
+ 'chinese':['Starters','Chinese main course (lunch and dinner)'],
+ 'indian-main-course':['Specialities','Jain specialities (lunch and dinner)','Rotis (lunch and dinner)','Biryani','Salad/Raitha','Papad','Desserts'],
+ 'cakes':['Cool cakes (all cakes are also available in eggless version)','Specialities'],
+ 'pizzas':['Speciality Pizzas','Flavor Fun Pizzas','Melts','Fun Fiesta'],
+ 'ice creams':['Icecream','300 ml packs','750 ml packs','Kulfi'],
+ 'biscuits':['Sugar Free Biscuits and Cookies','2 in 1 Biscuits','3 in 1 Assorted Collection','Hallmark Cookies','Rusks']
+};
+function getMenuSubcategories(categorySlug){return MENU_SUBCATEGORIES[categorySlug]||[]}
+function syncAddMenuSubcategory(selectId,categorySlug,currentValue=''){
+ const label=$(selectId==='addMenuSubcategory'?'#addMenuSubcategoryLabel':'#'+selectId+'Label');
+ const select=$('#'+selectId),options=getMenuSubcategories(categorySlug);
+ if(!label||!select)return;
+ select.replaceChildren();
+ if(!options.length){label.hidden=true;select.required=false;return;}
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a subcategory';select.append(placeholder);
+ for(const value of options){const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option)}
+ select.value=options.includes(currentValue)?currentValue:'';
+ select.required=true;label.hidden=false;
+}
 function syncAddMenuSizeControls(){
  const root=$('#addMenuSizes'),multi=categorySupportsMultipleSizes($('#addMenuCategory').value);
  root.querySelectorAll('.size-add').forEach(button=>button.hidden=!multi);
  if(!multi&&root.children.length>1){while(root.children.length>1)root.lastElementChild.remove();root.firstElementChild.querySelector('input[type="text"]').value='';}
  const help=root.parentElement.querySelector('small');if(help)help.textContent=multi?'Add one or more sizes with a separate name and price for each.':'This category uses one price per item. Multiple sizes are available only for Ice Cream and Cakes.';
+ syncAddMenuSubcategory('addMenuSubcategory',$('#addMenuCategory').value);
 }
 $('#addMenuCategory').addEventListener('change',syncAddMenuSizeControls);
 addMenuSizeRow('','');
@@ -769,6 +791,9 @@ async function loadAddedMenuItems(){
   for(const item of items){
    const card=document.createElement('article');card.style.cssText='border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
    const info=document.createElement('div');info.style.cssText='flex:1;min-width:190px';const title=document.createElement('strong');title.textContent=item.name;const sizeLabels=Array.isArray(item.size_options)?item.size_options.map(x=>String(x.label||'').trim()).filter(Boolean):[];if(sizeLabels.length){const size=document.createElement('span');size.style.cssText='font-size:12px;color:var(--muted);margin-left:6px';size.textContent='('+sizeLabels.join(', ')+')';info.append(title,size)}else info.append(title);const meta=document.createElement('p');meta.style.cssText='margin:4px 0;font-size:12px;color:var(--muted)';meta.textContent=(catalogData.catalog.categories.find(x=>x.slug===item.category_slug)?.label||item.category_slug)+' · '+(Array.isArray(item.size_options)&&item.size_options.length?item.size_options.map(x=>x.label+': ₹'+Number(x.price).toFixed(2)).join(' / '):'₹'+Number(item.price).toFixed(2));info.append(meta);
+   const subcategories=getMenuSubcategories(item.category_slug);
+   if(subcategories.length){const placement=document.createElement('label');placement.style.cssText='display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;margin-top:7px';placement.append(document.createTextNode('Subcategory'));const subcategorySelect=document.createElement('select');subcategorySelect.style.cssText='max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px';const empty=document.createElement('option');empty.value='';empty.textContent='Choose a subcategory';subcategorySelect.append(empty);for(const value of subcategories){const option=document.createElement('option');option.value=value;option.textContent=value;subcategorySelect.append(option)}subcategorySelect.value=subcategories.includes(item.subcategory)?item.subcategory:'';const saveSubcategory=document.createElement('button');saveSubcategory.type='button';saveSubcategory.className='secondary';saveSubcategory.textContent='Save subcategory';saveSubcategory.addEventListener('click',async()=>{if(!subcategorySelect.value){status.textContent='Choose a subcategory for '+item.name+'.';return}saveSubcategory.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({subcategory:subcategorySelect.value,isAvailable:available.checked})});if(!result.saved)throw new Error('The server did not confirm the subcategory update.');status.textContent='Subcategory saved for '+item.name+'.';await loadAddedMenuItems()}catch(error){status.textContent=error.message;saveSubcategory.disabled=false}});placement.append(subcategorySelect,saveSubcategory);info.append(placement);}
+
    const rename=document.createElement('button');rename.type='button';rename.className='secondary';rename.textContent='Edit name';rename.addEventListener('click',async()=>{const entered=prompt('Edit menu item name:',item.name);if(entered===null)return;const name=entered.trim();if(name.length<2||name.length>180){status.textContent='Enter a name between 2 and 180 characters.';return}rename.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({name,isAvailable:available.checked})});if(!result.saved)throw new Error('The server did not confirm the name change.');status.textContent='Menu item name updated.';await loadAddedMenuItems()}catch(e){status.textContent=e.message;rename.disabled=false}});const editDescription=document.createElement('button');editDescription.type='button';editDescription.className='secondary';editDescription.textContent='Edit description';editDescription.addEventListener('click',async()=>{const entered=prompt('Edit optional description (leave blank to clear):',item.description||'');if(entered===null)return;if(entered.length>500){status.textContent='Description must be 500 characters or fewer.';return}editDescription.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({description:entered,isAvailable:available.checked})});if(!result.saved)throw new Error('The server did not confirm the description change.');status.textContent=entered.trim()?'Description updated.':'Description cleared.';await loadAddedMenuItems()}catch(e){status.textContent=e.message;editDescription.disabled=false}});const availableLabel=document.createElement('label');availableLabel.style.cssText='display:flex;align-items:center;gap:5px;font-size:12px';const available=document.createElement('input');available.type='checkbox';available.checked=item.is_available;availableLabel.append(available,document.createTextNode('Available'));
    const save=document.createElement('button');save.type='button';save.textContent='Save availability';save.addEventListener('click',async()=>{save.disabled=true;try{const result=await api('/api/admin/menu-items/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({isAvailable:available.checked})});if(!result.saved)throw new Error('The server did not confirm the update.');status.textContent='Availability saved.'}catch(e){status.textContent=e.message}finally{save.disabled=false}});
    const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Permanently delete';
@@ -820,7 +845,8 @@ $('#addMenuItemForm').addEventListener('submit',async e=>{
   const file=$('#addMenuImageFile').files[0]||null;
   const fileMime=file?imageFileMime(file):'';if(file&&(!fileMime||file.size>7.5*1024*1024))throw new Error('Choose a JPEG, PNG, WEBP or GIF image no larger than 7.5 MB.');
   $('#addedMenuItemsStatus').textContent='Saving menu item…';
-  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,name,description:$('#addMenuDescription').value.trim(),sizes,isAvailable:$('#addMenuAvailable').checked})});
+  const subcategory=$('#addMenuSubcategory').value;if(getMenuSubcategories(categorySlug).length&&!subcategory)throw new Error('Choose a subcategory for this category.');
+  const result=await api('/api/admin/menu-items',{method:'POST',body:JSON.stringify({categorySlug,subcategory,name,description:$('#addMenuDescription').value.trim(),sizes,isAvailable:$('#addMenuAvailable').checked})});
   if(!result.saved||!result.item?.id)throw new Error('The server did not confirm the new menu item.');
   createdItem=result.item;
   if(file){
