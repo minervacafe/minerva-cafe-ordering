@@ -95,7 +95,7 @@ const menuSubcategories = {
   'indian-main-course':['Specialities','Jain specialities (lunch and dinner)','Rotis (lunch and dinner)','Biryani','Salad/Raitha','Papad','Desserts'],
   'cakes':['Cool cakes (all cakes are also available in eggless version)','Specialities'],
   'pizzas':['Speciality Pizzas','Flavor Fun Pizzas','Melts','Fun Fiesta'],
-  'ice creams':['Icecream','300 ml packs','750 ml packs','Kulfi'],
+  'ice creams':['Icecream','300 ml packs','750 ml packs','Kulfi','Icecream no sugar added'],
   'biscuits':['Sugar Free Biscuits and Cookies','2 in 1 Biscuits','3 in 1 Assorted Collection','Hallmark Cookies','Rusks']
 };
 function validateMenuSubcategory(categorySlug,value) {
