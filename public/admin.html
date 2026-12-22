@@ -569,6 +569,9 @@ async function loadImageFiles(keepSelectedName=''){
     const placeholder=addText(card,'div','No assigned photo');placeholder.style.cssText='height:130px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f7f2ec;border:1px dashed #cdbba8;border-radius:8px;color:var(--muted);font-size:13px';
    }
    const title=addText(card,'strong',itemName);title.style.cssText='display:block;margin:8px 0 3px;font-size:14px;line-height:1.35';
+   const descriptionText=String(item.description??menuVisibilityDraft.descriptions?.[item.key]??'').trim();
+   const description=addText(card,'p',descriptionText||'No description added');description.style.cssText='margin:5px 0 2px;font-size:12px;line-height:1.45;color:'+(descriptionText?'var(--muted)':'#9a8d82')+';white-space:pre-wrap;overflow-wrap:anywhere';
+   description.setAttribute('aria-label','Menu item description');
    const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px';
    const rename=document.createElement('button');rename.type='button';rename.className='secondary';rename.textContent='Edit name';rename.style.cssText='padding:9px 6px;font-size:13px';
    if(item.key.startsWith('new:'))rename.hidden=true;else rename.addEventListener('click',()=>editMenuItemName(item.key,itemName));
