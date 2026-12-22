@@ -643,7 +643,7 @@ function handleImageFileSelection(file,source){
  if(!imageFileMime(file)){ $('#imageStatus').textContent='This image format is not supported. Choose a JPG, PNG, WEBP or GIF image.';return; }
  if(file.size>7.5*1024*1024){ $('#imageStatus').textContent='Image must be 7.5 MB or smaller.';return; }
  const reader=new FileReader();
- reader.onload=()=>{preview.src=String(reader.result);preview.hidden=false;preview.style.display='block';$('#imageStatus').textContent='Preview the selected photo below before uploading.';};
+ reader.onload=()=>{preview.src=String(reader.result);preview.hidden=false;preview.style.display='block';$('#uploadImageButton').disabled=false;$('#imageStatus').textContent='Photo preview ready. Tap the button above to upload and assign it to the selected menu item.';};
  reader.onerror=()=>{$('#imageStatus').textContent='Could not preview the selected image.';};
  reader.readAsDataURL(file);
 }
@@ -653,6 +653,7 @@ $('#browseDeviceImageButton').addEventListener('click',()=>$('#imageFileFromDevi
 $('#clearImageFileButton').addEventListener('click',()=>{$('#imageFile').value='';$('#imageFileFromDevice').value='';selectedImageFile=null;clearReplacementPreview();$('#imageStatus').textContent='Chosen replacement file cleared. Select another image.';});
 $('#newImageName').addEventListener('input',()=>{const typedName=$('#newImageName').value.trim();if(typedName)$('#imageStatus').textContent='Gallery display name: '+typedName+'. The actual photo filename is handled separately.';});
 $('#uploadImageButton').addEventListener('click',async()=>{
+ $('#imageStatus').textContent='Checking the selected menu item and photo…';
  const file=selectedImageFile,category=$('#imageCategory').selectedOptions[0]?.dataset.folder||selectedImageCategory||'',button=$('#uploadImageButton');
  const itemKey=$('#imageMapItem').value;
  // Let the server resolve a missing folder from the selected menu item's category.
