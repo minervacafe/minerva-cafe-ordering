@@ -407,7 +407,7 @@ async function run() {
   assert.equal(response.status, 403, 'staff must not create menu items');
   response = await request('/api/admin/menu-items', {
     method: 'POST',
-    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
+    body: JSON.stringify({ categorySlug: iceCreamMenuCategory.slug, name: addedMenuItemName, description: 'Temporary integration menu item', subcategory: 'Icecream no sugar added', sizes: [{ label: 'Regular', price: 123.45 }, { label: 'Large', price: 180 }], isAvailable: true })
   }, ownerCookie);
   assert.equal(response.status, 201, 'owner should create a menu item');
   body = await json(response);
