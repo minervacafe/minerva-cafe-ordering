@@ -5735,7 +5735,7 @@
       "category": "ice creams",
       "categoryLabel": "Icecream",
       "index": 49,
-      "name": "Matka dry fruit malai kulfi (Pack of 2)",
+      "name": "Matka dry fruit malai kulfi",
       "fields": [
         {
           "label": "Kulfi",
@@ -5748,7 +5748,7 @@
       "category": "ice creams",
       "categoryLabel": "Icecream",
       "index": 50,
-      "name": "Slice malai kulfi (Pack of 3)",
+      "name": "Slice malai kulfi",
       "fields": [
         {
           "label": "Kulfi",
@@ -5761,7 +5761,7 @@
       "category": "ice creams",
       "categoryLabel": "Icecream",
       "index": 51,
-      "name": "Matka malai kulfi (Pack of 2)",
+      "name": "Matka malai kulfi",
       "fields": [
         {
           "label": "Kulfi",
@@ -7307,6 +7307,23 @@
         {
           "label": "500 ml",
           "default": 357.1
+        }
+      ]
+    },
+    {
+      "id": "ice creams:pistachio-icecream",
+      "category": "ice creams",
+      "categoryLabel": "Icecream",
+      "index": 52,
+      "name": "Pistachio icecream",
+      "fields": [
+        {
+          "label": "100 ml",
+          "default": 95
+        },
+        {
+          "label": "500 ml",
+          "default": 357
         }
       ]
     }
