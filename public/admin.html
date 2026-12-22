@@ -675,7 +675,7 @@ $('#uploadImageButton').addEventListener('click',async()=>{
   const categoryLookup=category||$('#imageCategory').value||selectedImageCategory||'';
   let existingFiles;
   try{
-   existingFiles=await api('/api/admin/images/files?category='+encodeURIComponent(categoryLookup));
+   existingFiles=await api('/api/admin/images/files?category='+encodeURIComponent(categoryLookup)+'&itemKey='+encodeURIComponent(itemKey));
   }catch(error){
    $('#imageStatus').textContent='Could not check existing image filenames: '+error.message+' No photo was uploaded. Please refresh the gallery and try again.';
    return;
