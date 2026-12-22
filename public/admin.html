@@ -933,9 +933,10 @@ async function loadMenuVisibility(){
     const descriptionPreview=document.createElement('p');descriptionPreview.dataset.descriptionPreview=item.key;descriptionPreview.textContent=savedDescription?'Current description: '+savedDescription:'No description saved yet.';descriptionPreview.style.cssText='margin:5px 0 0 26px;font-size:12px;line-height:1.4;color:var(--muted)';wrap.appendChild(descriptionPreview);
     const descriptionDetails=document.createElement('details');descriptionDetails.style.cssText='margin:5px 0 0 26px';descriptionDetails.open=!!savedDescription;
     const descriptionSummary=document.createElement('summary');descriptionSummary.textContent=savedDescription?'Update description':'Add description';descriptionSummary.style.cssText='font-size:12px;color:var(--muted);cursor:pointer';
-    const description=document.createElement('textarea');description.maxLength=500;description.rows=2;description.placeholder='Optional details shown in the gallery and on the website';description.value=savedDescription;description.dataset.menuDescription=item.key;description.style.cssText='width:100%;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
-    description.addEventListener('input',()=>{const value=description.value.trim();if(value)menuVisibilityDraft.descriptions[item.key]=value;else delete menuVisibilityDraft.descriptions[item.key];descriptionPreview.textContent=value?'Current description: '+value:'No description saved yet.';descriptionSummary.textContent=value?'Update description':'Add description';setMenuVisibilityDirty(true)});
-    descriptionDetails.append(descriptionSummary,description);wrap.appendChild(descriptionDetails);list.appendChild(wrap);
+    const description=document.createElement('textarea');description.maxLength=500;description.rows=3;description.placeholder='Write the item description shown below its name on the customer website';description.value=savedDescription;description.dataset.menuDescription=item.key;description.setAttribute('aria-label','Description for '+currentName+' (maximum 500 characters)');description.style.cssText='width:100%;box-sizing:border-box;padding:8px;border:1px solid #cdbba8;border-radius:7px;font:inherit;font-size:13px;margin-top:6px;resize:vertical';
+    const descriptionCounter=document.createElement('small');descriptionCounter.style.cssText='display:block;text-align:right;color:var(--muted);font-size:11px;margin-top:3px';descriptionCounter.textContent=description.value.length+'/500 characters';
+    description.addEventListener('input',()=>{const value=description.value.trim();if(value)menuVisibilityDraft.descriptions[item.key]=value;else delete menuVisibilityDraft.descriptions[item.key];descriptionPreview.textContent=value?'Current description: '+value:'No description saved yet.';descriptionSummary.textContent=value?'Update description':'Add description';descriptionCounter.textContent=description.value.length+'/500 characters';setMenuVisibilityDirty(true)});
+    descriptionDetails.append(descriptionSummary,description,descriptionCounter);wrap.appendChild(descriptionDetails);list.appendChild(wrap);
    }
    details.appendChild(list);
    catBox.addEventListener('change',()=>{menuVisibilityDraft.categories[category.slug]=catBox.checked;updateCategoryVisibilityCount(category,details)});
@@ -946,14 +947,14 @@ async function loadMenuVisibility(){
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}
 }
 $('#saveMenuVisibilityButton').addEventListener('click',async()=>{
- const button=$('#saveMenuVisibilityButton');if(!menuVisibilityDraft)return;button.disabled=true;$('#menuVisibilityStatus').textContent='Saving menu availability…';
+ const button=$('#saveMenuVisibilityButton');if(!menuVisibilityDraft)return;button.disabled=true;$('#menuVisibilityStatus').textContent='Saving menu availability, item names and descriptions…';
  try{
   const data=await api('/api/admin/menu-visibility',{method:'PUT',body:JSON.stringify(menuVisibilityDraft)});
   const saved=await api('/api/admin/menu-visibility');
   const persisted=normalizeMenuVisibilityDraft(saved.visibility);
   if(JSON.stringify(persisted)!==JSON.stringify(normalizeMenuVisibilityDraft(data.visibility)))throw new Error('The server did not confirm all menu changes. Please try Save changes again.');
   menuVisibilityDraft=persisted;setMenuVisibilityDirty(false);
-  $('#menuVisibilityStatus').textContent='Saved and verified on the server. Refresh the TEST website to see the updated menu.';
+  $('#menuVisibilityStatus').textContent='Menu availability, item names and descriptions saved and verified. Descriptions will appear on the customer website after its next refresh.';
   if($('#imageCategory').value){const keep=selectedImageName;await loadImageFiles(keep);}
  }catch(e){$('#menuVisibilityStatus').textContent=e.message}finally{button.disabled=false}
 });
