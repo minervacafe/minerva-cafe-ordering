@@ -1972,6 +1972,10 @@
           "key": "ice creams|dry fruit overload"
         },
         {
+          "name": "Pistachio icecream",
+          "key": "ice creams|pistachio icecream"
+        },
+        {
           "name": "Stick malai kulfi",
           "key": "ice creams|stick malai kulfi"
         },
@@ -1992,16 +1996,16 @@
           "key": "ice creams|stick paan kulfi"
         },
         {
-          "name": "Matka dry fruit malai kulfi (Pack of 2)",
-          "key": "ice creams|matka dry fruit malai kulfi pack of 2"
+          "name": "Matka dry fruit malai kulfi",
+          "key": "ice creams|matka dry fruit malai kulfi"
         },
         {
-          "name": "Slice malai kulfi (Pack of 3)",
-          "key": "ice creams|slice malai kulfi pack of 3"
+          "name": "Slice malai kulfi",
+          "key": "ice creams|slice malai kulfi"
         },
         {
-          "name": "Matka malai kulfi (Pack of 2)",
-          "key": "ice creams|matka malai kulfi pack of 2"
+          "name": "Matka malai kulfi",
+          "key": "ice creams|matka malai kulfi"
         }
       ],
       "menu": "icecreamsMenu"
