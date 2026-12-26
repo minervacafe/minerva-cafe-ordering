@@ -3420,21 +3420,51 @@
     "category": "A little something for everyone"
   },
   {
-    "id": "karachi-bakery-premium-elaichi-rusk-10000",
-    "name": "Karachi Bakery Premium Elaichi Rusk",
+    "id": "premium-elaichi-rusk-10000",
+    "name": "Premium Elaichi Rusk",
     "pricePaise": 10000,
     "category": "A little something for everyone"
   },
   {
-    "id": "karachi-bakery-fruit-rusk-10000",
-    "name": "Karachi Bakery Fruit Rusk",
+    "id": "fruit-rusk-10000",
+    "name": "Fruit Rusk",
     "pricePaise": 10000,
     "category": "A little something for everyone"
   },
   {
-    "id": "karachi-bakery-suji-rusk-10000",
-    "name": "Karachi Bakery Suji Rusk",
+    "id": "suji-rusk-10000",
+    "name": "Suji Rusk",
     "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "chocolatewalnutcookies-15000",
+    "name": "Chocolate Walnut Cookies",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "multinutritioncookies-15000",
+    "name": "Multi Nutrition Cookies",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pistabadamcookies-15000",
+    "name": "Pista Badam Cookies",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "pistacoconutcookies-15000",
+    "name": "Pista Coconut Cookies",
+    "pricePaise": 15000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "sugarfreecoconutbiscuits-15000",
+    "name": "Sugar Free Coconut Biscuits",
+    "pricePaise": 15000,
     "category": "A little something for everyone"
   }
 ]
