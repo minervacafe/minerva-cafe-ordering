@@ -1563,12 +1563,20 @@
           "key": "salads|hummus bowl salad"
         },
         {
-          "name": "Apple Orange Carpachio salad",
-          "key": "salads|apple orange carpachio salad"
+          "name": "Apple Orange salad",
+          "key": "salads|apple orange salad"
         },
         {
           "name": "Pumpkin quinoa avoocado salad",
           "key": "salads|pumpkin quinoa avoocado salad"
+        },
+        {
+          "name": "Fruit salad",
+          "key": "salads|fruit salad"
+        },
+        {
+          "name": "Fruit salad with icecream",
+          "key": "salads|fruit salad with icecream"
         }
       ],
       "menu": "saladsMenu"

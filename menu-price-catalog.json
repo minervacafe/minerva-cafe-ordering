@@ -4486,7 +4486,7 @@
       "category": "salads",
       "categoryLabel": "Salads",
       "index": 2,
-      "name": "Apple Orange Carpachio salad",
+      "name": "Apple Orange salad",
       "fields": [
         {
           "label": "Price",
@@ -7324,6 +7324,32 @@
         {
           "label": "500 ml",
           "default": 357
+        }
+      ]
+    },
+    {
+      "id": "salads:4",
+      "category": "salads",
+      "categoryLabel": "Salads",
+      "index": 4,
+      "name": "Fruit salad",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 100
+        }
+      ]
+    },
+    {
+      "id": "salads:5",
+      "category": "salads",
+      "categoryLabel": "Salads",
+      "index": 5,
+      "name": "Fruit salad with icecream",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 150
         }
       ]
     }
