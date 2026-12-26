@@ -1986,8 +1986,8 @@
     "category": "A little something for everyone"
   },
   {
-    "id": "apple-orange-carpachio-salad-28000",
-    "name": "Apple Orange Carpachio salad",
+    "id": "apple-orange-salad-28000",
+    "name": "Apple Orange salad",
     "pricePaise": 28000,
     "category": "A little something for everyone"
   },
@@ -3405,6 +3405,18 @@
     "id": "twice-baked-chocolate-1-kg-200000",
     "name": "Twice baked chocolate (1 kg)",
     "pricePaise": 200000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-salad-10000",
+    "name": "Fruit salad",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "fruit-salad-with-icecream-15000",
+    "name": "Fruit salad with icecream",
+    "pricePaise": 15000,
     "category": "A little something for everyone"
   }
 ]
