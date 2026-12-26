@@ -508,9 +508,7 @@
     169
   ],
   "Pineapple": [
-    60,
-    180,
-    500
+    800
   ],
   "Butterscotch": [
     60,
@@ -571,9 +569,6 @@
     700
   ],
   "Litchi cake": [
-    800
-  ],
-  "Pineapple": [
     800
   ],
   "Black currant": [
@@ -1684,5 +1679,14 @@
   ],
   "Aloo 65": [
     415
+  ],
+  "Karachi Bakery Premium Elaichi Rusk": [
+    100
+  ],
+  "Karachi Bakery Fruit Rusk": [
+    100
+  ],
+  "Karachi Bakery Suji Rusk": [
+    100
   ]
 }
