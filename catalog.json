@@ -3418,5 +3418,23 @@
     "name": "Fruit salad with icecream",
     "pricePaise": 15000,
     "category": "A little something for everyone"
+  },
+  {
+    "id": "karachi-bakery-premium-elaichi-rusk-10000",
+    "name": "Karachi Bakery Premium Elaichi Rusk",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "karachi-bakery-fruit-rusk-10000",
+    "name": "Karachi Bakery Fruit Rusk",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
+  },
+  {
+    "id": "karachi-bakery-suji-rusk-10000",
+    "name": "Karachi Bakery Suji Rusk",
+    "pricePaise": 10000,
+    "category": "A little something for everyone"
   }
 ]
