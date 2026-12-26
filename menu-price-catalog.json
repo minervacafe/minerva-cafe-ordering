@@ -7352,6 +7352,19 @@
           "default": 150
         }
       ]
+    },
+    {
+      "id": "milkshakes:6",
+      "category": "milkshakes",
+      "categoryLabel": "Milkshakes",
+      "index": 6,
+      "name": "Pistachio milkshake",
+      "fields": [
+        {
+          "label": "Price",
+          "default": 275
+        }
+      ]
     }
   ],
   "historicalItems": [
