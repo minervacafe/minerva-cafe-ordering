@@ -243,5 +243,13 @@
   "juices|watermelon": "/images/All%20pictures/Juices/Watermelon%20juice.jpg",
   "juices|carrot": "/images/All%20pictures/Juices/Carrot%20juice.jpg",
   "juices|apple": "/images/All%20pictures/Juices/Apple%20juice.jpg",
-  "juices|abc": "/images/All%20pictures/Juices/ABC%20juice.jpg"
+  "juices|abc": "/images/All%20pictures/Juices/ABC%20juice.jpg",
+  "snacks|vegetable puff": "/images/All%20pictures/Snacks/Vegetable%20puff.jpg",
+  "snacks|paneer puff": "/images/All%20pictures/Snacks/Paneer%20puff.jpg",
+  "snacks|spinach and corn puff": "/images/All%20pictures/Snacks/Spinach%20and%20corn%20puff.jpg",
+  "snacks|veg cheese puff": "/images/All%20pictures/Snacks/Veg%20cheese.png",
+  "snacks|aloo samosa (2 pcs)": "/images/All%20pictures/Snacks/Samosa%202pcs.jpg",
+  "snacks|veg lukhmi": "/images/All%20pictures/Snacks/Veg%20lukhmi.jpg",
+  "snacks|cheese garlic bread": "/images/All%20pictures/Snacks/Garlic%20bread.jpg",
+  "snacks|paneer roll": "/images/All%20pictures/Snacks/Paneer%20roll.png"
 }
