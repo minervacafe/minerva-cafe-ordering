@@ -238,5 +238,10 @@
   "croissants|butter croissant": "/images/All%20pictures/Croissants/Butter%20croissant.jpg",
   "croissants|belgium chocolate croissant": "/images/All%20pictures/Croissants/Belgian%20chocolate%20croissant.jpg",
   "croissants|rich almond croissant": "/images/All%20pictures/Croissants/Rich%20almond%20croissant.png",
-  "croissants|pista baklava croissant": "/images/All%20pictures/Croissants/Pista%20baklava%20croissant.jpg"
+  "croissants|pista baklava croissant": "/images/All%20pictures/Croissants/Pista%20baklava%20croissant.jpg",
+  "juices|pineapple": "/images/All%20pictures/Juices/Pineapple%20juice.jpg",
+  "juices|watermelon": "/images/All%20pictures/Juices/Watermelon%20juice.jpg",
+  "juices|carrot": "/images/All%20pictures/Juices/Carrot%20juice.jpg",
+  "juices|apple": "/images/All%20pictures/Juices/Apple%20juice.jpg",
+  "juices|abc": "/images/All%20pictures/Juices/ABC%20juice.jpg"
 }
