@@ -1680,13 +1680,28 @@
   "Aloo 65": [
     415
   ],
-  "Karachi Bakery Premium Elaichi Rusk": [
+  "Premium Elaichi Rusk": [
     100
   ],
-  "Karachi Bakery Fruit Rusk": [
+  "Fruit Rusk": [
     100
   ],
-  "Karachi Bakery Suji Rusk": [
+  "Suji Rusk": [
     100
+  ],
+  "Chocolate Walnut Cookies": [
+    150
+  ],
+  "Multi Nutrition Cookies": [
+    150
+  ],
+  "Pista Badam Cookies": [
+    150
+  ],
+  "Pista Coconut Cookies": [
+    150
+  ],
+  "Sugar Free Coconut Biscuits": [
+    150
   ]
 }
