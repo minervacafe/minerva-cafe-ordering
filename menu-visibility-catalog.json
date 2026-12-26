@@ -149,6 +149,10 @@
         {
           "name": "Ferrero Rocher Milkshake",
           "key": "milkshakes|ferrero rocher milkshake"
+        },
+        {
+          "name": "Pistachio milkshake",
+          "key": "milkshakes|pistachio milkshake"
         }
       ],
       "menu": "milkshakesMenu"
