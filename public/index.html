@@ -5653,90 +5653,44 @@ window.refreshLocalMenuImages=async function(){
   const imageData=await imageResponse.json();
   const settings=settingsResponse.ok?await settingsResponse.json():{};
   const mappingData=mappingResponse.ok?await mappingResponse.json():{};
-  const explicitMappings=mappingData.mappings&&typeof mappingData.mappings==='object'&&!Array.isArray(mappingData.mappings)?mappingData.mappings:{};
+  const approvedMappings=mappingData.mappings&&typeof mappingData.mappings==='object'&&!Array.isArray(mappingData.mappings)?mappingData.mappings:{};
   const names=settings.names&&typeof settings.names==='object'?settings.names:{};
-
-  const normalize=value=>String(value||'').replace(/\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-  const imageNameAliases={
-   'caramel machiato':'caramel macchiato',
-   'hot and sour soup':'hot sour soup',
-   'spinach soup or palak shorbha':'spinach soup or palak shorba',
-   'corn cheese balls':'corn and cheese balls',
-   'watermelon chatpata':'water melon chatpata',
-   'oramge chatpata':'orange chatpata',
-   'caffe shakaletto':'shakatetto',
-   
-   'creamy iced latte':'iced latte',
-   'creamy vegan iced latte':'vegan iced latte',
-   'penne pasta':'veg penne pasta',
-   'mac and cheese pasta':'mac n cheese plain',
-   'paneer mac and cheese pasta':'mac n cheese paneer fillet',
-   'spaghetti aglio e olio with vegetables pasta':'spaghetti aglio e olio with vegetables',
-   'litchi gateaux cake':'litchi cake',
-   'siniapple cake':'pineapple',
-   'chocolate milkshakes':'chocolate milkshake',
-   'black forest pastry':'blackforest',
-   'tiramisu cake':'tiramisu',
-   'chocolate butterscotch':'butterscotch',
-   'chocolate cake with gold cake':'designer chocolate cake with gold gel',
-   'hot chocolate bundt cake':'hot chocolate',
-   'italian chocolate with pear':'italian chocolate',
-   'apricot fusion full':'apricot fusion',
-   'chocolate cake with gold cake':'designer chocolate cake with gold gel',
-   'orange mocktail':'orange chatpata',
-   'img 20261216':'black coffee',
-   'screenshot 2026 12 16 11 37 09 366 com android chrome edit':'irish coffee'
-  };
+  const normalize=value=>String(value||'').replace(/\\.[^.]*$/,'').toLowerCase().normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
   const categoryByMenu=new Map([...document.querySelectorAll('.category-item[data-category]')].map(button=>[button.getAttribute('aria-controls'),button.dataset.category]));
   document.querySelectorAll('.item-price-row:not(.icecream-size-header)').forEach(row=>{
    const label=row.querySelector('span:first-child'),menu=row.closest('.item-menu');
    const slug=menu?categoryByMenu.get(menu.id):'';
    if(!label||!slug)return;
-   const original=row.dataset.menuOriginalName||label.textContent.replace(/\s+/g,' ').trim();
+   const original=row.dataset.menuOriginalName||label.textContent.replace(/\\s+/g,' ').trim();
    const rawKey=slug+'|'+normalize(original),key=rawKey==='pastries|tiramisu pastry'?'pastries|tiramisu':rawKey;
-   const display=String(names[key]||original).trim();
-   const possibleNames=[original,display];
+   const explicitUrl=String(approvedMappings[row.dataset.menuItemKey]||approvedMappings[key]||'').trim();
    let image=row.querySelector('img.item-thumb');
-   const explicitUrl=String(explicitMappings[row.dataset.menuItemKey]||explicitMappings[key]||'');
-   if(explicitUrl&&!image&&row.dataset.addedMenuId){image=document.createElement('img');image.className='item-thumb';image.alt=original;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image)}
-   if(explicitUrl&&image){const mappedFile=(Array.isArray(imageData.images)?imageData.images:[]).find(file=>{try{return decodeURIComponent(file.url)===decodeURIComponent(explicitUrl)}catch{return file.url===explicitUrl}});const version=mappedFile?.sha||Date.now();image.src=explicitUrl+(explicitUrl.includes('?')?'&':'?')+'v='+encodeURIComponent(version);image.dataset.localMenuImage='true';image.dataset.explicitMenuImage='true';return;}
-   const candidates=(Array.isArray(imageData.images)?imageData.images:[]).filter(file=>normalize(file.category)===normalize(slug)).map(file=>{
-    let fileKey=normalize(file.name).replace(/\s*\d+$/,'');
-    fileKey=imageNameAliases[fileKey]||fileKey;
-    let score=0;
-    for(const menuName of possibleNames){
-     const menuKey=normalize(menuName).replace(/\s+\d+\s+pcs$/,'');
-     if(!menuKey)continue;
-     if(menuKey===fileKey)score=Math.max(score,10000+menuKey.length);
-     else if(fileKey.startsWith(menuKey+' '))score=Math.max(score,5000+menuKey.length);
-     else if(menuKey.startsWith(fileKey+' '))score=Math.max(score,3000+fileKey.length);
-    }
-    return {file,score};
-   }).filter(candidate=>candidate.score>0);
-   if(!candidates.length||!image)return;
-   const bestScore=Math.max(...candidates.map(candidate=>candidate.score));
-   const best=candidates.filter(candidate=>candidate.score===bestScore).map(candidate=>candidate.file);
-   let chosen=null;
-   const currentSource=image.getAttribute('src')||image.src||'';
-   chosen=best.find(file=>currentSource.includes(file.name)||currentSource.includes(encodeURIComponent(file.name)))||null;
-   if(!chosen){
-    chosen=best.find(file=>possibleNames.some(menuName=>file.name.replace(/\.[^.]+$/,'')===String(menuName).trim()))||null;
+   if(!explicitUrl){
+    if(image)image.remove();
+    return;
    }
-   if(!chosen){
-    const extensionRank=name=>({'.jpg':0,'.jpeg':1,'.png':2,'.webp':3,'.gif':4})[name.slice(name.lastIndexOf('.')).toLowerCase()]??5;
-    best.sort((a,b)=>{
-     const aNumber=/\s*\d+\.(jpe?g|png|webp|gif)$/i.test(a.name)?1:0;
-     const bNumber=/\s*\d+\.(jpe?g|png|webp|gif)$/i.test(b.name)?1:0;
-     return aNumber-bNumber||extensionRank(a.name)-extensionRank(b.name)||a.name.localeCompare(b.name);
-    });
-    chosen=best[0];
+   const mappedFile=(Array.isArray(imageData.images)?imageData.images:[]).find(file=>{
+    try{return decodeURIComponent(file.url)===decodeURIComponent(explicitUrl)}catch{return file.url===explicitUrl}
+   });
+   if(!mappedFile){
+    if(image)image.remove();
+    return;
    }
-   if(chosen){image.src=chosen.url+(chosen.url.includes('?')?'&':'?')+'v='+encodeURIComponent(chosen.sha||Date.now());image.dataset.localMenuImage='true';}
+   if(!image&&row.dataset.addedMenuId){
+    image=document.createElement('img');image.className='item-thumb';image.alt=original;image.loading='lazy';image.referrerPolicy='no-referrer';image.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:7px';row.append(image);
+   }
+   if(!image)return;
+   image.alt=String(names[key]||original).trim();
+   image.loading='lazy';
+   image.referrerPolicy='no-referrer';
+   image.src=mappedFile.url+(mappedFile.url.includes('?')?'&':'?')+'v='+encodeURIComponent(mappedFile.sha||Date.now());
+   image.dataset.localMenuImage='true';
+   image.dataset.explicitMenuImage='true';
   });
- }catch(error){console.warn('Local menu photos could not be loaded.',error)}
+ }catch(error){console.warn('Approved menu photos could not be loaded.',error)}
 };
 window.refreshLocalMenuImages();
-// Keep already-open customer menu tabs in sync with GitHub image replacements.
+// Keep already-open customer menu tabs in sync with approved GitHub image replacements.
 window.setInterval(()=>window.refreshLocalMenuImages(),15000);
 async function refreshCustomerMenuSettings(){
  try{
